@@ -62,15 +62,25 @@
 body[data-v=lesson] section.on,body[data-v=lesson] #text .en,body[data-v=lesson] #cmpList .card,body[data-v=lesson] section .qin{animation:none!important}
 
 /* ── المشغّل العائم ── */
-#rpl{position:fixed;left:50%;bottom:calc(84px + var(--sab));transform:translate(-50%,14px);width:min(calc(100% - 28px),380px);z-index:32;display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:999px;background:var(--board);color:#fff;box-shadow:0 14px 30px -10px #000b,0 0 0 1px #ffffff1f inset;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1),visibility 0s linear .25s}
+#rpl{position:fixed;left:50%;bottom:calc(84px + var(--sab));transform:translate(-50%,14px);width:min(calc(100% - 28px),380px);z-index:32;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;border-radius:26px;background:var(--board);color:#fff;box-shadow:0 14px 30px -10px #000b,0 0 0 1px #ffffff1f inset;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1),visibility 0s linear .25s}
 #rpl.on{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition-delay:0s}
 body:not([data-v=lesson]) #rpl{display:none}
-#rpl button{flex:none;width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#fff;padding:0;-webkit-tap-highlight-color:transparent;transition:transform .1s}
+#rpl .rpr1{display:flex;align-items:center;gap:14px;font:700 13px/1.2 var(--font)}
+#rpl #rpT{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rpl .rpr2{display:flex;align-items:center;justify-content:center;gap:14px;direction:ltr}
+#rpl button{flex:none;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#fff;font-family:inherit;padding:0;background:#ffffff1f;-webkit-tap-highlight-color:transparent;transition:transform .1s,opacity .15s}
 #rpl button:active{transform:scale(.92)}
-#rpl #rpP{background:var(--chalk);color:#1b2a26}
+#rpl button:disabled{opacity:.3;pointer-events:none}
+#rpl #rpP{width:56px;height:56px;background:var(--chalk);color:#1b2a26}
 #rpl #rpS{background:#ea2b2b}
+/* زرّا السرعة والإغلاق: شكلهما 30px لتبقى هيئة المشغّل 128px، ومنطقة اللمس 44px عبر ::before */
+#rpl #rpSp{direction:ltr;position:relative;width:auto;height:30px;border-radius:999px;padding:0 12px;font:700 13px/1 var(--font)}
+#rpl #rpSp::before{content:'';position:absolute;inset:-7px -6px}
+#rpl #rpX{position:relative;width:30px;height:30px}
+#rpl #rpX::before{content:'';position:absolute;inset:-7px}
 #rpl svg{width:22px;height:22px;fill:currentColor;display:block}
-#rpl .rpi{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;font:700 13px/1.2 var(--font);text-align:center}
+#rpl #rpP svg{width:26px;height:26px}
+#rpl #rpX svg{width:14px;height:14px}
 #rpl .rpb{display:block;height:4px;border-radius:2px;background:#ffffff33;overflow:hidden}
 #rpl .rpb i{display:block;height:100%;width:0;border-radius:2px;background:var(--chalk);transition:width .3s}
 @media(min-width:900px){#rpl{bottom:24px;left:calc((100% - var(--sbw,260px))/2)}}

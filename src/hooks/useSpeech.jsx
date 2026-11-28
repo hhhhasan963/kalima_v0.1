@@ -4,8 +4,11 @@ import { cancelSpeech, speakText } from '../lib/tts.js';
 
 const SpeechContext = createContext(null);
 
+// سرعات المشغّل الجاهزة (تشترك مع شريط «سرعة النطق» في الملف الشخصي عبر S.rate)
+export const SPEEDS = [0.6, 0.8, 1, 1.25];
+
 export function SpeechProvider({ children }) {
-  const { S } = useStore();
+  const { S, patch } = useStore();
   const rateRef = useRef(0.85);
   rateRef.current = S.rate || (S.slow ? 0.65 : 0.85);
 
@@ -111,7 +114,7 @@ export function SpeechProvider({ children }) {
         }
         idxRef.current = i;
         setHl(i);
-        setRp({ key, from, end, i, paused: false });
+        setRp({ key, from, end, i, paused: false, all: from === 0 && end === list.length - 1 });
         try {
           speakText(
             list[i],
@@ -164,6 +167,51 @@ export function SpeechProvider({ children }) {
     startRun(key, list, from, end, idxRef.current);
   }, [startRun]);
 
+  // الجملة السابقة/التالية: أثناء القراءة تبدأ الجملة فوراً، وأثناء الإيقاف المؤقت ننتقل فقط (المتابعة تقرأ من الجملة الجديدة)
+  const jump = useCallback(
+    (d) => {
+      const r = rpRef.current;
+      if (!r) return;
+      const n = Math.max(r.from, r.i + d);
+      if (n > r.end) {
+        stop();
+        return;
+      }
+      if (r.paused) {
+        idxRef.current = n;
+        setHl(n);
+        setRp({ ...r, i: n });
+        return;
+      }
+      const { list, key, from, end } = runRef.current;
+      startRun(key, list, from, end, n);
+    },
+    [startRun, stop]
+  );
+
+  // زر السرعة: ينتقل إلى السرعة الجاهزة التالية (الأقرب للسرعة الحالية ثم التي بعدها) ويحفظها في S.rate.
+  // أثناء القراءة تُعاد الجملة الحالية بالسرعة الجديدة فيُسمع التغيير فوراً.
+  const cycleRate = useCallback(() => {
+    const cur = rateRef.current;
+    let k = 0;
+    let best = Infinity;
+    SPEEDS.forEach((x, j) => {
+      const diff = Math.abs(x - cur);
+      if (diff < best) {
+        best = diff;
+        k = j;
+      }
+    });
+    const next = SPEEDS[(k + 1) % SPEEDS.length];
+    rateRef.current = next; // قبل إعادة الرسم، حتى تسمعها الجملة المعادة مباشرة
+    patch({ rate: next });
+    const r = rpRef.current;
+    if (r && !r.paused) {
+      const { list, key, from, end } = runRef.current;
+      startRun(key, list, from, end, r.i);
+    }
+  }, [patch, startRun]);
+
   // نقر كلمة أثناء القراءة: إيقاف مؤقت تلقائي (يُستأنف عند إغلاق النافذة). إن كان الإيقاف يدوياً فلا استئناف تلقائي.
   const softPause = useCallback(() => {
     const r = rpRef.current;
@@ -195,7 +243,7 @@ export function SpeechProvider({ children }) {
     return () => cancelAnimationFrame(id);
   }, [hl]);
 
-  const value = { playing, hl, rp, say, toggle, togglePlayAll, playRange, pause, resume, softPause, resumeAuto, stop, stopIf };
+  const value = { playing, hl, rp, rate: rateRef.current, say, toggle, togglePlayAll, playRange, pause, resume, jump, cycleRate, softPause, resumeAuto, stop, stopIf };
   return <SpeechContext.Provider value={value}>{children}</SpeechContext.Provider>;
 }
 

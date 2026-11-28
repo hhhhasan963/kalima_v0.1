@@ -43,16 +43,24 @@ export function readLessonsCache(grade, audience = 'user') {
 }
 
 export function validateCatalog(raw) {
+  const ACCESS = ['open', 'members', 'closed'];
+  // قفل الصف: open للجميع · members للمسجّلين فقط · closed «قريباً». الخادم القديم يرسل available فقط (true ← open، false ← closed)
   const grades = (raw && Array.isArray(raw.grades) ? raw.grades : []).filter(
     (g) => g && isStr(g.id) && isStr(g.title)
-  ).map((g) => ({ ...g, available: !!g.available, order: Number.isFinite(g.order) ? g.order : 0 }));
+  ).map((g) => {
+    const access = ACCESS.includes(g.access) ? g.access : g.available ? 'open' : 'closed';
+    return { ...g, access, available: access !== 'closed', order: Number.isFinite(g.order) ? g.order : 0 };
+  });
   const books = (raw && Array.isArray(raw.books) ? raw.books : []).filter(
     (b) => b && isStr(b.id) && isStr(b.grade) && isStr(b.code) && isStr(b.title)
-  ).map((b) => ({ ...b, titleAr: b.titleAr || b.title, subtitle: b.subtitle || '', listTitle: b.listTitle || '', order: Number.isFinite(b.order) ? b.order : 0 }));
+  ).map((b) => ({ ...b, titleAr: b.titleAr || b.title, subtitle: b.subtitle || '', listTitle: b.listTitle || 'الدروس', order: Number.isFinite(b.order) ? b.order : 0 }));
   grades.sort((a, b) => a.order - b.order);
   books.sort((a, b) => a.order - b.order);
   return grades.length ? { grades, books } : null;
 }
+
+// هل يستطيع هذا الجمهور دخول الصف؟ audience: 'user' (مسجّل) أو 'guest' (زائر)
+export const canEnterGrade = (g, audience) => !!g && (g.access === 'open' || (g.access === 'members' && audience === 'user'));
 
 // فحص دروس الصف القادمة من القاعدة: يحذف العناصر الفاسدة ويبلّغ عنها في الكونسول
 // بدل أن يتعطل التطبيق كله بسبب سؤال واحد خاطئ.
@@ -108,6 +116,8 @@ export function validateBundle(raw) {
 // ثم نحمّل الدروس التي تغيّرت أو لم تكن عندنا فقط (بدل كل دروس الصف).
 // الكتالوج (الصفوف والكتب) والقاموس العام لهما رقم تعديل خاص بكل منهما.
 export async function syncContent({ grade, audience, catalogCache, dictCache, lessonsCache }) {
+  // الكتالوج (الصفوف والكتب) صغير جداً، فنجلبه في كل مزامنة ولا نعتمد على رقم تعديله: بهذا يظهر أي صف أو كتاب أو قفل
+  // يغيّره المعلم عند الطلاب فوراً دون الحاجة لأن يرفع الخادم رقم التعديل.
   if (!supabase) return { ok: false };
   try {
     const m = await supabase.rpc('get_manifest', { p_grade: grade || null });
@@ -115,14 +125,12 @@ export async function syncContent({ grade, audience, catalogCache, dictCache, le
     const man = m.data || {};
     const out = { ok: true, downloaded: 0 };
 
-    if (!catalogCache || String(catalogCache.rev) !== String(man.catalogRev)) {
-      const r = await supabase.rpc('get_catalog');
-      if (r.error) throw r.error;
-      const cat = validateCatalog(r.data);
-      if (cat) {
-        writeJSON(CAT_KEY, { rev: man.catalogRev, data: cat });
-        out.catalog = cat;
-      }
+    const rc = await supabase.rpc('get_catalog');
+    if (rc.error) throw rc.error;
+    const cat = validateCatalog(rc.data);
+    if (cat) {
+      writeJSON(CAT_KEY, { rev: man.catalogRev, data: cat });
+      out.catalog = cat;
     }
 
     if (grade) {

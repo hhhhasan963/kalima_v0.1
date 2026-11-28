@@ -32,9 +32,9 @@ export const BUNDLED = {
 // الصفوف والكتب (نسخة احتياطية تُستخدم عند أول تشغيل بدون إنترنت)
 export const BUNDLED_CATALOG = {
   grades: [
-    { id: 'g7', title: 'الصف السابع', available: false, order: 7 },
-    { id: 'g8', title: 'الصف الثامن', available: false, order: 8 },
-    { id: 'g9', title: 'الصف التاسع', available: true, order: 9 },
+    { id: 'g7', title: 'الصف السابع', available: false, access: 'closed', order: 7 },
+    { id: 'g8', title: 'الصف الثامن', available: false, access: 'closed', order: 8 },
+    { id: 'g9', title: 'الصف التاسع', available: true, access: 'open', order: 9 },
   ],
   books: [
     { id: 'g9-sb', grade: 'g9', code: 'sb', title: 'Student’s Book', titleAr: 'كتاب الطالب', subtitle: 'كتاب الطالب · 12 وحدة ودرسا مراجعة', listTitle: 'الوحدات ودروس المراجعة', order: 1 },

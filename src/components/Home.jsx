@@ -3,6 +3,8 @@ import { useStore } from '../hooks/useStore.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useFx } from '../hooks/useFx.jsx';
 import Hero from './Hero.jsx';
+import { canEnterGrade } from '../lib/lessonsApi.js';
+import { gradeNumberOf, subjectLabel } from '../lib/lessonFile.js';
 import { ICON_PATHS, Ico } from './Icons.jsx';
 import logo from '../assets/logo.svg';
 
@@ -70,27 +72,37 @@ function GuestBar() {
 
 // أول مرة: اختيار الصف
 function GradePicker() {
-  const { grades } = useLessons();
+  const { grades, audience } = useLessons();
   const { patch } = useStore();
   const { toast } = useFx();
   return (
     <>
       <p className="sec">اختر صفّك</p>
-      {grades.map((g, i) => (
-        <button
-          key={g.id}
-          className={'un on' + (g.available ? '' : ' lock')}
-          style={{ '--i': i }}
-          onClick={() => (g.available ? patch({ grade: g.id }) : toast('هذا الصف سيتوفر قريباً'))}
-        >
-          <span className="n">{g.id.slice(1)}</span>
-          <div className="t">
-            <b style={{ direction: 'rtl' }}>{g.title}</b>
-            <span>اللغة الإنكليزية</span>
-          </div>
-          <span className="go">{g.available ? 'اختيار ›' : <><Ico n="lock" /> قريباً</>}</span>
-        </button>
-      ))}
+      {grades.map((g, i) => {
+        const can = canEnterGrade(g, audience);
+        const membersOnly = g.access === 'members' && !can; // مقفل للزوار: يفتح بتسجيل الدخول
+        return (
+          <button
+            key={g.id}
+            className={'un on' + (can ? '' : ' lock')}
+            style={{ '--i': i }}
+            onClick={() =>
+              can
+                ? patch({ grade: g.id })
+                : toast(membersOnly ? 'هذا الصف للمسجّلين فقط. أنشئ حساباً لفتحه' : 'هذا الصف سيتوفر قريباً')
+            }
+          >
+            <span className="n">{gradeNumberOf(g.id)}</span>
+            <div className="t">
+              <b style={{ direction: 'rtl' }}>{g.title}</b>
+              <span>{subjectLabel(g.subject || 'english')}</span>
+            </div>
+            <span className="go">
+              {can ? 'اختيار ›' : <><Ico n="lock" /> {membersOnly ? 'للمسجّلين' : 'قريباً'}</>}
+            </span>
+          </button>
+        );
+      })}
     </>
   );
 }

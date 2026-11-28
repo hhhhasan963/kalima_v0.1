@@ -4,6 +4,8 @@ import { FILE_NAME_HELP, checkFileName, fileNameFor, lessonIdOf, summarize, vali
 import { useFx } from '../hooks/useFx.jsx';
 import { useLessons } from '../hooks/useLessons.jsx';
 import Hero, { HeroText, UiContext } from './Hero.jsx';
+import Acc, { Chev } from './Acc.jsx';
+import CatalogManager from './CatalogManager.jsx';
 
 const MAX_FILES = 30;
 const MAX_BYTES = 3_000_000;
@@ -25,15 +27,41 @@ const STATE_TEXT = {
 };
 
 
-// قائمة الدروس الحالية: تحميل · تعديل · إخفاء/إظهار · حذف
+const ACCESS_ICON = { open: '🔓', members: '🔒', closed: '⛔' };
+// إذا كان عدد الدروس قليلاً نفتح الأقسام تلقائياً، وإن كثر نبدأ مطويّة
+const AUTO_OPEN_MAX = 8;
+
+// ملخّص قسم: عدد الدروس + المخفي + أنواع القفل
+function sectionMeta(items) {
+  const c = { open: 0, members: 0, closed: 0 };
+  let hidden = 0;
+  items.forEach((l) => {
+    c[l.access] = (c[l.access] || 0) + 1;
+    if (!l.published) hidden++;
+  });
+  return (
+    <>
+      {items.length} درس
+      {c.open > 0 && <span> · 🔓{c.open}</span>}
+      {c.members > 0 && <span> · 🔒{c.members}</span>}
+      {c.closed > 0 && <span> · ⛔{c.closed}</span>}
+      {hidden > 0 && <span> · 🙈{hidden}</span>}
+    </>
+  );
+}
+
+// قائمة الدروس الحالية: أقسام قابلة للطي (الصف ثم الكتاب) وبطاقات مضغوطة تتوسّع عند الضغط. تحميل · تعديل · إخفاء/إظهار · حذف
 function LessonManager({ refreshKey, onChanged }) {
   const { v, nav, go } = useContext(UiContext);
   const { toast } = useFx();
-  const { reload } = useLessons();
+  const { reload, catalog } = useLessons();
   const [list, setList] = useState(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState('');
   const [confirmId, setConfirmId] = useState(null);
+  const [expanded, setExpanded] = useState(null); // الدرس المفتوح (واحد فقط ليبقى القسم مضغوطاً)
+  const [openMap, setOpenMap] = useState({}); // حالة الأقسام التي غيّرها المعلم يدوياً
+  const [search, setSearch] = useState('');
 
   const load = useCallback(async () => {
     if (!supabase) return;
@@ -80,72 +108,119 @@ function LessonManager({ refreshKey, onChanged }) {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
 
-  // التجميع: الصف · الكتاب
-  const groups = [];
-  (list || []).forEach((l) => {
-    const key = l.grade + '-' + l.bookCode;
-    let g = groups[groups.length - 1];
-    if (!g || g.key !== key) {
-      g = { key, title: `الصف ${l.grade} · ${l.bookTitle}`, items: [] };
-      groups.push(g);
-    }
-    g.items.push(l);
+  // التجميع: الصف ← الكتاب (مع بحث بالعنوان أو رقم الوحدة)
+  const q = search.trim().toLowerCase();
+  const shown = (list || []).filter((l) => !q || [l.title, l.titleAr, l.label].some((s) => String(s || '').toLowerCase().includes(q)));
+  const gradeTitle = (n) => {
+    const g = catalog.grades.find((x) => x.id === 'g' + n);
+    return g ? g.title : 'الصف ' + n;
+  };
+  const gmap = new Map();
+  shown.forEach((l) => {
+    const gk = 'g' + l.grade;
+    if (!gmap.has(gk)) gmap.set(gk, { key: gk, title: gradeTitle(l.grade), items: [], books: new Map() });
+    const G = gmap.get(gk);
+    G.items.push(l);
+    const bk = gk + '-' + l.bookCode;
+    if (!G.books.has(bk)) G.books.set(bk, { key: bk, title: l.bookTitle, items: [] });
+    G.books.get(bk).items.push(l);
   });
+  const grades = [...gmap.values()];
+  const allKeys = grades.flatMap((G) => [G.key, ...[...G.books.values()].map((B) => B.key)]);
+  const isOpen = (key) => (q ? true : key in openMap ? openMap[key] : (list || []).length <= AUTO_OPEN_MAX);
+  const toggle = (key) => setOpenMap((m) => ({ ...m, [key]: !isOpen(key) }));
+  const setAll = (val) => setOpenMap(Object.fromEntries(allKeys.map((k) => [k, val])));
+
+  const row = (l) => {
+    const exp = expanded === l.id;
+    return (
+      <div key={l.id} className={'lcr' + (l.published ? '' : ' off') + (exp ? ' exp' : '')}>
+        <button type="button" className="lcr-h" aria-expanded={exp} onClick={() => setExpanded(exp ? null : l.id)}>
+          <span className="lrow-n" dir="ltr">{l.label}</span>
+          <span className="lcr-t">
+            <b dir="ltr">{l.title}</b>
+            <small>{l.titleAr}</small>
+          </span>
+          <span className="lcr-s">
+            {!l.published && <span title="مخفي عن الطلاب">🙈</span>}
+            <span title={ACCESS_LABEL[l.access]}>{ACCESS_ICON[l.access]}</span>
+          </span>
+          <Chev />
+        </button>
+        {exp && (
+          <div className="lcr-b">
+            <p className="lrow-m">
+              {l.sentences} جملة · {l.questions} سؤال · {l.words} كلمة
+              {!l.published && <span className="tag off"> · 🙈 مخفي عن الطلاب</span>}
+              <span className={'tag' + (l.access === 'open' ? '' : ' off')}> · {ACCESS_LABEL[l.access]}</span>
+            </p>
+            <label className="lrow-lock">
+              القفل
+              <select
+                value={l.access}
+                disabled={!!busy}
+                onChange={(e) => run(l.id, () => supabase.rpc('teacher_set_access', { p_id: l.id, p_access: e.target.value }))}
+              >
+                <option value="open">🔓 مفتوح للجميع</option>
+                <option value="members">🔒 مقفل للزوار (يفتح للمسجلين)</option>
+                <option value="closed">⛔ مقفل للجميع («سيتم توفير الدرس قريباً»)</option>
+              </select>
+            </label>
+            <div className="lrow-a">
+              <button className="btn" disabled={!!busy} onClick={() => download(l.id)}>⬇ تحميل</button>
+              <button className="btn" disabled={!!busy} onClick={() => go('edit/' + l.id, { deep: true })}>✏️ تعديل</button>
+              <button className="btn" disabled={!!busy} onClick={() => run(l.id, () => supabase.rpc('teacher_set_published', { p_id: l.id, p_published: !l.published }))}>
+                {l.published ? '🙈 إخفاء' : '👁 إظهار'}
+              </button>
+              <button className="btn del" disabled={!!busy} onClick={() => setConfirmId(confirmId === l.id ? null : l.id)}>🗑 حذف</button>
+            </div>
+            {confirmId === l.id && (
+              <div className="lrow-c">
+                <p>سيُحذف الدرس «<span dir="ltr">{l.title}</span>» نهائياً مع جمله وأسئلته وكلماته. (يمكن إعادته برفع ملفه من جديد، فاحتفظ بنسخة بزر «تحميل».)</p>
+                <button className="cb rd" disabled={!!busy} onClick={async () => { await run(l.id, () => supabase.rpc('teacher_delete_lesson', { p_id: l.id })); setConfirmId(null); setExpanded(null); }}>
+                  نعم، احذف
+                </button>{' '}
+                <button className="btn" onClick={() => setConfirmId(null)}>إلغاء</button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <>
       <p className="sec">الدروس الحالية{list ? ` (${list.length})` : ''}</p>
       {err && <div className="card trow failed"><p className="trow-n bad">{err}</p></div>}
       {list === null && !err && <div className="card">جارٍ التحميل…</div>}
-      {groups.map((g) => (
-        <div key={g.key}>
-          <p className="tgroup">{g.title}</p>
-          {g.items.map((l) => (
-            <div key={l.id} className={'card lrow' + (l.published ? '' : ' off')}>
-              <div className="lrow-h">
-                <span className="lrow-n" dir="ltr">{l.label}</span>
-                <div>
-                  <b dir="ltr">{l.title}</b>
-                  <small>{l.titleAr}</small>
-                </div>
-              </div>
-              <p className="lrow-m">
-                {l.sentences} جملة · {l.questions} سؤال · {l.words} كلمة
-                {!l.published && <span className="tag off"> · 🙈 مخفي عن الطلاب</span>}
-                <span className={'tag' + (l.access === 'open' ? '' : ' off')}> · {ACCESS_LABEL[l.access]}</span>
-              </p>
-              <label className="lrow-lock">
-                القفل
-                <select
-                  value={l.access}
-                  disabled={!!busy}
-                  onChange={(e) => run(l.id, () => supabase.rpc('teacher_set_access', { p_id: l.id, p_access: e.target.value }))}
-                >
-                  <option value="open">🔓 مفتوح للجميع</option>
-                  <option value="members">🔒 مقفل للزوار (يفتح للمسجلين)</option>
-                  <option value="closed">⛔ مقفل للجميع («سيتم توفير الدرس قريباً»)</option>
-                </select>
-              </label>
-              <div className="lrow-a">
-                <button className="btn" disabled={!!busy} onClick={() => download(l.id)}>⬇ تحميل</button>
-                <button className="btn" disabled={!!busy} onClick={() => go('edit/' + l.id, { deep: true })}>✏️ تعديل</button>
-                <button className="btn" disabled={!!busy} onClick={() => run(l.id, () => supabase.rpc('teacher_set_published', { p_id: l.id, p_published: !l.published }))}>
-                  {l.published ? '🙈 إخفاء' : '👁 إظهار'}
-                </button>
-                <button className="btn del" disabled={!!busy} onClick={() => setConfirmId(confirmId === l.id ? null : l.id)}>🗑 حذف</button>
-              </div>
-              {confirmId === l.id && (
-                <div className="lrow-c">
-                  <p>سيُحذف الدرس «<span dir="ltr">{l.title}</span>» نهائياً مع جمله وأسئلته وكلماته. (يمكن إعادته برفع ملفه من جديد، فاحتفظ بنسخة بزر «تحميل».)</p>
-                  <button className="cb rd" disabled={!!busy} onClick={async () => { await run(l.id, () => supabase.rpc('teacher_delete_lesson', { p_id: l.id })); setConfirmId(null); }}>
-                    نعم، احذف
-                  </button>{' '}
-                  <button className="btn" onClick={() => setConfirmId(null)}>إلغاء</button>
-                </div>
-              )}
-            </div>
-          ))}
+      {list && list.length > 0 && (
+        <div className="lm-bar">
+          <input
+            type="search"
+            className="lm-search"
+            placeholder="ابحث باسم الدرس أو رقم الوحدة…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="بحث في الدروس"
+          />
+          {!q && (
+            <>
+              <button className="btn" type="button" onClick={() => setAll(true)}>فتح الكل</button>
+              <button className="btn" type="button" onClick={() => setAll(false)}>طيّ الكل</button>
+            </>
+          )}
         </div>
+      )}
+      {list && q && shown.length === 0 && <div className="card">لا توجد دروس مطابقة.</div>}
+      {grades.map((G) => (
+        <Acc key={G.key} level={1} title={G.title} meta={sectionMeta(G.items)} open={isOpen(G.key)} onToggle={() => toggle(G.key)}>
+          {[...G.books.values()].map((B) => (
+            <Acc key={B.key} level={2} title={<span dir="ltr">{B.title}</span>} meta={sectionMeta(B.items)} open={isOpen(B.key)} onToggle={() => toggle(B.key)}>
+              {B.items.map(row)}
+            </Acc>
+          ))}
+        </Acc>
       ))}
     </>
   );
@@ -232,7 +307,7 @@ export default function TeacherView() {
   return (
     <div id="tcv" className="vw">
       <Hero title="إدارة الدروس" sig={String(items.length)}>
-        <HeroText badge="للمعلمين" title="إدارة الدروس" sub="ارفع ملفات الدروس بصيغة JSON" />
+        <HeroText badge="للمعلمين" title="إدارة الدروس" sub="الدروس والصفوف والكتب" />
       </Hero>
 
       <div className="card">
@@ -303,6 +378,8 @@ export default function TeacherView() {
           {reloaded && <p className="tip">✓ تم تحديث الدروس. تظهر الآن في الكتب، وعند الطلاب في أول فتح للتطبيق.</p>}
         </>
       )}
+
+      <CatalogManager />
 
       <LessonManager refreshKey={refreshKey} />
     </div>

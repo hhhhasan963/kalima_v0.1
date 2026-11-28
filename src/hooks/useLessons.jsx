@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { BUNDLED, BUNDLED_CATALOG } from '../data/bundled.js';
 import {
+  canEnterGrade,
   purgeLegacyCache,
   readCatalogCache,
   readDictCache,
@@ -69,11 +70,11 @@ export function LessonsProvider({ audience = 'user', children }) {
   const { S } = useStore();
   const [catalog, setCatalog] = useState(initialCatalog);
 
-  // الصف المعتمد: يجب أن يكون موجوداً ومتاحاً (غير مقفل)
+  // الصف المعتمد: يجب أن يكون موجوداً ويستطيع هذا الجمهور دخوله (مفتوح للجميع، أو للمسجّلين فقط وأنت مسجّل)
   const grade = useMemo(() => {
     const g = catalog.grades.find((x) => x.id === S.grade);
-    return g && g.available ? g.id : null;
-  }, [S.grade, catalog]);
+    return canEnterGrade(g, audience) ? g.id : null;
+  }, [S.grade, catalog, audience]);
 
   const [data, setData] = useState(() => initial(audience, grade));
   const [status, setStatus] = useState('loading'); // loading | ready

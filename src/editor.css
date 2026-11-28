@@ -38,3 +38,52 @@ body[data-v=edit] #edv{display:block}
 .ed-link{border:0;background:none;padding:0;color:var(--bad);font:inherit;text-align:right;cursor:pointer;text-decoration:underline dotted}
 .ed-save{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px;position:sticky;bottom:78px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 18px #0002}
 .ed-unsaved{font-size:13px;color:var(--bad);font-weight:700}
+
+/* ===== V0.10: أقسام قابلة للطي + بطاقات دروس مضغوطة + أدوات الصفوف والكتب ===== */
+.acc{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.acc.l2{margin:8px 0 0;border-radius:12px;background:var(--bg)}
+.acc-h{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:48px;padding:10px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.acc.l1>.acc-h{font-weight:700;font-size:16px}
+.acc.l2>.acc-h{font-weight:600;font-size:14.5px;min-height:44px}
+.acc-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-m{flex:none;font-size:12.5px;font-weight:600;color:var(--mut)}
+.acc-ch{flex:none;display:inline-flex;width:18px;height:18px;color:var(--mut);transition:transform .2s}
+.acc-ch svg{width:100%;height:100%;display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.acc.open>.acc-h .acc-ch,.lcr.exp>.lcr-h .acc-ch{transform:rotate(-90deg)}
+.acc-b{padding:0 10px 10px}
+.acc.l2>.acc-b{padding:0 8px 8px}
+.lm-bar{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+.lm-search{flex:1;min-width:0;box-sizing:border-box;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+.lm-search:focus{outline:2px solid var(--ok);border-color:var(--ok)}
+.lm-bar .btn{flex:none;padding:7px 12px;font-size:13px}
+.lcr{margin:6px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.lcr.off{opacity:.75;border-style:dashed}
+.lcr.exp{border-color:var(--ok)}
+.lcr-h{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:52px;padding:8px 10px;border:0;background:none;color:var(--ink);font:inherit;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lcr-h .lrow-n{min-width:54px;padding:3px 6px}
+.lcr-t{flex:1;min-width:0}
+.lcr-t b{display:block;font-size:14.5px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lcr-t small{display:block;color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lcr-s{flex:none;display:flex;gap:4px;font-size:15px}
+.lcr-b{padding:0 12px 12px;border-top:1px dashed var(--line)}
+.lcr-b .lrow-m{margin:10px 0 6px}
+/* الصفوف والكتب */
+.cm-grade{margin:0 0 10px}
+.cm-h{display:flex;align-items:center;gap:12px}
+.cm-t{flex:1;min-width:0}
+.cm-t b{display:block;font-size:16px}
+.cm-t small{display:block;color:var(--mut);font-size:12.5px}
+.cm-ai{flex:none;font-size:18px}
+.cm-books{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.bchip{display:inline-block;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:12.5px;color:var(--ink)}
+.bchip b{color:var(--ok)}
+.cm-addbtn{padding:8px 14px;font-size:13.5px}
+.cm-form{margin:10px 0 0}
+.cm-bookform{margin-top:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.cm-f{display:block;margin:0 0 12px;font-weight:600;color:var(--mut);font-size:13.5px}
+.cm-f input,.cm-f select{display:block;width:100%;box-sizing:border-box;margin:6px 0 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:15px}
+.cm-bookform .cm-f input{background:var(--card)}
+.cm-f input:focus,.cm-f select:focus{outline:2px solid var(--ok);border-color:var(--ok)}
+.cm-prev{margin:0 0 10px}
+.cm-errs{margin:0 0 12px;padding:10px 24px 10px 12px;border:1px solid var(--bad);border-radius:12px;color:var(--bad);font-size:13.5px;line-height:1.8}
+.cm-act{display:flex;gap:10px;flex-wrap:wrap}
