@@ -111,17 +111,18 @@ function LessonManager({ refreshKey, onChanged }) {
   // التجميع: الصف ← الكتاب (مع بحث بالعنوان أو رقم الوحدة)
   const q = search.trim().toLowerCase();
   const shown = (list || []).filter((l) => !q || [l.title, l.titleAr, l.label].some((s) => String(s || '').toLowerCase().includes(q)));
-  const gradeTitle = (n) => {
-    const g = catalog.grades.find((x) => x.id === 'g' + n);
-    return g ? g.title : 'الصف ' + n;
+  // l.grade = معرّف الصف (مثل g9) و l.bookId = معرّف الكتاب (مثل g9-sb)
+  const gradeTitle = (id) => {
+    const g = catalog.grades.find((x) => x.id === id);
+    return g ? g.title : id;
   };
   const gmap = new Map();
   shown.forEach((l) => {
-    const gk = 'g' + l.grade;
-    if (!gmap.has(gk)) gmap.set(gk, { key: gk, title: gradeTitle(l.grade), items: [], books: new Map() });
+    const gk = String(l.grade);
+    if (!gmap.has(gk)) gmap.set(gk, { key: gk, title: gradeTitle(gk), items: [], books: new Map() });
     const G = gmap.get(gk);
     G.items.push(l);
-    const bk = gk + '-' + l.bookCode;
+    const bk = l.bookId || gk + '-' + l.bookCode;
     if (!G.books.has(bk)) G.books.set(bk, { key: bk, title: l.bookTitle, items: [] });
     G.books.get(bk).items.push(l);
   });

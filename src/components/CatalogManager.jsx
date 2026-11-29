@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import {
   ACCESS_TYPES,
@@ -6,7 +6,6 @@ import {
   SUBJECTS,
   bookIdOf,
   gradeIdOf,
-  gradeNumberOf,
   streamLabel,
   subjectLabel,
   validateBookForm,
@@ -15,18 +14,18 @@ import {
 import { useFx } from '../hooks/useFx.jsx';
 import { useLessons } from '../hooks/useLessons.jsx';
 import Acc from './Acc.jsx';
+// دوال القاعدة المستخدمة: teacher_list_structure (القراءة) · teacher_save_grade · teacher_save_book · teacher_set_grade_access
 
 export function rpcError(err) {
   const msg = (err && err.message) || '';
   if (err && err.code === '42501') return 'ليس لديك صلاحية معلم.';
-  if (err && (err.code === 'PGRST202' || err.code === '42883' || /could not find the function|does not exist/i.test(msg)))
-    return 'دالة الخادم غير موجودة في قاعدة البيانات (teacher_save_grade أو teacher_save_book). راجع supabase/README.md.';
+  if (err && (err.code === 'PGRST202' || err.code === '42883' || /could not find the function/i.test(msg)))
+    return 'دالة الخادم غير موجودة في قاعدة البيانات: ' + msg;
   if (/fetch|network/i.test(msg)) return 'تعذّر الاتصال بالإنترنت.';
   return msg || 'حدث خطأ غير متوقع.';
 }
 
 const ACCESS_ICON = { open: '🔓', members: '🔒', closed: '⛔' };
-const gradeNo = (g) => gradeNumberOf(g.id);
 
 function Errors({ errs }) {
   if (!errs.length) return null;
@@ -43,12 +42,12 @@ function Errors({ errs }) {
 function AddGradeForm({ existingIds, onDone }) {
   const { toast } = useFx();
   const { reload } = useLessons();
-  const [f, setF] = useState({ subject: SUBJECTS[0][0], grade: '', title: '', stream: null, access: 'closed' });
+  const [f, setF] = useState({ subject: SUBJECTS[0][0], number: '', title: '', stream: null, access: 'closed' });
   const [errs, setErrs] = useState([]);
   const [busy, setBusy] = useState(false);
   const set = (patch) => setF((x) => ({ ...x, ...patch }));
-  const n = Number(f.grade);
-  const previewId = Number.isInteger(n) && n > 0 ? gradeIdOf(n, f.stream, f.subject) : '—';
+  const n = Number(f.number);
+  const previewId = Number.isInteger(n) && n > 0 ? gradeIdOf(f.subject, n, f.stream) : '—';
 
   const submit = async (e) => {
     e.preventDefault();
@@ -56,7 +55,6 @@ function AddGradeForm({ existingIds, onDone }) {
     setErrs(er);
     if (er.length) return;
     setBusy(true);
-    // الدالة الموجودة في قاعدة البيانات: teacher_save_grade (الرقم في الحقل number، وبدون id = إضافة صف جديد)
     const { data, error } = await supabase.rpc('teacher_save_grade', {
       p: { subject: f.subject, number: n, stream: f.stream || null, title: f.title.trim(), access: f.access },
     });
@@ -79,11 +77,11 @@ function AddGradeForm({ existingIds, onDone }) {
       </label>
       <label className="cm-f">
         رقم الصف
-        <input type="number" inputMode="numeric" min="1" max="12" step="1" value={f.grade} onChange={(e) => set({ grade: e.target.value })} placeholder="مثل 9" disabled={busy} dir="ltr" />
+        <input type="number" inputMode="numeric" min="1" max="13" step="1" value={f.number} onChange={(e) => set({ number: e.target.value })} placeholder="مثل 9" disabled={busy} dir="ltr" />
       </label>
       <label className="cm-f">
         الاسم الذي يظهر في التطبيق
-        <input type="text" maxLength={40} value={f.title} onChange={(e) => set({ title: e.target.value })} placeholder="مثل: الصف التاسع" disabled={busy} />
+        <input type="text" maxLength={60} value={f.title} onChange={(e) => set({ title: e.target.value })} placeholder="مثل: الصف التاسع" disabled={busy} />
       </label>
       <label className="cm-f">
         نوع الصف
@@ -125,19 +123,16 @@ function AddBookForm({ grade, existingIds, onDone }) {
     const er = validateBookForm(f, grade.id, existingIds);
     setErrs(er);
     if (er.length) return;
-    // اسم واحد يكفي: الناقص يأخذ قيمة الآخر
-    const en = f.title.trim();
-    const ar = f.titleAr.trim();
     setBusy(true);
-    // الدالة الموجودة في قاعدة البيانات: teacher_save_book (معرّف الصف في الحقل grade)
+    // الاسم العربي اختياري: القاعدة تستعمل الإنكليزي إن تُرك فارغاً
     const { data, error } = await supabase.rpc('teacher_save_book', {
       p: {
         grade: grade.id,
         code: f.code.trim().toLowerCase(),
-        title: en || ar,
-        titleAr: ar || en,
-        subtitle: f.subtitle.trim() || null,
-        listTitle: f.listTitle.trim() || null,
+        title: f.title.trim(),
+        titleAr: f.titleAr.trim(),
+        subtitle: f.subtitle.trim(),
+        listTitle: f.listTitle.trim(),
       },
     });
     setBusy(false);
@@ -154,11 +149,11 @@ function AddBookForm({ grade, existingIds, onDone }) {
         <input type="text" value={f.code} maxLength={4} onChange={(e) => set({ code: e.target.value.replace(/[^a-z]/gi, '').toLowerCase() })} placeholder="مثل sb" disabled={busy} dir="ltr" autoCapitalize="none" />
       </label>
       <label className="cm-f">
-        الاسم بالإنكليزي
+        الاسم بالإنكليزي (مطلوب)
         <input type="text" value={f.title} maxLength={60} onChange={(e) => set({ title: e.target.value })} placeholder="Student’s Book" disabled={busy} dir="ltr" />
       </label>
       <label className="cm-f">
-        الاسم بالعربي
+        الاسم بالعربي (اختياري)
         <input type="text" value={f.titleAr} maxLength={60} onChange={(e) => set({ titleAr: e.target.value })} placeholder="كتاب الطالب" disabled={busy} />
       </label>
       <label className="cm-f">
@@ -180,7 +175,7 @@ function AddBookForm({ grade, existingIds, onDone }) {
 }
 
 // ===== بطاقة صف: القفل + كتبه + إضافة كتاب =====
-function GradeCard({ g, books, bookIds }) {
+function GradeCard({ g, bookIds, onChanged }) {
   const { toast } = useFx();
   const { reload } = useLessons();
   const [busy, setBusy] = useState(false);
@@ -192,17 +187,18 @@ function GradeCard({ g, books, bookIds }) {
     setBusy(false);
     if (error) return toast(rpcError(error), 4500);
     toast('✓ تم تغيير قفل الصف');
+    await onChanged();
     await reload();
   };
 
   return (
     <div className="card cm-grade">
       <div className="cm-h">
-        <span className="lrow-n">{gradeNo(g)}</span>
+        <span className="lrow-n">{g.number}</span>
         <div className="cm-t">
           <b>{g.title}</b>
           <small>
-            {subjectLabel(g.subject || 'english')}
+            {subjectLabel(g.subject)}
             {g.stream ? ' · ' + streamLabel(g.stream) : ''} · <span dir="ltr">{g.id}</span>
           </small>
         </div>
@@ -217,15 +213,15 @@ function GradeCard({ g, books, bookIds }) {
         </select>
       </label>
       <div className="cm-books">
-        {books.length === 0 && <span className="mu">لا توجد كتب بعد.</span>}
-        {books.map((b) => (
+        {g.books.length === 0 && <span className="mu">لا توجد كتب بعد.</span>}
+        {g.books.map((b) => (
           <span className="bchip" key={b.id}>
-            <b dir="ltr">{b.code}</b> {b.titleAr !== b.title ? b.titleAr + ' · ' : ''}<span dir="ltr">{b.title}</span>
+            <b dir="ltr">{b.code}</b> {b.titleAr !== b.title ? b.titleAr + ' · ' : ''}<span dir="ltr">{b.title}</span> · {b.lessons} درس
           </span>
         ))}
       </div>
       {adding ? (
-        <AddBookForm grade={g} existingIds={bookIds} onDone={() => setAdding(false)} />
+        <AddBookForm grade={g} existingIds={bookIds} onDone={() => { setAdding(false); onChanged(); }} />
       ) : (
         <button className="btn cm-addbtn" onClick={() => setAdding(true)} disabled={busy}>＋ إضافة كتاب لهذا الصف</button>
       )}
@@ -235,25 +231,42 @@ function GradeCard({ g, books, bookIds }) {
 
 // ===== قسم «الصفوف والكتب» في صفحة المعلم =====
 export default function CatalogManager() {
-  const { catalog } = useLessons();
   const [open, setOpen] = useState(false);
+  const [structure, setStructure] = useState(null); // من teacher_list_structure: الصفوف مع كتبها وعدد دروس كل كتاب
+  const [err, setErr] = useState('');
   const [addingGrade, setAddingGrade] = useState(false);
-  const gradeIds = catalog.grades.map((g) => g.id);
-  const bookIds = catalog.books.map((b) => b.id);
+
+  const load = useCallback(async () => {
+    const { data, error } = await supabase.rpc('teacher_list_structure');
+    if (error) setErr(rpcError(error));
+    else {
+      setErr('');
+      setStructure(Array.isArray(data) ? data : []);
+    }
+  }, []);
+  useEffect(() => {
+    if (open && structure === null) load();
+  }, [open, structure, load]);
+
+  const gradeIds = (structure || []).map((g) => g.id);
+  const bookIds = (structure || []).flatMap((g) => g.books.map((b) => b.id));
+  const meta = structure ? `${structure.length} صف · ${bookIds.length} كتاب` : '';
 
   return (
-    <Acc title="الصفوف والكتب" meta={`${catalog.grades.length} صف · ${catalog.books.length} كتاب`} open={open} onToggle={() => setOpen((o) => !o)}>
+    <Acc title="الصفوف والكتب" meta={meta} open={open} onToggle={() => setOpen((o) => !o)}>
       <p className="tip">
-        القفل: <b>مفتوح للجميع</b> · <b>للمسجّلين فقط</b> (الزائر يرى الصف مقفلاً) · <b>مقفل للجميع</b> («قريباً»). قفل الصف يحدد من يدخل الصف نفسه، أما الدروس فلكل منها قفلها الخاص.
+        القفل: <b>مفتوح للجميع</b> · <b>للمسجّلين فقط</b> (الزائر لا يدخل الصف ولا يقرأ دروسه) · <b>مقفل للجميع</b> («قريباً»). القفل مفروض في قاعدة البيانات، وفوقه قفل كل درس على حدة.
       </p>
-      {catalog.grades.map((g) => (
-        <GradeCard key={g.id} g={g} books={catalog.books.filter((b) => b.grade === g.id)} bookIds={bookIds} />
+      {err && <div className="card trow failed"><p className="trow-n bad">{err}</p></div>}
+      {structure === null && !err && <div className="card">جارٍ التحميل…</div>}
+      {(structure || []).map((g) => (
+        <GradeCard key={g.id} g={g} bookIds={bookIds} onChanged={load} />
       ))}
-      {addingGrade ? (
-        <AddGradeForm existingIds={gradeIds} onDone={() => setAddingGrade(false)} />
+      {structure && (addingGrade ? (
+        <AddGradeForm existingIds={gradeIds} onDone={() => { setAddingGrade(false); load(); }} />
       ) : (
         <button className="cb" onClick={() => setAddingGrade(true)}>＋ إضافة صف جديد</button>
-      )}
+      ))}
     </Acc>
   );
 }

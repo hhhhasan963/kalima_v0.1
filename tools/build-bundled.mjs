@@ -6,7 +6,7 @@
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkFileName, lessonIdOf, validateLesson } from '../src/lib/lessonFile.js';
+import { bookIdOf, checkFileName, gradeIdOf, lessonIdOf, validateLesson } from '../src/lib/lessonFile.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = join(root, 'content');
@@ -39,7 +39,7 @@ const out = lessons.map((o) => {
   const access = o.access || (o.free ? 'open' : 'members');
   return {
     id: lessonIdOf(o),
-    book: `g${o.grade}-${o.book.toLowerCase()}`,
+    book: bookIdOf(gradeIdOf(String(o.subject || 'english').toLowerCase(), o.grade, o.stream || null), o.book),
     unit: o.unit,
     kind: whole ? 'unit' : o.book.toLowerCase() === 'wb' ? 'test' : 'review',
     label: o.label || 'Unit ' + o.unit,
