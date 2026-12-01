@@ -14,13 +14,12 @@ import {
 import { useFx } from '../hooks/useFx.jsx';
 import { useLessons } from '../hooks/useLessons.jsx';
 import Acc from './Acc.jsx';
-// دوال القاعدة المستخدمة: teacher_list_structure (القراءة) · teacher_save_grade · teacher_save_book · teacher_set_grade_access
 
 export function rpcError(err) {
   const msg = (err && err.message) || '';
   if (err && err.code === '42501') return 'ليس لديك صلاحية معلم.';
-  if (err && (err.code === 'PGRST202' || err.code === '42883' || /could not find the function/i.test(msg)))
-    return 'دالة الخادم غير موجودة في قاعدة البيانات: ' + msg;
+  if (err && (err.code === 'PGRST202' || err.code === '42883' || /could not find the function|does not exist/i.test(msg)))
+    return 'دالة الخادم غير موجودة في قاعدة البيانات (teacher_save_grade أو teacher_save_book). راجع supabase/README.md.';
   if (/fetch|network/i.test(msg)) return 'تعذّر الاتصال بالإنترنت.';
   return msg || 'حدث خطأ غير متوقع.';
 }
@@ -42,12 +41,12 @@ function Errors({ errs }) {
 function AddGradeForm({ existingIds, onDone }) {
   const { toast } = useFx();
   const { reload } = useLessons();
-  const [f, setF] = useState({ subject: SUBJECTS[0][0], number: '', title: '', stream: null, access: 'closed' });
+  const [f, setF] = useState({ subject: SUBJECTS[0][0], grade: '', title: '', stream: null, access: 'closed' });
   const [errs, setErrs] = useState([]);
   const [busy, setBusy] = useState(false);
   const set = (patch) => setF((x) => ({ ...x, ...patch }));
-  const n = Number(f.number);
-  const previewId = Number.isInteger(n) && n > 0 ? gradeIdOf(f.subject, n, f.stream) : '—';
+  const n = Number(f.grade);
+  const previewId = Number.isInteger(n) && n > 0 ? gradeIdOf(n, f.stream, f.subject) : '—';
 
   const submit = async (e) => {
     e.preventDefault();
@@ -55,6 +54,7 @@ function AddGradeForm({ existingIds, onDone }) {
     setErrs(er);
     if (er.length) return;
     setBusy(true);
+    // الدالة الموجودة في قاعدة البيانات: teacher_save_grade (الرقم في الحقل number، وبدون id = إضافة صف جديد)
     const { data, error } = await supabase.rpc('teacher_save_grade', {
       p: { subject: f.subject, number: n, stream: f.stream || null, title: f.title.trim(), access: f.access },
     });
@@ -77,7 +77,7 @@ function AddGradeForm({ existingIds, onDone }) {
       </label>
       <label className="cm-f">
         رقم الصف
-        <input type="number" inputMode="numeric" min="1" max="13" step="1" value={f.number} onChange={(e) => set({ number: e.target.value })} placeholder="مثل 9" disabled={busy} dir="ltr" />
+        <input type="number" inputMode="numeric" min="1" max="13" step="1" value={f.grade} onChange={(e) => set({ grade: e.target.value })} placeholder="مثل 9" disabled={busy} dir="ltr" />
       </label>
       <label className="cm-f">
         الاسم الذي يظهر في التطبيق
@@ -123,16 +123,19 @@ function AddBookForm({ grade, existingIds, onDone }) {
     const er = validateBookForm(f, grade.id, existingIds);
     setErrs(er);
     if (er.length) return;
+    // اسم واحد يكفي: الناقص يأخذ قيمة الآخر
+    const en = f.title.trim();
+    const ar = f.titleAr.trim();
     setBusy(true);
-    // الاسم العربي اختياري: القاعدة تستعمل الإنكليزي إن تُرك فارغاً
+    // الدالة الموجودة في قاعدة البيانات: teacher_save_book (معرّف الصف في الحقل grade)
     const { data, error } = await supabase.rpc('teacher_save_book', {
       p: {
         grade: grade.id,
         code: f.code.trim().toLowerCase(),
-        title: f.title.trim(),
-        titleAr: f.titleAr.trim(),
-        subtitle: f.subtitle.trim(),
-        listTitle: f.listTitle.trim(),
+        title: en || ar,
+        titleAr: ar || en,
+        subtitle: f.subtitle.trim() || null,
+        listTitle: f.listTitle.trim() || null,
       },
     });
     setBusy(false);
@@ -149,11 +152,11 @@ function AddBookForm({ grade, existingIds, onDone }) {
         <input type="text" value={f.code} maxLength={4} onChange={(e) => set({ code: e.target.value.replace(/[^a-z]/gi, '').toLowerCase() })} placeholder="مثل sb" disabled={busy} dir="ltr" autoCapitalize="none" />
       </label>
       <label className="cm-f">
-        الاسم بالإنكليزي (مطلوب)
+        الاسم بالإنكليزي
         <input type="text" value={f.title} maxLength={60} onChange={(e) => set({ title: e.target.value })} placeholder="Student’s Book" disabled={busy} dir="ltr" />
       </label>
       <label className="cm-f">
-        الاسم بالعربي (اختياري)
+        الاسم بالعربي
         <input type="text" value={f.titleAr} maxLength={60} onChange={(e) => set({ titleAr: e.target.value })} placeholder="كتاب الطالب" disabled={busy} />
       </label>
       <label className="cm-f">
@@ -174,7 +177,7 @@ function AddBookForm({ grade, existingIds, onDone }) {
   );
 }
 
-// ===== بطاقة صف: القفل + كتبه + إضافة كتاب =====
+// ===== بطاقة صف: القفل + كتبه + إضافة كتاب (البيانات من teacher_list_structure: رقم الصف والمادة والفرع وعدد دروس كل كتاب) =====
 function GradeCard({ g, bookIds, onChanged }) {
   const { toast } = useFx();
   const { reload } = useLessons();
@@ -232,7 +235,7 @@ function GradeCard({ g, bookIds, onChanged }) {
 // ===== قسم «الصفوف والكتب» في صفحة المعلم =====
 export default function CatalogManager() {
   const [open, setOpen] = useState(false);
-  const [structure, setStructure] = useState(null); // من teacher_list_structure: الصفوف مع كتبها وعدد دروس كل كتاب
+  const [structure, setStructure] = useState(null);
   const [err, setErr] = useState('');
   const [addingGrade, setAddingGrade] = useState(false);
 

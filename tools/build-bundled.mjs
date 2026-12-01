@@ -39,7 +39,7 @@ const out = lessons.map((o) => {
   const access = o.access || (o.free ? 'open' : 'members');
   return {
     id: lessonIdOf(o),
-    book: bookIdOf(gradeIdOf(String(o.subject || 'english').toLowerCase(), o.grade, o.stream || null), o.book),
+    book: bookIdOf(gradeIdOf(o.grade, o.stream || null, String(o.subject || 'english').toLowerCase()), o.book),
     unit: o.unit,
     kind: whole ? 'unit' : o.book.toLowerCase() === 'wb' ? 'test' : 'review',
     label: o.label || 'Unit ' + o.unit,

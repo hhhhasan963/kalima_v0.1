@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import { useFx } from '../hooks/useFx.jsx';
 import Hero from './Hero.jsx';
 import { canEnterGrade } from '../lib/lessonsApi.js';
-import { gradeMetaOf, subjectLabel } from '../lib/lessonFile.js';
+import { gradeNumberOf, subjectLabel } from '../lib/lessonFile.js';
 import { ICON_PATHS, Ico } from './Icons.jsx';
 import logo from '../assets/logo.svg';
 
@@ -92,10 +92,10 @@ function GradePicker() {
                 : toast(membersOnly ? 'هذا الصف للمسجّلين فقط. أنشئ حساباً لفتحه' : 'هذا الصف سيتوفر قريباً')
             }
           >
-            <span className="n">{gradeMetaOf(g.id).number ?? '•'}</span>
+            <span className="n">{gradeNumberOf(g.id)}</span>
             <div className="t">
               <b style={{ direction: 'rtl' }}>{g.title}</b>
-              <span>{subjectLabel(gradeMetaOf(g.id).subject)}</span>
+              <span>{subjectLabel(g.subject || 'english')}</span>
             </div>
             <span className="go">
               {can ? 'اختيار ›' : <><Ico n="lock" /> {membersOnly ? 'للمسجّلين' : 'قريباً'}</>}

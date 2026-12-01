@@ -111,7 +111,7 @@ function LessonManager({ refreshKey, onChanged }) {
   // التجميع: الصف ← الكتاب (مع بحث بالعنوان أو رقم الوحدة)
   const q = search.trim().toLowerCase();
   const shown = (list || []).filter((l) => !q || [l.title, l.titleAr, l.label].some((s) => String(s || '').toLowerCase().includes(q)));
-  // l.grade = معرّف الصف (مثل g9) و l.bookId = معرّف الكتاب (مثل g9-sb)
+  // teacher_list_lessons ترجع l.grade = معرّف الصف نصاً (g9 أو english-g11-science) و l.bookId = معرّف الكتاب
   const gradeTitle = (id) => {
     const g = catalog.grades.find((x) => x.id === id);
     return g ? g.title : id;

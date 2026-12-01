@@ -16,25 +16,15 @@ export function parseFileName(name) {
   return m ? { grade: parseInt(m[1], 10), stream: m[2] ? m[2].toLowerCase() : null, book: m[3].toLowerCase(), unit: parseFloat(m[4]) } : null;
 }
 
-// معرّف الصف كما تنشئه القاعدة (teacher_save_grade): الإنكليزية بلا فرع ← g9، وغير ذلك ← english-g11-science
-export const gradeIdOf = (subject, number, stream) =>
-  (subject || 'english') === 'english' && !stream ? `g${number}` : `${subject || 'english'}-g${number}` + (stream ? '-' + stream : '');
-
-// استخراج المادة والرقم والفرع من معرّف صف (للعرض فقط)
-export function gradeMetaOf(id) {
-  const m = /^(?:([a-z]+)-)?g(\d+)(?:-([a-z]+))?$/.exec(String(id || ''));
-  return m ? { subject: m[1] || 'english', number: Number(m[2]), stream: m[3] || null } : { subject: 'english', number: null, stream: null };
-}
-
-export const bookIdOf = (gradeId, code) => `${gradeId}-${String(code || '').toLowerCase()}`;
-
-// معرّف الدرس في القاعدة (نفس قاعدة الدالة import_lesson: معرّف الكتاب ثم الوحدة)
+// معرّف الدرس في القاعدة (نفس قاعدة الدالة import_lesson: معرّف الكتاب ثم الوحدة).
+// الصف يُحدَّد بـ(المادة، الرقم، الفرع) فمعرّفه g9 أو english-g11-science، ومعرّف الدرس مثل english-g11-science-sb-1
 export function lessonIdOf(o) {
   const u = Number.isInteger(o.unit) ? String(o.unit) : String(o.unit).replace('.', '_');
-  return `${bookIdOf(gradeIdOf(String(o.subject || 'english').toLowerCase(), o.grade, o.stream || null), o.book)}-${u}`;
+  const gid = gradeIdOf(o.grade, o.stream || null, String(o.subject || 'english').toLowerCase());
+  return `${gid}-${String(o.book).toLowerCase()}-${u}`;
 }
 
-// اسم الملف الصحيح لدرس (للتحميل)
+// اسم الملف الصحيح لدرس (للتحميل). الفرع يُضاف للصفوف ذات الفرع حتى لا يتعارض ملفا العلمي والأدبي
 export const fileNameFor = (o) =>
   `G${o.grade}${o.stream ? '-' + String(o.stream).toUpperCase() : ''}-${String(o.book).toUpperCase()}-U${Number(o.unit)}.json`;
 
@@ -112,31 +102,44 @@ export const ACCESS_TYPES = [
   ['closed', '⛔ مقفل للجميع («قريباً»)'],
 ];
 
-// نموذج «إضافة صف» (نفس شروط teacher_save_grade). يرجع قائمة أخطاء (فارغة = سليم)
+// معرّف الصف كما تبنيه الدالة teacher_save_grade في قاعدة البيانات:
+//   الإنكليزية بلا فرع: g9 · غير ذلك (فرع أو مادة أخرى): english-g11-science
+export const gradeIdOf = (grade, stream, subject = 'english') =>
+  subject === 'english' && !stream ? `g${grade}` : `${subject}-g${grade}` + (stream ? '-' + stream : '');
+// رقم الصف من معرّفه: g9 ← 9 · english-g11-science ← 11 · g11-science ← 11
+export const gradeNumberOf = (id) => {
+  const m = String(id).match(/(?:^|-)g(\d+)/);
+  return m ? m[1] : String(id);
+};
+export const bookIdOf = (gradeId, code) => `${gradeId}-${String(code || '').toLowerCase()}`;
+
+// نموذج «إضافة صف». يرجع قائمة أخطاء (فارغة = سليم)
 export function validateGradeForm(f, existingIds = []) {
   const errs = [];
   if (!SUBJECTS.some(([v]) => v === f.subject)) errs.push('اختر المادة');
-  const n = Number(f.number);
+  const n = Number(f.grade);
   if (!Number.isInteger(n) || n < 1 || n > 13) errs.push('رقم الصف يجب أن يكون رقماً صحيحاً من 1 إلى 13');
   if (!STREAMS.some(([v]) => v === (f.stream || null))) errs.push('نوع الصف غير صالح');
   const title = String(f.title || '').trim();
   if (!title) errs.push('اكتب الاسم الذي سيظهر في التطبيق (مثل «الصف التاسع»)');
   else if (title.length > 60) errs.push('الاسم طويل (الحد 60 حرفاً)');
   if (!ACCESS_TYPES.some(([v]) => v === f.access)) errs.push('نوع القفل غير صالح');
-  const id = gradeIdOf(f.subject, n, f.stream || null);
-  if (!errs.length && existingIds.includes(id)) errs.push('هذا الصف موجود مسبقاً (' + id + ')');
+  const gid = gradeIdOf(n, f.stream || null, f.subject);
+  if (!errs.length && existingIds.includes(gid)) errs.push('هذا الصف موجود مسبقاً (' + gid + ')');
   return errs;
 }
 
-// نموذج «إضافة كتاب» (نفس شروط teacher_save_book: الاسم الإنكليزي مطلوب والعربي اختياري)
+// نموذج «إضافة كتاب»
 export function validateBookForm(f, gradeId, existingIds = []) {
   const errs = [];
   const code = String(f.code || '').trim();
   if (!/^[a-z]{2,4}$/i.test(code)) errs.push('رمز الكتاب: 2 إلى 4 حروف إنكليزية فقط (مثل sb أو wb)');
   const en = String(f.title || '').trim();
   const ar = String(f.titleAr || '').trim();
-  if (!en) errs.push('اكتب اسم الكتاب بالإنكليزي (مطلوب)');
+  if (!en && !ar) errs.push('اكتب اسم الكتاب (بالعربي أو بالإنكليزي على الأقل)');
   if (en.length > 60 || ar.length > 60) errs.push('اسم الكتاب طويل (الحد 60 حرفاً)');
+  if (String(f.subtitle || '').length > 80) errs.push('الوصف القصير طويل (الحد 80 حرفاً)');
+  if (String(f.listTitle || '').length > 60) errs.push('عنوان قائمة الدروس طويل (الحد 60 حرفاً)');
   if (!errs.length && existingIds.includes(bookIdOf(gradeId, code))) errs.push('هذا الكتاب موجود مسبقاً في الصف (' + bookIdOf(gradeId, code) + ')');
   return errs;
 }

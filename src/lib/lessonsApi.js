@@ -116,6 +116,8 @@ export function validateBundle(raw) {
 // ثم نحمّل الدروس التي تغيّرت أو لم تكن عندنا فقط (بدل كل دروس الصف).
 // الكتالوج (الصفوف والكتب) والقاموس العام لهما رقم تعديل خاص بكل منهما.
 export async function syncContent({ grade, audience, catalogCache, dictCache, lessonsCache }) {
+  // الكتالوج (الصفوف والكتب) صغير جداً، فنجلبه في كل مزامنة ولا نعتمد على رقم تعديله: بهذا يظهر أي صف أو كتاب أو قفل
+  // يغيّره المعلم عند الطلاب فوراً دون الحاجة لأن يرفع الخادم رقم التعديل.
   if (!supabase) return { ok: false };
   try {
     const m = await supabase.rpc('get_manifest', { p_grade: grade || null });
@@ -123,6 +125,7 @@ export async function syncContent({ grade, audience, catalogCache, dictCache, le
     const man = m.data || {};
     const out = { ok: true, downloaded: 0 };
 
+    // الكتالوج يُجلب فقط عند تغيّر رقمه: مشغّلات grades و books في القاعدة ترفع الرقم عند أي إضافة أو تعديل أو حذف
     if (!catalogCache || String(catalogCache.rev) !== String(man.catalogRev)) {
       const r = await supabase.rpc('get_catalog');
       if (r.error) throw r.error;
