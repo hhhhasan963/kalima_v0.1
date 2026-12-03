@@ -169,8 +169,3 @@ body:not([data-v=lesson]) #rpl{display:none}
 .auth-box .logo{width:92px;height:92px;margin:0 auto 6px}
 .ob-box .logo{width:120px;height:120px;margin:0 auto 14px}
 
-/* فحص الصوت (الملف الشخصي على الجوال) */
-.card.diag h3{margin:0 0 6px;font-size:16px}
-.diag-btns{display:flex;gap:8px;flex-wrap:wrap}
-.diag-btns .btn{flex:1;min-width:0;padding:10px 8px;font-size:13.5px}
-.diag-out{direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;margin:10px 0 0;padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font:12px/1.6 "Cairo Arabic",ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}

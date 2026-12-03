@@ -235,7 +235,7 @@ function Shell() {
   guardRef.current = {
     open: !!overlay,
     back: () => {
-      if (overlay === 'quiz') setBackTick((t) => t + 1);
+      if (overlay === 'quiz' || overlay === 'rv') setBackTick((t) => t + 1);
       else {
         sp.stop();
         setOverlay(null);
@@ -415,7 +415,7 @@ function Shell() {
           }}
         />
       )}
-      {overlay === 'rv' && <ReviewOverlay onClose={() => setOverlay(null)} onFinish={finishReview} />}
+      {overlay === 'rv' && <ReviewOverlay backTick={backTick} onClose={() => setOverlay(null)} onFinish={finishReview} />}
       {needsOb && <Onboarding />}
     </UiContext.Provider>
   );

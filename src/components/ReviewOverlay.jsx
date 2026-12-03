@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLessons } from '../hooks/useLessons.jsx';
 import { useStore } from '../hooks/useStore.jsx';
 import { useFx } from '../hooks/useFx.jsx';
@@ -8,36 +8,59 @@ import { Ico } from './Icons.jsx';
 
 const DAYS = [0, 1, 3, 7, 14]; // فواصل التكرار المتباعد بالأيام
 
-export default function ReviewOverlay({ onClose, onFinish }) {
+export default function ReviewOverlay({ backTick, onClose, onFinish }) {
   const { dueList, patch } = useStore();
   const fx = useFx();
   const sp = useSpeech();
   const { mean, allSentences } = useLessons();
-  const [list] = useState(() => shuffle(dueList));
+  const [list, setList] = useState(() => shuffle(dueList));
   const n = list.length;
   const [i, setI] = useState(0);
   const [okN, setOkN] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [end, setEnd] = useState(false);
   const [drag, setDrag] = useState(null); // سحب البطاقة: { x, y, dx, on, out }
+  const [wrong, setWrong] = useState([]); // الكلمات التي ضغط عليها «لم أعرفها» في هذه الجولة
+  const [showMist, setShowMist] = useState(false);
+  // وضع «أعد محاولة أخطائك»: جولة جديدة بالكلمات الخاطئة فقط، بلا نقاط ولا تغيير لجدول المراجعة
+  const [retry, setRetry] = useState(false);
+  const [baseXp, setBaseXp] = useState(0);
+  const [round, setRound] = useState(0);
 
+  // زر الرجوع في الجهاز: من صفحة الأخطاء ← الملخص، ومن غيرها يغلق المراجعة
+  const firstTick = useRef(backTick);
+  useEffect(() => {
+    if (backTick === firstTick.current) return;
+    if (showMist) setShowMist(false);
+    else {
+      sp.stop();
+      onClose();
+    }
+  }, [backTick]); // eslint-disable-line
+
+  // جملة تحوي الكلمة بحدود الكلمة: لا تطابق «is» كلمة «praised»
+  const sentenceOf = (w) => {
+    const re = new RegExp("(^|[^A-Za-z0-9'’-])" + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "($|[^A-Za-z0-9'’-])", 'i');
+    return allSentences.find((x) => re.test(x[0]));
+  };
   const k = list[Math.min(i, n - 1)];
   const m = mean(k) || '';
-  // بحدود الكلمة: لا تطابق «is» كلمة «praised»
-  const re = new RegExp("(^|[^A-Za-z0-9'’-])" + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "($|[^A-Za-z0-9'’-])", 'i');
-  const s = allSentences.find((x) => re.test(x[0]));
-  const xp = n * 3;
+  const s = sentenceOf(k);
+  const xp = retry ? 0 : n * 3;
 
   const grade = (r) => {
     sp.stop();
-    patch((st) => {
-      const bx = { ...(st.bx || {}) };
-      let b = (bx[k] || { b: 0 }).b;
-      b = r === 2 ? Math.min(4, b + 1) : r === 1 ? b : 0;
-      bx[k] = { b, d: Date.now() + DAYS[b] * 864e5 };
-      return { bx };
-    });
+    // إعادة محاولة الأخطاء للتدريب فقط: لا تغيّر جدول التكرار المتباعد
+    if (!retry)
+      patch((st) => {
+        const bx = { ...(st.bx || {}) };
+        let b = (bx[k] || { b: 0 }).b;
+        b = r === 2 ? Math.min(4, b + 1) : r === 1 ? b : 0;
+        bx[k] = { b, d: Date.now() + DAYS[b] * 864e5 };
+        return { bx };
+      });
     if (r === 2) setOkN((x) => x + 1);
+    if (r === 0) setWrong((w) => [...w, k]);
     if (i + 1 >= n) {
       setEnd(true);
       fx.burst();
@@ -95,6 +118,20 @@ export default function ReviewOverlay({ onClose, onFinish }) {
       }
     : undefined;
 
+  const startRetry = () => {
+    if (!wrong.length) return;
+    if (!retry) setBaseXp(xp); // نقاط المراجعة الأصلية تبقى كما هي
+    setRetry(true);
+    setList(shuffle(wrong));
+    setWrong([]);
+    setI(0);
+    setOkN(0);
+    setFlipped(false);
+    setEnd(false);
+    setShowMist(false);
+    setRound((r) => r + 1);
+  };
+
   const exit = () => {
     sp.stop();
     onClose();
@@ -108,18 +145,45 @@ export default function ReviewOverlay({ onClose, onFinish }) {
         <span id="lc">{Math.min(i + 1, n)}/{n}</span>
       </div>
       <div id="lbody">
-        {end ? (
+        {end && showMist ? (
+          <div className="mist qin">
+            <p className="tip">راجع الكلمات التي لم تعرفها ({wrong.length})</p>
+            {wrong.map((w) => {
+              const wm = mean(w) || '';
+              const ws = sentenceOf(w);
+              return (
+                <div className="card mi" key={w}>
+                  <p className="en" dir="ltr">{w}</p>
+                  <p className="mi-ok"><small>المعنى</small><span>{wm}</span></p>
+                  {ws && <p className="mi-e" dir="ltr">{ws[0]}<span> {ws[1]}</span></p>}
+                </div>
+              );
+            })}
+          </div>
+        ) : end ? (
           <div className="end qin">
             <div className="trophy"><Ico n="cards" /></div>
-            <h2>انتهت المراجعة!</h2>
-            <div className="mc">
-              <div style={{ '--c': '#d89b00' }}><small>XP</small><b>+{xp}</b></div>
-              <div style={{ '--c': '#1f8a5b' }}><small>عرفتها</small><b>{okN}/{n}</b></div>
-              <div style={{ '--c': '#1c8fd6' }}><small>الكلمات</small><b>{n}</b></div>
-            </div>
+            <h2>{retry ? (okN === n ? 'أصلحت كل أخطائك!' : 'عرفت ' + okN + ' من ' + n) : 'انتهت المراجعة!'}</h2>
+            {retry ? (
+              <>
+                <div className="mc">
+                  <div style={{ '--c': '#1f8a5b' }}><small>عرفتها</small><b>{okN}</b></div>
+                  <div style={{ '--c': '#d9482b' }}><small>المتبقية</small><b>{wrong.length}</b></div>
+                  <div style={{ '--c': '#1c8fd6' }}><small>الكلمات</small><b>{n}</b></div>
+                </div>
+                <p className="tip">إعادة المحاولة للتدريب فقط، ولا تضيف نقاطاً ولا تغيّر جدول مراجعتك.</p>
+              </>
+            ) : (
+              <div className="mc">
+                <div style={{ '--c': '#d89b00' }}><small>XP</small><b>+{xp}</b></div>
+                <div style={{ '--c': '#1f8a5b' }}><small>عرفتها</small><b>{okN}/{n}</b></div>
+                <div style={{ '--c': '#1c8fd6' }}><small>الكلمات</small><b>{n}</b></div>
+              </div>
+            )}
           </div>
         ) : (
-          <div key={i}>
+          <div key={round + '-' + i}>
+            {retry && <div className="qmeta"><span className="qm rt">إعادة محاولة الأخطاء</span></div>}
             <p className="tip">تذكّر المعنى ثم اقلب البطاقة</p>
             <div
               className={'flip big qin' + (flipped ? ' on' : '')}
@@ -160,8 +224,18 @@ export default function ReviewOverlay({ onClose, onFinish }) {
         )}
       </div>
       <div className="lf" id="lf">
-        {end ? (
-          <button className="cb" id="cl" onClick={() => onFinish(xp)}>استلم النقاط</button>
+        {end && showMist ? (
+          <>
+            <button className="cb" id="rt" onClick={startRetry}>أعد محاولة أخطائك ({wrong.length})</button>
+            <button className="gh" id="cl" onClick={() => setShowMist(false)}>رجوع للملخص</button>
+          </>
+        ) : end ? (
+          <>
+            <button className="cb" id="cl" onClick={() => onFinish(retry ? baseXp : xp)}>استلم النقاط</button>
+            {wrong.length > 0 && (
+              <button className="gh" id="mist" onClick={() => setShowMist(true)}>راجع أخطاءك ({wrong.length})</button>
+            )}
+          </>
         ) : flipped ? (
           <div className="rt">
             <button className="cb rd" onClick={() => grade(0)}>لم أعرفها</button>
