@@ -1,5 +1,4 @@
-# يبني APK تجريبي (debug) عند كل push إلى main، أو يدوياً من تبويب Actions.
-# الملف الناتج يُنصَّب مباشرة على أي جوال أندرويد (للتجربة فقط، لا يُرفع إلى Google Play).
+# Build a debug APK on every push to main, or manually from Actions.
 name: Android debug APK
 
 on:
@@ -25,8 +24,20 @@ jobs:
 
       - run: npm ci
 
-      # ملف .env غير موجود في المستودع (مقصود)، فنمرّر إعدادات Supabase من أسرار المستودع.
-      # إن لم تضبطها يُبنى التطبيق بدون سيرفر (الدروس المضمّنة فقط).
+      # Read app version from src/version.js (e.g. V0.15 -> V0_15).
+      - name: Read app version
+        id: app_version
+        shell: bash
+        run: |
+          VERSION="$(grep -Eo "APP_VERSION[[:space:]]*=[[:space:]]*'V[0-9]+\\.[0-9]+'" src/version.js | grep -Eo "V[0-9]+\\.[0-9]+" | head -n 1)"
+          if [ -z "$VERSION" ]; then
+            echo "Could not read APP_VERSION from src/version.js"
+            exit 1
+          fi
+          VERSION="${VERSION//./_}"
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building version: $VERSION"
+
       - name: Build web
         run: npm run build
         env:
@@ -42,8 +53,14 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
+      # Rename the APK file itself to include the version.
+      - name: Prepare versioned APK
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk \
+            "kalima-debug-apk-${{ steps.app_version.outputs.value }}.apk"
+
       - uses: actions/upload-artifact@v4
         with:
-          name: kalima-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: kalima-debug-${{ steps.app_version.outputs.value }}
+          path: kalima-debug-${{ steps.app_version.outputs.value }}.apk
           retention-days: 30
