@@ -14,6 +14,10 @@ export function rollStreak(S) {
 }
 
 // ترحيل تقدّم النسخ القديمة: أرقام الدروس 1..3 صارت معرّفات (g9-sb-1)، ومسار الدرس صار lesson/<id>
+// معرّف درس المراجعة القديم g9-sb-6_5 ← الجديد g9-sb-6r (ترحيل أنواع الدروس في V0.14: unit عدد صحيح + type)
+const OLD_REVIEW_ID = /^(.+-\d+)_5$/;
+export const migrateLessonId = (id) => String(id).replace(OLD_REVIEW_ID, '$1r');
+
 export function migrateLegacy(S) {
   let out = S;
   if (S.bs && Object.keys(S.bs).some((k) => /^\d+$/.test(k))) {
@@ -26,6 +30,26 @@ export function migrateLegacy(S) {
   }
   if (typeof S.last === 'string' && /^lesson\d+$/.test(S.last)) {
     out = { ...out, last: 'lesson/g9-sb-' + S.last.slice(6) };
+  }
+  // دروس المراجعة: نتيجتها (bs) ومكان القراءة (rp) وآخر درس (last) تنتقل من المعرّف القديم x_5 إلى xr
+  if (out.bs && Object.keys(out.bs).some((k) => OLD_REVIEW_ID.test(k))) {
+    const bs = {};
+    Object.entries(out.bs).forEach(([k, v]) => {
+      const id = migrateLessonId(k);
+      bs[id] = Math.max(bs[id] || 0, v || 0);
+    });
+    out = { ...out, bs };
+  }
+  if (out.rp && Object.keys(out.rp).some((k) => OLD_REVIEW_ID.test(k))) {
+    const rp = {};
+    Object.entries(out.rp).forEach(([k, v]) => {
+      const id = migrateLessonId(k);
+      if (!rp[id] || ((v && v.t) || 0) > ((rp[id] && rp[id].t) || 0)) rp[id] = v; // الأحدث يفوز
+    });
+    out = { ...out, rp };
+  }
+  if (typeof out.last === 'string' && /^lesson\/.+-\d+_5$/.test(out.last)) {
+    out = { ...out, last: 'lesson/' + migrateLessonId(out.last.slice(7)) };
   }
   return out;
 }

@@ -4,7 +4,8 @@ import { authStorageKey, startedAsRecovery, supabase } from '../lib/supabase.js'
 const AuthContext = createContext(null);
 const GUEST_KEY = 'kalima:guest';
 
-// بلا إنترنت وبجلسة منتهية: نقرأ المستخدم المحفوظ حتى يعمل التطبيق من النسخة المحلية.
+// المستخدم المحفوظ على الجهاز (من جلسة supabase-js في localStorage). نقرؤه فوراً بلا شبكة.
+// يُستعمل هكذا: (1) نفتح التطبيق مباشرة من النسخة المحلية دون انتظار المصادقة، (2) بلا إنترنت وبجلسة منتهية يبقى التطبيق يعمل.
 // عند عودة الاتصال يجدّد supabase-js الجلسة تلقائياً.
 function storedUser() {
   try {
@@ -16,8 +17,11 @@ function storedUser() {
 }
 
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(undefined); // undefined = جارٍ التحميل
-  const [offlineUser, setOfflineUser] = useState(null);
+  const [session, setSession] = useState(undefined); // undefined = لم يُحسم بعد
+  // مستخدم محفوظ ← نفتح التطبيق فوراً. السبب: عند وجود جلسة منتهية الصلاحية وبلا إنترنت تنتظر getSession() إعادات محاولة تجديد
+  // الرمز حتى 30 ثانية (AUTO_REFRESH_TICK_DURATION_MS في supabase-js)، فكانت شاشة «جارٍ التحميل» تعلق هذه المدة.
+  const [offlineUser, setOfflineUser] = useState(() => (supabase ? storedUser() : null));
+  const [authReady, setAuthReady] = useState(false); // انتهى getSession فعلاً (يُستعمل لعرض «غير متصل» بدقة)
   const [recovery, setRecovery] = useState(startedAsRecovery); // يفتح شاشة «كلمة مرور جديدة»
   const [guest, setGuest] = useState(() => {
     try {
@@ -38,24 +42,36 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!supabase) {
       setSession(null);
+      setAuthReady(true);
       return;
     }
     let alive = true;
+    // سقف انتظار 3 ثوانٍ لمن ليس عنده مستخدم محفوظ (لا نترك الشاشة معلّقة). لا سقف عند فتح رابط استعادة كلمة المرور.
+    const cap = startedAsRecovery
+      ? 0
+      : setTimeout(() => {
+          if (alive) setSession((s) => (s === undefined ? null : s));
+        }, 3000);
     supabase.auth
       .getSession()
       .then(({ data, error }) => {
         if (!alive) return;
-        if (data.session) setSession(data.session);
-        else {
-          const u = error ? storedUser() : null;
-          if (u) setOfflineUser(u);
+        clearTimeout(cap);
+        setAuthReady(true);
+        if (data.session) {
+          setOfflineUser(null);
+          setSession(data.session);
+        } else {
+          // خطأ شبكة: نبقي المستخدم المحفوظ. بلا خطأ: الجلسة ملغاة فعلاً (مثلاً رمز التجديد مرفوض) ← شاشة الدخول
+          setOfflineUser(error ? storedUser() : null);
           setSession(null);
         }
       })
       .catch(() => {
         if (!alive) return;
-        const u = storedUser();
-        if (u) setOfflineUser(u);
+        clearTimeout(cap);
+        setAuthReady(true);
+        setOfflineUser(storedUser());
         setSession(null);
       });
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
@@ -68,6 +84,7 @@ export function AuthProvider({ children }) {
     });
     return () => {
       alive = false;
+      clearTimeout(cap);
       data.subscription.unsubscribe();
     };
   }, [setGuestMode]);
@@ -142,14 +159,14 @@ export function AuthProvider({ children }) {
   const value = useMemo(
     () => ({
       configured: !!supabase,
-      loading: session === undefined,
+      loading: session === undefined && !offlineUser,
       user,
       isTeacher,
       teacherReady,
       guest: guest && !user,
       enterGuest: () => setGuestMode(true),
       leaveGuest: () => setGuestMode(false),
-      offline: !session && !!offlineUser,
+      offline: authReady && !session && !!offlineUser,
       recovery,
       requestReset,
       updatePassword,
@@ -158,7 +175,7 @@ export function AuthProvider({ children }) {
       signUp,
       signOut,
     }),
-    [session, user, isTeacher, teacherReady, guest, offlineUser, recovery, requestReset, updatePassword, cancelRecovery, signIn, signUp, signOut, setGuestMode]
+    [session, authReady, user, isTeacher, teacherReady, guest, offlineUser, recovery, requestReset, updatePassword, cancelRecovery, signIn, signUp, signOut, setGuestMode]
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -6,11 +6,12 @@
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bookIdOf, checkFileName, gradeIdOf, lessonIdOf, validateLesson } from '../src/lib/lessonFile.js';
+import { checkFileName, compareLessons, defaultLabel, defaultShort, lessonIdOf, lessonKey, gradeIdOf, lessonKindOf, parseFileName, validateLesson } from '../src/lib/lessonFile.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = join(root, 'content');
-const files = readdirSync(dir).filter((f) => /^G\d+-[A-Z]+-U[\d.]+\.json$/i.test(f));
+// ملفات الدروس بأي نوع: G9-SB-U6.json · U6F · U6S · U6R (والقديم U6.5)
+const files = readdirSync(dir).filter((f) => parseFileName(f) !== null);
 
 const lessons = [];
 let bad = 0;
@@ -26,24 +27,23 @@ for (const f of files) {
 }
 if (bad) process.exit(1);
 
-// الترتيب: الكتاب ثم رقم الوحدة. دروس المراجعة (6.5 و12.5) تأخذ رمزاً قصيراً R1/R2 (كتاب الطالب) أو P1/P2 (اختبار تقدّم)
-lessons.sort((a, b) => a.book.localeCompare(b.book) || a.unit - b.unit);
+// الترتيب: الكتاب ثم رقم الوحدة ثم النوع (u ثم f ثم s ثم r). المراجعة تأخذ رمزاً قصيراً R1/R2 (كتاب الطالب) أو P1/P2 (اختبار تقدّم)،
+// والـ Focus on يأخذ F{الوحدة} والـ Stories يأخذ S{الوحدة}
+lessons.sort(compareLessons);
 const rv = {};
 const out = lessons.map((o) => {
-  const whole = Number.isInteger(o.unit);
-  let short = String(o.unit);
-  if (!whole) {
-    rv[o.book] = (rv[o.book] || 0) + 1;
-    short = (o.book.toLowerCase() === 'wb' ? 'P' : 'R') + rv[o.book];
-  }
+  const { unitNo, type } = lessonKey(o);
+  const bk = o.book.toLowerCase();
+  if (type === 'r') rv[bk] = (rv[bk] || 0) + 1;
   const access = o.access || (o.free ? 'open' : 'members');
   return {
     id: lessonIdOf(o),
-    book: bookIdOf(gradeIdOf(o.grade, o.stream || null, String(o.subject || 'english').toLowerCase()), o.book),
+    book: `${gradeIdOf(o.grade, o.stream || null, String(o.subject || 'english').toLowerCase())}-${bk}`,
     unit: o.unit,
-    kind: whole ? 'unit' : o.book.toLowerCase() === 'wb' ? 'test' : 'review',
-    label: o.label || 'Unit ' + o.unit,
-    short,
+    type,
+    kind: lessonKindOf(o),
+    label: o.label || defaultLabel(type, bk, unitNo),
+    short: defaultShort(type, bk, unitNo, rv[bk]),
     t: o.title,
     a: o.titleAr || '',
     SS: o.sentences,
@@ -59,7 +59,7 @@ const out = lessons.map((o) => {
 // الدرس الأول (أصغر رقم وحدة) من كل كتاب فقط
 const firstOf = {};
 out.forEach((l) => {
-  if (!(l.book in firstOf) || l.unit < firstOf[l.book].unit) firstOf[l.book] = l;
+  if (!(l.book in firstOf) || compareLessons(l, firstOf[l.book]) < 0) firstOf[l.book] = l;
 });
 const bundled = Object.values(firstOf);
 

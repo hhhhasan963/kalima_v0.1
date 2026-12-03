@@ -3,7 +3,7 @@ import { useStore } from '../hooks/useStore.jsx';
 import Hero, { HeroText } from './Hero.jsx';
 import { Ico } from './Icons.jsx';
 
-// صفحة كتاب: قائمة وحداته ودروس المراجعة / اختبارات التقدّم
+// صفحة كتاب: قائمة دروسه مرتبة داخل كل وحدة: درس الوحدة ← Focus on ← Stories Around the World ← مراجعة / اختبار تقدّم
 export default function BookView({ book, onOpen, onLocked, onSoon }) {
   const { S } = useStore();
   const { lessonsOf, gradeInfo } = useLessons();
@@ -26,6 +26,8 @@ export default function BookView({ book, onOpen, onLocked, onSoon }) {
       {ls.length === 0 && <div className="card">لا توجد دروس في هذا الكتاب بعد.</div>}
       {ls.map((l, i) => {
         const special = l.kind !== 'unit';
+        // رقم الدرس بلون حسب نوعه: Focus on أزرق · Stories بنفسجي · مراجعة/اختبار تقدّم برتقالي
+        const kindCls = { focus: ' fo', stories: ' st', review: ' rv', test: ' rv' }[l.kind] || (special ? ' rv' : '');
         const b = bs[l.id] || 0;
         const locked = l.locked;
         return (
@@ -35,7 +37,7 @@ export default function BookView({ book, onOpen, onLocked, onSoon }) {
             style={{ '--i': Math.min(i, 8) }}
             onClick={() => (locked ? (l.access === 'closed' ? onSoon() : onLocked()) : onOpen(l.id))}
           >
-            <span className={'n' + (special ? ' rv' : '')}>{l.short}</span>
+            <span className={'n' + kindCls}>{l.short}</span>
             <div className="t">
               <b>{l.t}</b>
               <span>

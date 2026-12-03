@@ -8,9 +8,11 @@
 |---|---|
 | `grades` | `id` (نص) · `title_ar` · `subject` (افتراضي `english`) · `number` · `stream` (اختياري) · `access` (`open` / `members` / `closed`) · `sort_order`. لا يوجد عمود `available`. فريد على (`subject`, `number`, `stream`) |
 | `books` | `id` · `grade` (يشير إلى `grades.id`، حذف تسلسلي) · `code` (2 إلى 4 حروف) · `title` · `title_ar` · `subtitle` · `list_title` · `sort_order`. فريد على (`grade`, `code`) |
-| `lessons` | `id` · `grade` · `book_id` · `access` · `published` … |
+| `lessons` | `id` · `grade` · `book_id` · `access` · `published` · `unit` (**عدد صحيح** = رقم الوحدة التي يتبعها الدرس) · `type` (`u` درس وحدة · `f` Focus on · `s` Stories Around the World · `r` مراجعة/اختبار تقدّم) · `kind` (`unit` / `focus` / `stories` / `review` / `test`) · `label` · `short` · `rev`. فريد على (`book_id`, `unit`, `type`) |
 | `teachers` | `user_id` · `note` · `created_at` |
 | `progress` | `user_id` + حالة الطالب |
+
+**معرّف الدرس** (تبنيه `import_lesson`): `g9-sb-6` درس الوحدة · `g9-sb-6f` Focus on · `g9-sb-6s` Stories · `g9-sb-6r` مراجعة/اختبار تقدّم (كان `g9-sb-6_5`). الترتيب داخل الكتاب: الوحدة ثم `u` ثم `f` ثم `s` ثم `r` في كل دوال القراءة. الرمز القصير `short`: `6` · `F6` · `S6` · `R1/R2` (كتاب الطالب) · `P1/P2` (كتاب النشاط) بحسب ترتيب المراجعة في الكتاب.
 
 معرّف الصف تبنيه الدالة `teacher_save_grade`: `g9` للإنكليزية بلا فرع، وغير ذلك `english-g11-science`. معرّف الكتاب: `<معرّف الصف>-<الرمز>` مثل `g9-sb`.
 
@@ -22,11 +24,13 @@
 | `teacher_set_grade_access(p_id, p_access)` | قفل صف | |
 | `teacher_set_access(p_id, p_access)` | قفل درس | |
 | `teacher_set_published(p_id, p_published)` | نشر/إخفاء درس | |
-| `teacher_import_lesson(p, p_access)` | رفع درس | |
-| `teacher_list_lessons(p_book)` · `teacher_export_lesson(p_id)` · `teacher_delete_lesson(p_id)` · `teacher_list_structure()` | | |
+| `teacher_import_lesson(p, p_access)` | رفع درس. `p` فيه `unit` (عدد صحيح) و`type` (`u` الافتراضي إن غاب مع unit صحيح) | الصيغة القديمة `unit` = `6.5` بلا `type` تُقرأ مراجعة بعد الوحدة 6 (`6r`) |
+| `teacher_list_lessons(p_book)` | قائمة الدروس مرتبة، وفيها `type` | |
+| `teacher_export_lesson(p_id)` | درس كامل بصيغة الملف، وفيه `type` | `unit` يُعاد لغير درس الوحدة بصيغة قديمة (مراجعة `x.5` · Focus on `x.1` · Stories `x.2`) لحماية التطبيقات القديمة من استبدال درس الوحدة عند التعديل؛ التطبيق الجديد يحوّله إلى رقم صحيح + `type` |
+| `teacher_delete_lesson(p_id)` · `teacher_list_structure()` | | |
 
 ## القراءة (للزائر وللمسجّل، بصلاحيات المستدعي فتنطبق عليها RLS)
-`get_catalog()` · `get_manifest(p_grade)` · `get_lessons_by_ids(p_ids)` · `get_lessons(p_grade)` · `get_dictionary()`.
+`get_catalog()` · `get_manifest(p_grade)` · `get_lessons_by_ids(p_ids)` (يعيد `unit` و`type` و`kind` و`label` و`short`) · `get_lessons(p_grade)` · `get_dictionary()`.
 `get_catalog()` يعيد لكل صف: `id` · `title` · `access` · `available` · `order`، ولا يعيد `subject` ولا `number` ولا `stream`.
 
 ## سياسات الحماية (RLS) المفعّلة على الجداول التسعة
@@ -35,11 +39,9 @@
 - `progress`: كل مستخدم يقرأ صفّه فقط ويكتبه ويحذفه. `teachers`: كل مستخدم يرى صفّه فقط.
 - لا يملك أحد صلاحية كتابة مباشرة على الجداول غير `progress` للمسجّلين، وكل كتابة أخرى عبر دوال المعلم أعلاه.
 
+## ترحيل أنواع الدروس (V0.14)
+طُبّق على القاعدة (عمود `lessons.type` وتحديث الدوال)، وصُحّحت فيه الدالة `teacher_export_lesson` (كانت تقرأ `subject` و`stream` من `books` وهما في `grades`). حُذفت ملفات SQL من المشروع في V0.15 لأن القاعدة هي المرجع؛ تعريف أي دالة يُقرأ من Supabase ← Database ← Functions.
+
 ## قيود معروفة
 - الصفوف ذات الفرع مدعومة في القاعدة: `import_lesson` تجد الصف بـ(المادة، الرقم، الفرع) وتبني معرّف الدرس من معرّف الكتاب، مثل `english-g11-science-sb-1`، فدروس الفرعين العلمي والأدبي **لا تتعارض**. يُكتب الفرع في اسم الملف ومحتواه: `G11-SCIENCE-SB-U1.json` مع `"stream": "science"`.
 - التطبيق لا يحذف الصفوف ولا الكتب: احذفها من Table Editor (حذف الصف يحذف كتبه تسلسلياً).
-
-## سجل التعديلات المطبّقة على القاعدة (`supabase/migrations/`)
-| الملف | ما فعله |
-|---|---|
-| `001_fix_teacher_export_lesson.sql` | إصلاح `teacher_export_lesson` (زر «⬇ تحميل» وصفحة «تعديل الدرس»). كانت تقرأ `b.subject` و`b.stream` من جدول `books` وهما غير موجودين فيه (موجودان في `grades`)، فتفشل دائماً بالرسالة `column b.subject does not exist`. صارت تقرأ المادة والرقم والفرع من `grades`. طُبّق على مشروع Supabase (kalima) وجُرّب: تصدير كل الدروس الـ28، ودورة تصدير ثم استيراد تحفظ المحتوى والقفل والنشر كما هي. |

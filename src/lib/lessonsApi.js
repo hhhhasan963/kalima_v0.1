@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js';
+import { LESSON_KINDS, compareLessons, defaultLabel, defaultShort, lessonKey, lessonKindOf } from './lessonFile.js';
 
 // ذاكرة المتصفح (V1.01): كل درس يُحفظ مع رقم تعديله (rev). نسخة الزائر والمسجّل منفصلتان
 // حتى لا يرى الزائر دروساً كانت محفوظة لمستخدم مسجّل.
@@ -75,11 +76,15 @@ export function validateBundle(raw) {
       problems.push(where + ': بيانات الدرس ناقصة');
       continue;
     }
+    // رقم الوحدة ونوع الدرس (u/f/s/r): من type إن وُجد، وإلا من unit القديم (x.5 = مراجعة) أو من المعرّف
+    const { unitNo, type } = lessonKey(l);
     const base = {
       ...l,
-      kind: l.kind || 'unit',
-      label: isStr(l.label) ? l.label : 'Unit ' + l.unit,
-      short: isStr(l.short) ? l.short : String(l.unit),
+      type,
+      unitNo,
+      kind: LESSON_KINDS.includes(l.kind) ? l.kind : lessonKindOf(l),
+      label: isStr(l.label) ? l.label : defaultLabel(type, l.book, unitNo),
+      short: isStr(l.short) ? l.short : null, // يُملأ بعد الترتيب (يحتاج ترتيب المراجعة في الكتاب)
       W: l.W && typeof l.W === 'object' ? l.W : {},
       access: ['open', 'members', 'closed'].includes(l.access) ? l.access : 'members',
     };
@@ -107,6 +112,14 @@ export function validateBundle(raw) {
     lessons.push({ ...base, SS, Q, locked: false });
   }
   problems.forEach((p) => console.warn('[kalima] ' + p));
+
+  // الترتيب الصحيح: الوحدة ← u ثم f ثم s ثم r، ثم الرموز الناقصة (R1/R2 أو P1/P2 بحسب ترتيب المراجعة في الكتاب)
+  lessons.sort(compareLessons);
+  const rn = {};
+  lessons.forEach((l) => {
+    if (l.type === 'r') rn[l.book] = (rn[l.book] || 0) + 1;
+    if (!l.short) l.short = defaultShort(l.type, l.book, l.unitNo, rn[l.book]);
+  });
 
   const dict = raw && raw.dict && typeof raw.dict === 'object' ? raw.dict : {};
   return { lessons, dict, problems };

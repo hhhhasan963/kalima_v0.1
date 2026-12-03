@@ -1,6 +1,7 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { KIND_LABELS, emptyMc, emptySentence, emptyTf, fileToForm, formErrors, formToFile, startsNewParagraph } from '../lib/lessonForm.js';
+import { TYPE_NAMES, lessonKey, toDbPayload } from '../lib/lessonFile.js';
 import { useFx } from '../hooks/useFx.jsx';
 import { useLessons } from '../hooks/useLessons.jsx';
 import Hero, { HeroText, UiContext } from './Hero.jsx';
@@ -199,7 +200,7 @@ export default function LessonEditor({ id }) {
       return;
     }
     setSaving(true);
-    const { error } = await supabase.rpc('teacher_import_lesson', { p: formToFile(form) });
+    const { error } = await supabase.rpc('teacher_import_lesson', { p: toDbPayload(formToFile(form)) });
     setSaving(false);
     if (error) return toast(error.code === '42501' ? 'ليس لديك صلاحية معلم.' : error.message || 'تعذّر الحفظ.');
     setSnap(JSON.stringify(form));
@@ -214,7 +215,7 @@ export default function LessonEditor({ id }) {
   return (
     <div id="edv" className="vw">
       <Hero title="تعديل درس" sig={id + ':' + (form ? 1 : 0)}>
-        <HeroText badge={form ? form.label || 'Unit ' + b.unit : '…'} title={form ? form.title || '—' : '…'} sub="تعديل الدرس" />
+        <HeroText badge={form ? form.label || 'Unit ' + lessonKey(b).unitNo : '…'} title={form ? form.title || '—' : '…'} sub="تعديل الدرس" />
       </Hero>
 
       {err && <div className="card trow failed"><p className="trow-n bad">{err}</p></div>}
@@ -246,7 +247,7 @@ export default function LessonEditor({ id }) {
                 <input dir="ltr" type="text" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} />
               </label>
               <p className="mu">
-                مكان الدرس: الصف {b.grade} · {b.book === 'wb' ? 'كتاب النشاط' : 'كتاب الطالب'} · الوحدة {b.unit}. لا يمكن تغييره من هنا (لنقل درس ارفع ملفاً جديداً).
+                مكان الدرس: الصف {b.grade} · {b.book === 'wb' ? 'كتاب النشاط' : 'كتاب الطالب'} · الوحدة {lessonKey(b).unitNo} · {TYPE_NAMES[lessonKey(b).type]}. لا يمكن تغييره من هنا (لنقل درس ارفع ملفاً جديداً).
               </p>
             </div>
           )}

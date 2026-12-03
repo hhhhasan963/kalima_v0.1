@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
-import { FILE_NAME_HELP, checkFileName, fileNameFor, lessonIdOf, summarize, validateLesson } from '../lib/lessonFile.js';
+import { FILE_NAME_HELP, TYPE_NAMES, checkFileName, compareLessons, fileNameFor, lessonIdOf, lessonTypeOf, summarize, toDbPayload, validateLesson } from '../lib/lessonFile.js';
 import { useFx } from '../hooks/useFx.jsx';
 import { useLessons } from '../hooks/useLessons.jsx';
 import Hero, { HeroText, UiContext } from './Hero.jsx';
@@ -98,10 +98,11 @@ function LessonManager({ refreshKey, onChanged }) {
     const { data, error } = await supabase.rpc('teacher_export_lesson', { p_id: id });
     setBusy('');
     if (error) return toast(uploadError(error));
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const file = toDbPayload(data); // الملف المحمَّل بالصيغة الصحيحة: unit عدد صحيح + type (القاعدة تصدّر غير درس الوحدة بصيغة قديمة لحماية التطبيقات القديمة)
+    const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = fileNameFor(data);
+    a.download = fileNameFor(file);
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -110,7 +111,9 @@ function LessonManager({ refreshKey, onChanged }) {
 
   // التجميع: الصف ← الكتاب (مع بحث بالعنوان أو رقم الوحدة)
   const q = search.trim().toLowerCase();
-  const shown = (list || []).filter((l) => !q || [l.title, l.titleAr, l.label].some((s) => String(s || '').toLowerCase().includes(q)));
+  const shown = (list || [])
+    .filter((l) => !q || [l.title, l.titleAr, l.label].some((s) => String(s || '').toLowerCase().includes(q)))
+    .sort(compareLessons); // الوحدة ← u ثم f ثم s ثم r (من المعرّف، فلا يحتاج حقولاً جديدة من القاعدة)
   // teacher_list_lessons ترجع l.grade = معرّف الصف نصاً (g9 أو english-g11-science) و l.bookId = معرّف الكتاب
   const gradeTitle = (id) => {
     const g = catalog.grades.find((x) => x.id === id);
@@ -151,7 +154,7 @@ function LessonManager({ refreshKey, onChanged }) {
         {exp && (
           <div className="lcr-b">
             <p className="lrow-m">
-              {l.sentences} جملة · {l.questions} سؤال · {l.words} كلمة
+              {TYPE_NAMES[lessonTypeOf(l)]} · {l.sentences} جملة · {l.questions} سؤال · {l.words} كلمة
               {!l.published && <span className="tag off"> · 🙈 مخفي عن الطلاب</span>}
               <span className={'tag' + (l.access === 'open' ? '' : ' off')}> · {ACCESS_LABEL[l.access]}</span>
             </p>
@@ -289,7 +292,7 @@ export default function TeacherView() {
       if (list[i].state !== 'ready') continue;
       list[i] = { ...list[i], state: 'uploading' };
       setItems([...list]);
-      const { data, error } = await supabase.rpc('teacher_import_lesson', { p: list[i].obj, p_access: newAccess });
+      const { data, error } = await supabase.rpc('teacher_import_lesson', { p: toDbPayload(list[i].obj), p_access: newAccess });
       if (error) list[i] = { ...list[i], state: 'failed', msg: uploadError(error) };
       else {
         okCount++;
@@ -313,8 +316,9 @@ export default function TeacherView() {
 
       <div className="card">
         <p className="tip" style={{ margin: 0 }}>
-          {FILE_NAME_HELP}. يجب أن تطابق بياناته (الصف والكتاب والوحدة) ما داخل الملف. الوحدة 6.5 أو 12.5 = درس مراجعة
-          (كتاب الطالب) أو اختبار تقدّم (كتاب النشاط). رفع درس موجود يستبدله (ويبقى قفله كما هو).
+          {FILE_NAME_HELP}. يجب أن تطابق بياناته (الصف والكتاب والوحدة والنوع) ما داخل الملف. أنواع الدروس داخل كل وحدة بهذا
+          الترتيب: u درس الوحدة ← f Focus on ← s Stories Around the World ← r مراجعة (كتاب الطالب) أو اختبار تقدّم (كتاب النشاط).
+          رفع درس موجود يستبدله (ويبقى قفله كما هو).
         </p>
         <label className="lrow-lock" style={{ marginTop: 12 }}>
           قفل الدروس <b>الجديدة</b> عند رفعها

@@ -9,6 +9,7 @@ import {
   syncContent,
   validateBundle,
 } from '../lib/lessonsApi.js';
+import { compareLessons } from '../lib/lessonFile.js';
 import { useStore } from './useStore.jsx';
 
 const LessonsContext = createContext(null);
@@ -128,7 +129,7 @@ export function LessonsProvider({ audience = 'user', children }) {
       gradeInfo,
       books,
       lessons,
-      lessonsOf: (bookId) => lessons.filter((l) => l.book === bookId),
+      lessonsOf: (bookId) => lessons.filter((l) => l.book === bookId).sort(compareLessons),
       dict,
       mean: makeMean(dict),
       allSentences: lessons.flatMap((l) => l.SS),

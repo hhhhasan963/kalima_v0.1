@@ -12,7 +12,7 @@
 // اسم الملف G9-SB-U13.json ويجب أن يطابق grade و book و unit داخل الملف.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { checkFileName, validateLesson } from '../src/lib/lessonFile.js';
+import { checkFileName, toDbPayload, validateLesson } from '../src/lib/lessonFile.js';
 
 const args = process.argv.slice(2);
 const dry = args.includes('--dry-run');
@@ -97,7 +97,7 @@ for (const j of jobs) {
       const rows = Object.entries(dict).filter(([k, v]) => isStr(k) && isStr(v)).map(([word, meaning]) => ({ word, meaning }));
       await call('dictionary?on_conflict=word', rows, { Prefer: 'resolution=merge-duplicates,return=minimal' });
       console.log(`✓ القاموس: ${rows.length} كلمة`);
-    } else console.log('✓ ' + (await call('rpc/import_lesson', { p: j.o, p_book: null })));
+    } else console.log('✓ ' + (await call('rpc/import_lesson', { p: toDbPayload(j.o), p_book: null })));
   } catch (e) {
     failed++;
     console.error(`✗ ${j.f}: ${e.message}`);

@@ -1,5 +1,5 @@
 // تحويل الدرس بين «ملف JSON» و«نموذج التحرير» الذي يراه المعلم، مع رسائل أخطاء بلغة بسيطة.
-import { validateLesson } from './lessonFile.js';
+import { DB_SUPPORTS_LESSON_TYPES, lessonKey, validateLesson } from './lessonFile.js';
 
 export const KIND_LABELS = { '': 'نص عادي', h: 'عنوان', q: 'اقتباس' };
 export const emptySentence = () => ({ en: '', ar: '', kind: '', newPara: false });
@@ -10,10 +10,18 @@ export const emptyTf = () => ({ type: 'tf', q: '', options: ['', ''], correct: -
 export const startsNewParagraph = (sentences, i) =>
   i === 0 || !!sentences[i].newPara || sentences[i].kind === 'h' || (i > 0 && sentences[i - 1].kind === 'h');
 
+// unit و type لأساس النموذج. القاعدة تصدّر لغير درس الوحدة unit بصيغة قديمة (المراجعة x.5 · Focus on x.1 · Stories x.2)
+// لحماية التطبيقات القديمة؛ هنا نحوّله إلى رقم الوحدة الصحيح + النوع.
+function baseUnitType(o) {
+  if (!DB_SUPPORTS_LESSON_TYPES) return { unit: Number(o.unit), ...(o.type ? { type: o.type } : {}) };
+  const k = lessonKey({ unit: Number(o.unit), type: o.type });
+  return { unit: k.unitNo, type: k.type };
+}
+
 export function fileToForm(o) {
   let prev = null;
   return {
-    base: { schema: 2, subject: o.subject || 'english', grade: o.grade, stream: o.stream ?? null, book: o.book, unit: Number(o.unit) },
+    base: { schema: 2, subject: o.subject || 'english', grade: o.grade, stream: o.stream ?? null, book: o.book, ...baseUnitType(o) },
     label: o.label || '',
     title: o.title || '',
     titleAr: o.titleAr || '',
