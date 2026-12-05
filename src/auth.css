@@ -39,7 +39,7 @@
 .lockbox p{margin:0 0 14px;font-size:15px;line-height:1.8;color:var(--mut)}
 .lockbox .gh{margin-top:6px}
 /* صفحة المعلم */
-body[data-v=teach] #tcv{display:block}
+body[data-v=teach] #tcv,body[data-v=upload] #upv{display:block}
 .trow{margin-bottom:10px}
 .trow-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .trow-h b{font-size:15px;word-break:break-all}

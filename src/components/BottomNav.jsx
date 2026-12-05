@@ -10,6 +10,8 @@ const ITEMS = [
   ['ach', 'الإنجازات'],
   ['me', 'الملف الشخصي'],
 ];
+// حساب المعلم: «الإنجازات» تُستبدل بـ«إدارة الدروس»
+const TEACHER_ITEMS = ITEMS.map((it) => (it[0] === 'ach' ? ['teach', 'إدارة الدروس'] : it));
 
 // عرض الشريط الجانبي (على الحاسوب): من 76px (أيقونات فقط) إلى ربع الشاشة
 const sbMax = () => Math.max(120, Math.floor(document.documentElement.clientWidth * 0.25));
@@ -21,7 +23,7 @@ function sbSet(w) {
 }
 const sbCur = () => parseInt(document.body.style.getPropertyValue('--sbw')) || 260;
 
-export default function BottomNav({ selected, onGo }) {
+export default function BottomNav({ selected, onGo, teacher }) {
   const { S, patch, dueList } = useStore();
   const { tick } = useFx();
   const n = dueList.length;
@@ -51,7 +53,7 @@ export default function BottomNav({ selected, onGo }) {
 
   return (
     <div id="bn">
-      {ITEMS.map(([k, label]) => {
+      {(teacher ? TEACHER_ITEMS : ITEMS).map(([k, label]) => {
         const badge = k === 'words';
         return (
           <button

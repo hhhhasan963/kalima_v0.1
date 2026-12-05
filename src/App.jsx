@@ -30,6 +30,7 @@ import WordsView from './components/WordsView.jsx';
 import AchievementsView from './components/AchievementsView.jsx';
 import ProfileView from './components/ProfileView.jsx';
 import TeacherView from './components/TeacherView.jsx';
+import UploadLessonView from './components/UploadLessonView.jsx';
 import LessonEditor from './components/LessonEditor.jsx';
 import { Icon, Ico } from './components/Icons.jsx';
 
@@ -67,7 +68,7 @@ function Shell() {
   toastRef.current = toast;
   const { v, go, back, nav } = useRoute({ guardRef, toastRef });
 
-  // v = home | words | ach | me | teach | edit/<id> | book/<id> | lesson/<id>
+  // v = home | words | ach | me | teach | upload | edit/<id> | book/<id> | lesson/<id>
   const m = /^(lesson|book|edit)\/(.+)$/.exec(v);
   const lessonId = m && m[1] === 'lesson' ? m[2] : null;
   const bookRouteId = m && m[1] === 'book' ? m[2] : null;
@@ -84,10 +85,15 @@ function Shell() {
   const bid = bookRouteId ?? lastB ?? (lessonBook ? lessonBook.id : null);
   const book = books.find((b) => b.id === bid) || books[0] || null;
 
-  // صفحة المعلم لغير المعلمين ← الرئيسية
+  // صفحات المعلم (إدارة الدروس، رفع درس، تعديل درس) لغير المعلمين ← الرئيسية
   useEffect(() => {
-    if ((v === 'teach' || editId) && teacherReady && !isTeacher) go('home');
+    if ((v === 'teach' || v === 'upload' || editId) && teacherReady && !isTeacher) go('home');
   }, [v, editId, isTeacher, teacherReady]); // eslint-disable-line
+
+  // المعلم تحلّ «إدارة الدروس» عنده مكان «الإنجازات»
+  useEffect(() => {
+    if (v === 'ach' && teacherReady && isTeacher) go('teach');
+  }, [v, isTeacher, teacherReady]); // eslint-disable-line
 
   // رابط لدرس/كتاب غير موجود ← الرئيسية. ورابط لدرس مقفل (للزائر) ← الرئيسية مع رسالة التسجيل
   useEffect(() => {
@@ -293,7 +299,7 @@ function Shell() {
     const f = (e) => {
       if (ttsErrShown.current) return;
       ttsErrShown.current = true;
-      toastRef.current('تعذّر النطق: ' + String(e.detail || '').slice(0, 90) + ' — افتح الملف الشخصي ← فحص الصوت.', 7000);
+      toastRef.current('تعذّر النطق: ' + String(e.detail || '').slice(0, 90), 7000);
       console.warn('TTS error:', e.detail);
     };
     window.addEventListener('kalima-tts-error', f);
@@ -349,6 +355,7 @@ function Shell() {
         <AchievementsView />
         <ProfileView onTeach={() => go('teach')} />
         {isTeacher && <TeacherView />}
+        {isTeacher && <UploadLessonView />}
         {isTeacher && editId && <LessonEditor key={editId} id={editId} />}
 
         <Hero tag="header" title={shortT(L.t, L.label)} sig={L.id}>
@@ -394,7 +401,8 @@ function Shell() {
       <ProgressBar />
 
       <BottomNav
-        selected={isLesson ? 'lesson' : isBook ? 'home' : v}
+        teacher={isTeacher}
+        selected={isLesson ? 'lesson' : isBook ? 'home' : v === 'upload' || editId ? 'teach' : v}
         onGo={(k) => {
           if (!canLeave()) return;
           if (k === 'lesson') resume();

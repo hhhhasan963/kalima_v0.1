@@ -1,31 +1,14 @@
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
-import { FILE_NAME_HELP, TYPE_NAMES, checkFileName, compareLessons, fileNameFor, lessonIdOf, lessonTypeOf, summarize, toDbPayload, validateLesson } from '../lib/lessonFile.js';
+import { TYPE_NAMES, compareLessons, fileNameFor, lessonTypeOf, toDbPayload } from '../lib/lessonFile.js';
+import { uploadError } from '../lib/teacherErr.js';
 import { useFx } from '../hooks/useFx.jsx';
 import { useLessons } from '../hooks/useLessons.jsx';
 import Hero, { HeroText, UiContext } from './Hero.jsx';
 import Acc, { Chev } from './Acc.jsx';
 import CatalogManager from './CatalogManager.jsx';
 
-const MAX_FILES = 30;
-const MAX_BYTES = 3_000_000;
-
-function uploadError(err) {
-  if (err && err.code === '42501') return 'ليس لديك صلاحية معلم.';
-  const msg = (err && err.message) || '';
-  if (/fetch|network/i.test(msg)) return 'تعذّر الاتصال بالإنترنت.';
-  return msg || 'حدث خطأ غير متوقع.';
-}
-
 const ACCESS_LABEL = { open: '🔓 مفتوح للجميع', members: '🔒 مقفل للزوار', closed: '⛔ مقفل للجميع' };
-
-const STATE_TEXT = {
-  ready: '',
-  uploading: 'جارٍ الرفع…',
-  done: '✓ تم الرفع',
-  failed: '✗ فشل الرفع',
-};
-
 
 const ACCESS_ICON = { open: '🔓', members: '🔒', closed: '⛔' };
 // إذا كان عدد الدروس قليلاً نفتح الأقسام تلقائياً، وإن كثر نبدأ مطويّة
@@ -51,7 +34,7 @@ function sectionMeta(items) {
 }
 
 // قائمة الدروس الحالية: أقسام قابلة للطي (الصف ثم الكتاب) وبطاقات مضغوطة تتوسّع عند الضغط. تحميل · تعديل · إخفاء/إظهار · حذف
-function LessonManager({ refreshKey, onChanged }) {
+function LessonManager({ onChanged }) {
   const { v, nav, go } = useContext(UiContext);
   const { toast } = useFx();
   const { reload, catalog } = useLessons();
@@ -76,7 +59,7 @@ function LessonManager({ refreshKey, onChanged }) {
   // نحمّل القائمة عند فتح الصفحة وبعد أي رفع
   useEffect(() => {
     if (v === 'teach') load();
-  }, [v, nav, refreshKey, load]);
+  }, [v, nav, load]);
 
   const run = async (id, fn, okMsg) => {
     setBusy(id);
@@ -230,163 +213,26 @@ function LessonManager({ refreshKey, onChanged }) {
   );
 }
 
-// صفحة المعلم: رفع ملفات الدروس (G9-SB-U13.json) إلى قاعدة البيانات
+// صفحة «إدارة الدروس» (تبويب المعلم في الشريط): زر رفع درس (صفحة فرعية) ثم الصفوف والكتب ثم الدروس الحالية
 export default function TeacherView() {
-  const { reload } = useLessons();
-  const [items, setItems] = useState([]);
-  const [busy, setBusy] = useState(false);
-  const [reloaded, setReloaded] = useState(false);
-  const [newAccess, setNewAccess] = useState('members');
-  const [refreshKey, setRefreshKey] = useState(0);
-  const input = useRef(null);
-
-  const onPick = async (e) => {
-    const files = [...e.target.files].slice(0, MAX_FILES);
-    e.target.value = '';
-    if (!files.length) return;
-    setReloaded(false);
-    const seen = new Set();
-    const next = [];
-    for (const f of files) {
-      const it = { key: f.name + ':' + f.size + ':' + f.lastModified, name: f.name, errors: [], state: 'ready' };
-      if (f.size > MAX_BYTES) it.errors.push('الملف كبير جداً (الحد 3 ميغابايت)');
-      else {
-        try {
-          const o = JSON.parse(await f.text());
-          it.obj = o;
-          it.errors.push(...validateLesson(o), ...checkFileName(f.name, o));
-          if (!it.errors.length) {
-            it.id = lessonIdOf(o);
-            it.title = o.title;
-            it.label = o.label || '';
-            it.sum = summarize(o);
-            if (seen.has(it.id)) it.errors.push('نفس الدرس مختار مرتين');
-            seen.add(it.id);
-          }
-        } catch (err) {
-          it.errors.push('JSON غير صالح: ' + err.message);
-        }
-      }
-      if (it.errors.length) it.state = 'error';
-      next.push(it);
-    }
-    // أي الدروس موجودة مسبقاً (سيتم استبدالها)؟
-    const ids = next.filter((i) => i.state === 'ready').map((i) => i.id);
-    if (ids.length && supabase) {
-      const { data } = await supabase.from('lessons').select('id,title').in('id', ids);
-      const map = new Map((data || []).map((r) => [r.id, r.title]));
-      next.forEach((i) => {
-        if (i.id) i.existing = map.has(i.id) ? map.get(i.id) : null;
-      });
-    }
-    setItems(next);
-  };
-
-  const readyCount = items.filter((i) => i.state === 'ready').length;
-
-  const upload = async () => {
-    setBusy(true);
-    const list = [...items];
-    let okCount = 0;
-    for (let i = 0; i < list.length; i++) {
-      if (list[i].state !== 'ready') continue;
-      list[i] = { ...list[i], state: 'uploading' };
-      setItems([...list]);
-      const { data, error } = await supabase.rpc('teacher_import_lesson', { p: toDbPayload(list[i].obj), p_access: newAccess });
-      if (error) list[i] = { ...list[i], state: 'failed', msg: uploadError(error) };
-      else {
-        okCount++;
-        list[i] = { ...list[i], state: 'done', msg: String(data) };
-      }
-      setItems([...list]);
-    }
-    if (okCount) {
-      await reload(); // تظهر الدروس الجديدة عندك فوراً
-      setReloaded(true);
-      setRefreshKey((k) => k + 1);
-    }
-    setBusy(false);
-  };
-
+  const { go } = useContext(UiContext);
   return (
     <div id="tcv" className="vw">
-      <Hero title="إدارة الدروس" sig={String(items.length)}>
+      <Hero title="إدارة الدروس" sig="teach">
         <HeroText badge="للمعلمين" title="إدارة الدروس" sub="الدروس والصفوف والكتب" />
       </Hero>
 
-      <div className="card">
-        <p className="tip" style={{ margin: 0 }}>
-          {FILE_NAME_HELP}. يجب أن تطابق بياناته (الصف والكتاب والوحدة والنوع) ما داخل الملف. أنواع الدروس داخل كل وحدة بهذا
-          الترتيب: u درس الوحدة ← f Focus on ← s Stories Around the World ← r مراجعة (كتاب الطالب) أو اختبار تقدّم (كتاب النشاط).
-          رفع درس موجود يستبدله (ويبقى قفله كما هو).
-        </p>
-        <label className="lrow-lock" style={{ marginTop: 12 }}>
-          قفل الدروس <b>الجديدة</b> عند رفعها
-          <select value={newAccess} onChange={(e) => setNewAccess(e.target.value)} disabled={busy}>
-            <option value="members">🔒 مقفل للزوار (يفتح للمسجلين)</option>
-            <option value="open">🔓 مفتوح للجميع</option>
-            <option value="closed">⛔ مقفل للجميع (قريباً)</option>
-          </select>
-        </label>
-        <p style={{ margin: '12px 0 0' }}>
-          <input
-            ref={input}
-            id="tfiles"
-            type="file"
-            accept=".json,application/json"
-            multiple
-            hidden
-            onChange={onPick}
-          />
-          <button className="cb" id="tpick" onClick={() => input.current && input.current.click()} disabled={busy}>
-            اختيار ملفات الدروس
-          </button>
-        </p>
+      <div className="card acct">
+        <div>
+          <b style={{ direction: 'rtl', textAlign: 'right' }}>رفع درس</b>
+          <small>ارفع ملفات الدروس (JSON). رفع درس موجود يستبدله.</small>
+        </div>
+        <button className="btn p" id="uploadgo" onClick={() => go('upload', { deep: true })}>⬆ رفع درس</button>
       </div>
-
-      {items.length > 0 && (
-        <>
-          <p className="sec">الملفات المختارة ({items.length})</p>
-          {items.map((it) => (
-            <div key={it.key} className={'card trow ' + it.state}>
-              <div className="trow-h">
-                <b dir="ltr">{it.name}</b>
-                <span className="trow-st">
-                  {it.state === 'error' ? '✗ فيه أخطاء' : STATE_TEXT[it.state] || (it.existing ? '⚠️ سيستبدل الموجود' : '🆕 درس جديد')}
-                </span>
-              </div>
-              {it.title && (
-                <p className="trow-t">
-                  <span dir="ltr">{it.label ? it.label + ' · ' : ''}{it.title}</span>
-                  {it.sum && <small> — {it.sum.sentences} جملة · {it.sum.questions} سؤال · {it.sum.words} كلمة</small>}
-                </p>
-              )}
-              {it.state === 'ready' && it.existing && <p className="trow-n">سيُستبدل الدرس الحالي: <span dir="ltr">{it.existing}</span></p>}
-              {it.errors.length > 0 && (
-                <ul className="trow-e">
-                  {it.errors.map((er, i) => (
-                    <li key={i}>{er}</li>
-                  ))}
-                </ul>
-              )}
-              {it.msg && <p className={'trow-n' + (it.state === 'failed' ? ' bad' : '')}>{it.msg}</p>}
-            </div>
-          ))}
-          <p>
-            <button className="cb" id="tgo" onClick={upload} disabled={busy || !readyCount}>
-              {busy ? 'جارٍ الرفع…' : `رفع ${readyCount} درس`}
-            </button>{' '}
-            <button className="btn" id="tclear" onClick={() => setItems([])} disabled={busy}>
-              مسح القائمة
-            </button>
-          </p>
-          {reloaded && <p className="tip">✓ تم تحديث الدروس. تظهر الآن في الكتب، وعند الطلاب في أول فتح للتطبيق.</p>}
-        </>
-      )}
 
       <CatalogManager />
 
-      <LessonManager refreshKey={refreshKey} />
+      <LessonManager />
     </div>
   );
 }

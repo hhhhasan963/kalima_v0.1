@@ -2,6 +2,7 @@ export const ICON_PATHS = {
   home: <path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" />,
   words: <path d="M4 4h16v16H4zM8 9h8M8 13h5" />,
   ach: <path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4M8 20h8" />,
+  teach: <path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5" />,
   me: (
     <>
       <circle cx="12" cy="8" r="4" />

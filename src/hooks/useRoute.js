@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-// المسارات: home · words · ach · me · teach · edit/<id> · book/<id> · lesson/<id>
-const BASE = ['words', 'ach', 'me', 'teach'];
+// المسارات: home · words · ach · me · teach · upload (صفحة فرعية من teach) · edit/<id> · book/<id> · lesson/<id>
+const BASE = ['words', 'ach', 'me', 'teach', 'upload'];
 const isValid = (h) => BASE.includes(h) || /^(lesson|book|edit)\/[\w.-]+$/.test(h);
 const read = () => location.hash.slice(1);
 const cur = () => (isValid(read()) ? read() : 'home');
