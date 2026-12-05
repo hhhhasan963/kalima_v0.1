@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
-import { FILE_NAME_HELP, checkFileName, lessonIdOf, summarize, toDbPayload, validateLesson } from '../lib/lessonFile.js';
+import { checkFileName, lessonIdOf, summarize, toDbPayload, validateLesson } from '../lib/lessonFile.js';
 import { uploadError } from '../lib/teacherErr.js';
 import { useLessons } from '../hooks/useLessons.jsx';
 import Hero, { HeroText, UiContext } from './Hero.jsx';
@@ -107,11 +107,20 @@ export default function UploadLessonView() {
       </Hero>
 
       <div className="card">
-        <p className="tip" style={{ margin: 0 }}>
-          {FILE_NAME_HELP}. يجب أن تطابق بياناته (الصف والكتاب والوحدة والنوع) ما داخل الملف. أنواع الدروس داخل كل وحدة بهذا
-          الترتيب: u درس الوحدة ← f Focus on ← s Stories Around the World ← r مراجعة (كتاب الطالب) أو اختبار تقدّم (كتاب النشاط).
-          رفع درس موجود يستبدله (ويبقى قفله كما هو).
-        </p>
+        <div className="tip up-help">
+          <p>اسم الملف يتبع الصيغة: الصف، ثم الكتاب، ثم الوحدة.</p>
+          <ul>
+            <li><bdi dir="ltr">G9-SB-U13.json</bdi></li>
+            <li><bdi dir="ltr">G11-SCIENCE-SB-U1.json</bdi> <span>للصف ذي الفرع</span></li>
+          </ul>
+          <p>حرف النوع بعد رقم الوحدة (وبدونه فهو درس الوحدة):</p>
+          <ul>
+            <li><bdi dir="ltr">U6F</bdi> <span>Focus on</span></li>
+            <li><bdi dir="ltr">U6S</bdi> <span>Stories Around the World</span></li>
+            <li><bdi dir="ltr">U6R</bdi> <span>مراجعة أو اختبار تقدّم</span></li>
+          </ul>
+          <p>يجب أن تطابق بيانات الملف (الصف والكتاب والوحدة والنوع) اسمه. رفع درس موجود يستبدله ويبقى قفله كما هو.</p>
+        </div>
         <label className="lrow-lock" style={{ marginTop: 12 }}>
           قفل الدروس <b>الجديدة</b> عند رفعها
           <select value={newAccess} onChange={(e) => setNewAccess(e.target.value)} disabled={busy}>

@@ -64,8 +64,9 @@ body[data-v=teach] #tcv,body[data-v=upload] #upv{display:block}
 .lrow-n{flex:none;min-width:64px;text-align:center;padding:4px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font:700 12px inherit;font-family:inherit;color:var(--mut)}
 .lrow-m{margin:8px 0;font-size:13px;color:var(--mut)}
 .tag.off{color:var(--bad)}
-.lrow-a{display:flex;flex-wrap:wrap;gap:8px}
-.lrow-a .btn{padding:6px 12px;font-size:13px}
+/* أزرار الدرس الأربعة (تحميل · تعديل · إخفاء · حذف) في سطر واحد دائماً: تتقاسم العرض بالتساوي ويصغر الخط مع ضيق الشاشة */
+.lrow-a{display:flex;flex-wrap:nowrap;gap:5px}
+.lrow-a .btn{flex:1 1 0;min-width:0;padding:6px 2px;font-size:clamp(11px,3.3vw,13px);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:3px}
 .lrow-a .btn.del{color:var(--bad)}
 .lrow-c{margin-top:10px;padding:10px;border:1px solid var(--bad);border-radius:12px}
 .lrow-c p{margin:0 0 10px;font-size:14px;line-height:1.8}

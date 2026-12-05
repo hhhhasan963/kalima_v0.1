@@ -186,7 +186,7 @@ function LessonManager({ onChanged }) {
           <input
             type="search"
             className="lm-search"
-            placeholder="ابحث باسم الدرس أو رقم الوحدة…"
+            placeholder="ابحث في الدروس…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label="بحث في الدروس"
