@@ -83,7 +83,7 @@ body:not([data-v=lesson]) #rpl{display:none}
 #rpl #rpX svg{width:14px;height:14px}
 #rpl .rpb{display:block;height:4px;border-radius:2px;background:#ffffff33;overflow:hidden}
 #rpl .rpb i{display:block;height:100%;width:0;border-radius:2px;background:var(--chalk);transition:width .3s}
-@media(min-width:900px){#rpl{bottom:24px;left:calc((100% - var(--sbw,260px))/2)}}
+@media (min-width:900px),(orientation:landscape) and (min-width:560px){#rpl{bottom:24px;left:calc((100% - var(--sbw,260px))/2)}}
 
 /* ── الكويز ── */
 .qmeta{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
@@ -172,3 +172,18 @@ body:not([data-v=lesson]) #rpl{display:none}
 .up-help ul{margin:0 0 10px;padding:0;list-style:none;display:grid;gap:4px}
 .up-help li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .up-help bdi{font-weight:700;color:var(--ink);white-space:nowrap}
+
+/* هاتف بالعرض (تخطيط الحاسوب لكن بارتفاع قصير): شريط جانبي وعناوين مضغوطة حتى لا يزيد الشريط عن الشاشة */
+@media (orientation:landscape) and (min-width:560px) and (max-height:480px){
+#bn{padding:8px 10px;gap:2px}
+#bn::before{font-size:22px;padding:0 14px 6px}
+body.sbm #bn{padding:8px 10px}
+body.sbm #bn::before{padding:0 0 6px}
+#bn button{padding:7px 14px}
+body.sbm #bn button{padding:7px 0}
+#sbt{height:32px}
+.hero2,.hh.hero2{padding:12px 16px 18px}
+#home .hh h1,.hh.hero2 h1,.hero2 h1{font-size:26px}
+#home>.hero2,.vw>.hero2{margin:-28px -16px 12px}
+}
+
