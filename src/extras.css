@@ -194,3 +194,5 @@ body.sbm #bn button{padding:7px 0}
 #home>.hero2,.vw>.hero2{margin:-28px -16px 12px}
 }
 
+#upv.dz{outline:3px dashed var(--ok);outline-offset:-6px;border-radius:18px}
+.trow-h{align-items:center}
