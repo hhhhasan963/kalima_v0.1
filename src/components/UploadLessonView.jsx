@@ -26,6 +26,7 @@ export default function UploadLessonView() {
   const [busy, setBusy] = useState(false);
   const [reloaded, setReloaded] = useState(false);
   const [newAccess, setNewAccess] = useState('members');
+  const [newPub, setNewPub] = useState('show'); // ظهور الدروس الجديدة للطلاب: show | hide
   const [note, setNote] = useState('');
   const [prog, setProg] = useState({ k: 0, total: 0 });
   const [drag, setDrag] = useState(false);
@@ -160,6 +161,13 @@ export default function UploadLessonView() {
       else {
         okCount++;
         list[i] = { ...list[i], state: 'done', msg: String(data) };
+        // ظهور الدروس الجديدة فقط (الدرس الموجود يبقى ظهوره كما هو)
+        if (list[i].existing === null) {
+          const hide = newPub === 'hide';
+          const r = await supabase.rpc('teacher_set_published', { p_id: list[i].id, p_published: !hide });
+          if (r.error) list[i] = { ...list[i], msg: 'رُفع، لكن تعذّر ضبط الظهور: ' + uploadError(r.error) };
+          else if (hide) list[i] = { ...list[i], msg: 'رُفع مخفياً عن الطلاب. أظهره لاحقاً من «إدارة الدروس».' };
+        }
       }
       setItems([...list]);
     }
@@ -205,7 +213,7 @@ export default function UploadLessonView() {
           <p>يجب أن تطابق بيانات الملف (الصف والكتاب والوحدة والنوع) اسمه. رفع درس موجود يستبدله ويبقى قفله كما هو.</p>
           <p>
             <b>رفع عدة دروس معاً:</b> اختر أكثر من ملف دفعة واحدة، أو أضف ملفات على دفعات وتتجمّع في القائمة (حتى {MAX_FILES} درساً). ويمكن أيضاً ملف واحد يحوي
-            مصفوفة دروس <bdi dir="ltr">[ {'{…}'}, {'{…}'} ]</bdi>. وعلى الحاسوب يمكنك سحب الملفات وإفلاتها في الصفحة.
+            مصفوفة دروس <code dir="ltr" style={{ display: 'inline-block', unicodeBidi: 'isolate' }}>{'[ {...}, {...} ]'}</code>. وعلى الحاسوب يمكنك سحب الملفات وإفلاتها في الصفحة.
           </p>
         </div>
         <label className="lrow-lock" style={{ marginTop: 12 }}>
@@ -214,6 +222,13 @@ export default function UploadLessonView() {
             <option value="members">🔒 مقفل للزوار (يفتح للمسجلين)</option>
             <option value="open">🔓 مفتوح للجميع</option>
             <option value="closed">⛔ مقفل للجميع (قريباً)</option>
+          </select>
+        </label>
+        <label className="lrow-lock" style={{ marginTop: 12 }}>
+          ظهور الدروس <b>الجديدة</b> للطلاب
+          <select value={newPub} onChange={(e) => setNewPub(e.target.value)} disabled={busy}>
+            <option value="show">👁 ظاهرة للطلاب</option>
+            <option value="hide">🙈 مخفية (أظهرها لاحقاً)</option>
           </select>
         </label>
         <p style={{ margin: '12px 0 0' }}>
