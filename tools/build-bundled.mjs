@@ -8,6 +8,21 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkFileName, compareLessons, defaultLabel, defaultShort, lessonIdOf, lessonKey, gradeIdOf, lessonKindOf, parseFileName, validateLesson } from '../src/lib/lessonFile.js';
 
+// أسئلة الدرس: الصيغة المسطّحة القديمة ← Q فقط. صيغة schema 3 (مجموعات بصيغ) ← QB (البنك) و K (الكلمات المفتاحية)،
+// و Q = أول صيغة من كل مجموعة فهم نص (للتوافق مع أي نسخة قديمة من التطبيق). نفس ما تعيده get_lessons_by_ids في القاعدة.
+function questionFields(o) {
+  const qs = o.questions || [];
+  const hasGroups = qs.some((q) => q && Array.isArray(q.variants)) || (o.keywords || []).length > 0;
+  if (!hasGroups) return { Q: qs };
+  const QB = qs.map((q, i) =>
+    q && Array.isArray(q.variants)
+      ? { id: q.id || 'q' + (i + 1), c: q.cat === 'vocab' ? 'vocab' : 'comp', r: Array.isArray(q.ref) ? q.ref : [], v: q.variants }
+      : { id: 'q' + (i + 1), c: 'comp', r: [], v: [q] }
+  );
+  const K = (o.keywords || []).map((k) => ({ w: k.w, d: k.d, a: k.a || '' }));
+  return { Q: QB.filter((g) => g.c === 'comp').map((g) => g.v[0]), QB, K };
+}
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = join(root, 'content');
 // ملفات الدروس بأي نوع: G9-SB-U6.json · U6F · U6S · U6R (والقديم U6.5)
@@ -47,7 +62,7 @@ const out = lessons.map((o) => {
     t: o.title,
     a: o.titleAr || '',
     SS: o.sentences,
-    Q: o.questions,
+    ...questionFields(o),
     W: o.words || {},
     free: access === 'open',
     access,

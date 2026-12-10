@@ -1,4 +1,4 @@
-// صيغة ملف الدرس (schema 2) والتحقق منها. تُستخدم في صفحة المعلم داخل التطبيق وفي أداة الرفع tools/import-lessons.mjs.
+// صيغة ملف الدرس (schema 2 و 3) والتحقق منها. schema 3 = بنك أسئلة بمجموعات وصيغ + كلمات مفتاحية (انظر content/README.md). تُستخدم في صفحة المعلم داخل التطبيق وفي أداة الرفع tools/import-lessons.mjs.
 //
 // اسم الملف:  G{الصف}[-الفرع]-{الكتاب}-U{الوحدة}[نوع].json   (الفرع للصفوف ذات الفرع: G11-SCIENCE-SB-U1.json)
 //   G9-SB-U6.json   درس الوحدة (u)            G9-SB-U6F.json  Focus on (f)
@@ -6,7 +6,11 @@
 //   (الاسم القديم G9-SB-U6.5.json ما زال مقبولاً ويعني U6R)
 // ويجب أن يطابق grade و stream و book و unit و type داخل الملف.
 
-export const SUPPORTED_SCHEMA = 2;
+export const SUPPORTED_SCHEMAS = [2, 3];
+export const SUPPORTED_SCHEMA = 3; // الأحدث
+export const MAX_VARIANTS = 500; // الحد الأقصى لصيغ الأسئلة في الدرس (نفس حد قاعدة البيانات)
+export const MAX_KEYWORDS = 100;
+const ID_RE = /^[A-Za-z0-9_.:-]{1,40}$/;
 export const SUPPORTED_SUBJECTS = ['english'];
 export const FILE_NAME_HELP =
   'اسم الملف بالصيغة G9-SB-U13.json (الصف-الكتاب-الوحدة)، وللأنواع الأخرى حرف بعد الرقم: U6F (Focus on) · U6S (Stories Around the World) · U6R (مراجعة أو اختبار تقدّم)، وللصف ذي الفرع G11-SCIENCE-SB-U1.json';
@@ -112,12 +116,20 @@ export function parseFileName(name) {
 }
 
 // يطابق اسم الملف مع محتواه
+// الفرع في اسم الملف يجوز أن يكون اختصاراً لما داخل الملف (SCI ↔ scientific · LIT ↔ literary) أو العكس؛ لكن علمي ≠ أدبي
+const streamMatches = (fromName, fromFile) => {
+  const a = String(fromName || '').toLowerCase();
+  const b = String(fromFile || '').toLowerCase();
+  if (!a || !b) return a === b;
+  return a === b || a.startsWith(b) || b.startsWith(a);
+};
+
 export function checkFileName(name, o) {
   const n = parseFileName(name);
   if (!n) return [`اسم الملف «${name}» غير صحيح. ${FILE_NAME_HELP}`];
   const errs = [];
   if (o && o.grade !== undefined && n.grade !== o.grade) errs.push(`اسم الملف يقول الصف ${n.grade} لكن الملف يقول grade = ${o.grade}`);
-  if (o && String(o.stream || '').toLowerCase() !== (n.stream || '')) errs.push(`اسم الملف ${n.stream ? 'يذكر الفرع ' + n.stream.toUpperCase() : 'لا يذكر فرعاً'} لكن الملف يقول stream = ${o.stream ? o.stream : 'null'}`);
+  if (o && !streamMatches(n.stream, o.stream)) errs.push(`اسم الملف ${n.stream ? 'يذكر الفرع ' + n.stream.toUpperCase() : 'لا يذكر فرعاً'} لكن الملف يقول stream = ${o.stream ? o.stream : 'null'}`);
   if (o && o.book !== undefined && String(o.book).toLowerCase() !== n.book) errs.push(`اسم الملف يقول الكتاب ${n.book.toUpperCase()} لكن الملف يقول book = ${o.book}`);
   if (o && typeof o.unit === 'number') {
     const k = lessonKey(o);
@@ -127,11 +139,44 @@ export function checkFileName(name, o) {
   return errs;
 }
 
+const isGroup = (q) => !!q && typeof q === 'object' && Array.isArray(q.variants);
+// صيغة سؤال واحدة (اختيار من متعدد أو صح/خطأ). w = موضعها في رسالة الخطأ
+function checkVariant(q, w, errs) {
+  if (!q || !isStr(q.q) || !Number.isInteger(q.a)) return errs.push(`${w}: q و a (رقم الإجابة) مطلوبان`);
+  if (q.tf) {
+    if (q.a !== 0 && q.a !== 1) errs.push(`${w} (صح/خطأ): a يجب أن تكون 0 (صح) أو 1 (خطأ)`);
+  } else if (!Array.isArray(q.o) || q.o.length < 2 || !q.o.every(isStr)) errs.push(`${w}: o يجب أن تكون قائمة خيارين على الأقل`);
+  else {
+    if (q.a < 0 || q.a >= q.o.length) errs.push(`${w}: رقم الإجابة ${q.a} غير موجود بين ${q.o.length} خيارات`);
+    if (q.oa !== undefined && (!Array.isArray(q.oa) || q.oa.length !== q.o.length || !q.oa.every((t) => typeof t === 'string')))
+      errs.push(`${w}: oa (ترجمة الخيارات) يجب أن تكون قائمة بنفس عدد الخيارات`);
+  }
+  if (q.qa !== undefined && typeof q.qa !== 'string') errs.push(`${w}: qa (ترجمة السؤال) يجب أن تكون نصاً`);
+}
+
+// مجموعة أسئلة: فكرة واحدة بعدة صيغ
+function checkGroup(g, i, nSent, ids, errs) {
+  const w = `المجموعة ${i + 1}` + (g.id ? ` (${g.id})` : '');
+  if (g.id !== undefined) {
+    if (typeof g.id !== 'string' || !ID_RE.test(g.id)) errs.push(`${w}: id حروف إنكليزية وأرقام و _ - . : فقط وبحد أقصى 40 حرفاً`);
+    else if (ids.has(g.id)) errs.push(`${w}: المعرّف مكرر`);
+    else ids.add(g.id);
+  }
+  if (g.cat !== undefined && g.cat !== 'comp' && g.cat !== 'vocab') errs.push(`${w}: cat يجب أن تكون "comp" (فهم النص) أو "vocab" (مفردات)`);
+  if (g.ref !== undefined && (!Array.isArray(g.ref) || g.ref.some((r) => !Number.isInteger(r) || r < 0 || (nSent && r >= nSent))))
+    errs.push(`${w}: ref قائمة أرقام جمل ضمن نطاق sentences (تبدأ من 0)`);
+  if (!g.variants.length) errs.push(`${w}: variants فارغة`);
+  g.variants.forEach((v, k) => {
+    checkVariant(v, `${w}، الصيغة ${k + 1}`, errs);
+    if (g.cat === 'vocab' && v && v.tf) errs.push(`${w}، الصيغة ${k + 1}: مجموعة المفردات اختيار من متعدد فقط`);
+  });
+}
+
 // يرجع قائمة أخطاء (فارغة = سليم). نفس شروط قاعدة البيانات لتظهر الأخطاء قبل الرفع وبرسالة واضحة.
 export function validateLesson(o) {
   const errs = [];
   if (!o || typeof o !== 'object' || Array.isArray(o)) return ['الملف ليس كائن JSON'];
-  if (o.schema !== undefined && o.schema !== SUPPORTED_SCHEMA) errs.push(`schema = ${o.schema} غير مدعوم (المدعوم: ${SUPPORTED_SCHEMA})`);
+  if (o.schema !== undefined && !SUPPORTED_SCHEMAS.includes(o.schema)) errs.push(`schema = ${o.schema} غير مدعوم (المدعوم: ${SUPPORTED_SCHEMAS.join(' أو ')})`);
   if (o.subject !== undefined && !SUPPORTED_SUBJECTS.includes(String(o.subject).toLowerCase())) errs.push(`subject = «${o.subject}» غير مدعوم (المدعوم: ${SUPPORTED_SUBJECTS.join(', ')})`);
   if (o.stream !== undefined && o.stream !== null && !isStr(o.stream)) errs.push('stream يجب أن يكون null أو نصاً');
   if (!Number.isInteger(o.grade)) errs.push('grade مطلوب ويجب أن يكون رقماً صحيحاً (مثل 9)');
@@ -156,15 +201,36 @@ export function validateLesson(o) {
       if (!ok) errs.push(`الجملة ${i + 1}: الصيغة [إنكليزي، عربي، رقم الفقرة، "q" أو "h" اختياري]`);
     });
   if (!Array.isArray(o.questions)) errs.push('questions يجب أن تكون قائمة');
-  else
+  else {
+    // كل عنصر: سؤال مسطّح (الصيغة القديمة) أو مجموعة { id, cat, ref, variants } (schema 3)
+    const ids = new Set();
+    const nSent = Array.isArray(o.sentences) ? o.sentences.length : 0;
+    let total = 0;
     o.questions.forEach((q, i) => {
-      const w = `السؤال ${i + 1}`;
-      if (!q || !isStr(q.q) || !Number.isInteger(q.a)) return errs.push(`${w}: q و a (رقم الإجابة) مطلوبان`);
-      if (q.tf) {
-        if (q.a !== 0 && q.a !== 1) errs.push(`${w} (صح/خطأ): a يجب أن تكون 0 (صح) أو 1 (خطأ)`);
-      } else if (!Array.isArray(q.o) || q.o.length < 2 || !q.o.every(isStr)) errs.push(`${w}: o يجب أن تكون قائمة خيارين على الأقل`);
-      else if (q.a < 0 || q.a >= q.o.length) errs.push(`${w}: رقم الإجابة ${q.a} غير موجود بين ${q.o.length} خيارات`);
+      if (isGroup(q)) {
+        checkGroup(q, i, nSent, ids, errs);
+        total += q.variants.length;
+      } else {
+        checkVariant(q, `السؤال ${i + 1}`, errs);
+        total++;
+      }
     });
+    if (total > MAX_VARIANTS) errs.push(`عدد الأسئلة (الصيغ) ${total} أكثر من الحد ${MAX_VARIANTS}`);
+  }
+  if (o.keywords !== undefined) {
+    if (!Array.isArray(o.keywords)) errs.push('keywords يجب أن تكون قائمة');
+    else {
+      if (o.keywords.length > MAX_KEYWORDS) errs.push(`عدد الكلمات المفتاحية ${o.keywords.length} أكثر من الحد ${MAX_KEYWORDS}`);
+      const seen = new Set();
+      o.keywords.forEach((k, i) => {
+        const w = `الكلمة المفتاحية ${i + 1}`;
+        if (!k || !isStr(k.w) || !isStr(k.d)) errs.push(`${w}: w (الكلمة) و d (شرحها بالإنكليزي) مطلوبان`);
+        else if (seen.has(k.w)) errs.push(`${w}: «${k.w}» مكررة`);
+        else seen.add(k.w);
+        if (k && k.a !== undefined && typeof k.a !== 'string') errs.push(`${w}: a (المعنى العربي) يجب أن تكون نصاً`);
+      });
+    }
+  }
   if (o.words !== undefined && (!o.words || typeof o.words !== 'object' || Array.isArray(o.words) || Object.values(o.words).some((v) => typeof v !== 'string')))
     errs.push('words يجب أن تكون كائناً {كلمة: معنى}');
   return errs;
@@ -172,7 +238,9 @@ export function validateLesson(o) {
 
 export const summarize = (o) => ({
   sentences: o.sentences.length,
-  questions: o.questions.length,
+  questions: o.questions.reduce((n, q) => n + (isGroup(q) ? q.variants.length : 1), 0), // عدد الصيغ
+  groups: o.questions.filter(isGroup).length,
+  keywords: Array.isArray(o.keywords) ? o.keywords.length : 0,
   words: o.words ? Object.keys(o.words).length : 0,
 });
 

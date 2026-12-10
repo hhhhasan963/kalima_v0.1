@@ -1,30 +1,39 @@
-import { useEffect, useMemo, useRef, useState, Fragment } from 'react';
+import { useEffect, useRef, useState, Fragment } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
 import { useFx } from '../hooks/useFx.jsx';
-import { shuffle } from '../lib/shuffle.js';
+import { useQuizStats } from '../hooks/useQuizStats.js';
+import { KIND, SECTIONS, makeAttempt, makeTest, retryTest } from '../lib/quizBank.js';
+import { FULL_MARK_MIN_Q } from '../lib/score.js';
 import { Ico } from './Icons.jsx';
 
-// شاشة التمرين الكاملة (سؤال ← تحقق ← متابعة)
-export default function QuizOverlay({ L, backTick, onClose, onFinish }) {
+// شاشة التمرين الكاملة (سؤال ← تحقق ← متابعة). الأسئلة تأتي من بنك الدرس (lib/quizBank.js)
+export default function QuizOverlay({ L, cfg, backTick, onClose, onFinish }) {
   const { patch } = useStore();
   const fx = useFx();
-  const Q = L.Q;
-  const [ord, setOrd] = useState(() => shuffle(Q.map((_, i) => i)));
-  const n = ord.length;
-  const [t0] = useState(() => Date.now());
+  const qs = useQuizStats(L.id);
+  const [items, setItems] = useState(() => makeTest(L, cfg, qs.stats()));
+  const n = items.length;
+  const [t0, setT0] = useState(() => Date.now());
   const [i, setI] = useState(0);
   const [sc, setSc] = useState(0);
   const [sel, setSel] = useState(-1);
   const [phase, setPhase] = useState('pick'); // pick | done | end
   const [ok, setOk] = useState(false);
+  const [oks, setOks] = useState([]); // نتيجة كل سؤال بالترتيب (للإحصاء)
   const [combo, setCombo] = useState(0);
   const [exit, setExit] = useState(false);
-  const [wrong, setWrong] = useState([]); // الأسئلة التي أخطأ فيها: { q, pick, ans, e }
+  const [wrong, setWrong] = useState([]); // الأسئلة التي أخطأ فيها: { c, pick, ans }
   const [showMist, setShowMist] = useState(false);
-  // وضع «أعد محاولة أخطائك»: جلسة جديدة بالأسئلة الخاطئة فقط، بلا نقاط ولا تغيير للنتيجة المحفوظة
+  // المساعدة: ترجمة السؤال والخيارات مرة واحدة في الاختبار كله
+  const [hint, setHint] = useState({ left: true, at: -1 });
+  // وضع «أعد محاولة أخطائك»: جلسة جديدة بمجموعات الأسئلة الخاطئة فقط، بلا نقاط ولا تغيير للنتيجة المحفوظة
   const [retry, setRetry] = useState(false);
   const [baseXp, setBaseXp] = useState(0);
   const [round, setRound] = useState(0);
+
+  useEffect(() => {
+    if (!n) onClose(); // درس بلا أسئلة تصلح للأقسام المختارة
+  }, []); // eslint-disable-line
 
   // زر الرجوع في الجهاز يفتح سؤال «تريد الخروج؟»
   const firstTick = useRef(backTick);
@@ -34,25 +43,23 @@ export default function QuizOverlay({ L, backTick, onClose, onFinish }) {
     else setExit(true);
   }, [backTick]); // eslint-disable-line
 
-  const q = Q[ord[Math.min(i, n - 1)]];
-  const opts = useMemo(
-    () => (q.tf ? [{ t: 'True', i: 0 }, { t: 'False', i: 1 }] : shuffle(q.o.map((t, x) => ({ t, i: x })))),
-    [i, round] // eslint-disable-line
-  );
-
-  const ansText = (qq, idx) => (qq.tf ? (idx === 0 ? 'True' : 'False') : qq.o[idx]);
+  if (!n) return null;
+  const q = items[Math.min(i, n - 1)];
+  const kind = KIND[q.kind];
+  const showOa = phase === 'done' || hint.at === i;
 
   const check = () => {
     const good = sel === q.a;
     setOk(good);
     setPhase('done');
+    setOks((o) => [...o, good]);
     if (good) {
       setSc((s) => s + 1);
       setCombo((c) => c + 1);
       fx.good();
     } else {
       setCombo(0);
-      setWrong((w) => [...w, { idx: ord[i], q: q.q, pick: ansText(q, sel), ans: ansText(q, q.a), e: q.e }]);
+      setWrong((w) => [...w, { c: q, pick: q.o[sel], ans: q.o[q.a] }]);
       fx.bad();
     }
   };
@@ -61,18 +68,21 @@ export default function QuizOverlay({ L, backTick, onClose, onFinish }) {
   const xp = retry ? 0 : sc * 10 + (pc >= 80 ? 20 : 0);
 
   const startRetry = () => {
-    const idxs = wrong.map((w) => w.idx);
-    if (!idxs.length) return;
+    const next = retryTest(L, wrong.map((w) => w.c), qs.stats());
+    if (!next.length) return;
     if (!retry) setBaseXp(xp); // نقاط التمرين الأصلي تبقى كما هي
     setRetry(true);
-    setOrd(shuffle(idxs));
+    setItems(next);
+    setT0(Date.now());
     setI(0);
     setSc(0);
     setSel(-1);
     setOk(false);
+    setOks([]);
     setCombo(0);
     setWrong([]);
     setShowMist(false);
+    setHint({ left: true, at: -1 });
     setPhase('pick');
     setRound((r) => r + 1);
   };
@@ -80,10 +90,15 @@ export default function QuizOverlay({ L, backTick, onClose, onFinish }) {
   const next = () => {
     if (i + 1 >= n) {
       setPhase('end');
+      qs.record(makeAttempt(L.id, items, oks, (Date.now() - t0) / 1000, retry));
       if (!retry)
         patch((s) => {
-          const bs = s.bs || {};
-          return bs[L.id] >= sc ? {} : { bs: { ...bs, [L.id]: sc } };
+          const bp = s.bp || {};
+          const bf = s.bf || {};
+          const out = {};
+          if ((bp[L.id] || 0) < pc) out.bp = { ...bp, [L.id]: pc };
+          if (pc === 100 && n >= FULL_MARK_MIN_Q && !bf[L.id]) out.bf = { ...bf, [L.id]: 1 };
+          return out;
         });
       if (retry ? sc === n : pc >= 80) {
         fx.burst();
@@ -99,6 +114,10 @@ export default function QuizOverlay({ L, backTick, onClose, onFinish }) {
   const secs = Math.round((Date.now() - t0) / 1000);
   const time = Math.floor(secs / 60) + ':' + ('0' + (secs % 60)).slice(-2);
   const barW = phase === 'end' ? 100 : ((phase === 'done' ? i + 1 : i) / n) * 100;
+  const secRows = SECTIONS.map((s) => {
+    const its = items.map((c, x) => [c, oks[x]]).filter(([c]) => c.sec === s.k);
+    return its.length ? [s.t, its.filter(([, o]) => o).length, its.length] : null;
+  }).filter(Boolean);
 
   let footer;
   if (exit) {
@@ -127,6 +146,7 @@ export default function QuizOverlay({ L, backTick, onClose, onFinish }) {
               : '✗ لا بأس، هكذا نتعلّم'}
           </b>
           <p>{q.e}</p>
+          {q.qa && <p className="qa">ترجمة السؤال: {q.qa}</p>}
         </div>
         <button className={'cb' + (ok ? '' : ' rd')} id="nx" onClick={next}>
           {i + 1 >= n ? 'إنهاء' : 'متابعة'}
@@ -164,10 +184,10 @@ export default function QuizOverlay({ L, backTick, onClose, onFinish }) {
             <p className="tip">راجع الأسئلة التي أخطأت فيها ({wrong.length})</p>
             {wrong.map((w, k) => (
               <div className="card mi" key={k}>
-                <p className="en">{w.q}</p>
+                <p className="en">{w.c.q}</p>
                 <p className="mi-no"><small>إجابتك</small><span dir="ltr">✗ {w.pick}</span></p>
                 <p className="mi-ok"><small>الصحيحة</small><span dir="ltr">✓ {w.ans}</span></p>
-                {w.e && <p className="mi-e">{w.e}</p>}
+                {w.c.e && <p className="mi-e">{w.c.e}</p>}
               </div>
             ))}
           </div>
@@ -189,26 +209,42 @@ export default function QuizOverlay({ L, backTick, onClose, onFinish }) {
                 <p className="tip">إعادة المحاولة للتدريب فقط، ولا تضيف نقاطاً ولا تغيّر نتيجتك.</p>
               </>
             ) : (
-              <div className="mc">
-                <div style={{ '--c': '#d89b00' }}><small>XP</small><b>+{xp}</b></div>
-                <div style={{ '--c': '#1f8a5b' }}><small>الدقة</small><b>{pc}%</b></div>
-                <div style={{ '--c': '#1c8fd6' }}><small>الوقت</small><b>{time}</b></div>
-              </div>
+              <>
+                <div className="mc">
+                  <div style={{ '--c': '#d89b00' }}><small>XP</small><b>+{xp}</b></div>
+                  <div style={{ '--c': '#1f8a5b' }}><small>الدقة</small><b>{pc}%</b></div>
+                  <div style={{ '--c': '#1c8fd6' }}><small>الوقت</small><b>{time}</b></div>
+                </div>
+                {secRows.length > 1 && (
+                  <div className="qsum">
+                    {secRows.map(([t, a, b]) => (
+                      <div key={t}><span>{t}</span><b dir="ltr">{a} / {b}</b></div>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
           </div>
         ) : (
           <Fragment key={round + '-' + i}>
             <div className="qmeta">
-              <span className="qm">{q.tf ? 'صح / خطأ' : 'اختيار من متعدد'}</span>
+              <span className="qm">{kind[0]}</span>
               {retry && <span className="qm rt">إعادة محاولة الأخطاء</span>}
             </div>
-            <p className="tip">{q.tf ? 'صح أم خطأ؟' : 'اختر الإجابة الصحيحة'}</p>
+            <p className="tip">{kind[1]}</p>
             <div className="card qin"><p className="en" style={{ margin: 0 }}>{q.q}</p></div>
-            <div id="lo">
-              {opts.map((o, x) => {
+            {phase === 'pick' && q.qa && (hint.at === i
+              ? <p className="tip qtr">ترجمة السؤال: {q.qa}</p>
+              : hint.left && (
+                <button className="gh qhint" id="hint" onClick={() => { setHint({ left: false, at: i }); fx.tone(520, 0.06); }}>
+                  <Ico n="bulb" /> ترجمة السؤال والخيارات (مرة واحدة في الاختبار)
+                </button>
+              ))}
+            <div id="lo" className={showOa ? 'sho' : ''}>
+              {q.o.map((t, x) => {
                 let c = 'opt';
-                if (phase === 'done') c += o.i === q.a ? ' ok' : o.i === sel ? ' no' : '';
-                else if (o.i === sel) c += ' pk';
+                if (phase === 'done') c += x === q.a ? ' ok' : x === sel ? ' no' : '';
+                else if (x === sel) c += ' pk';
                 return (
                   <button
                     key={x}
@@ -216,11 +252,14 @@ export default function QuizOverlay({ L, backTick, onClose, onFinish }) {
                     style={{ '--i': x }}
                     onClick={() => {
                       if (phase !== 'pick') return;
-                      setSel(o.i);
+                      setSel(x);
                       fx.tone(520, 0.06);
                     }}
                   >
-                    {o.t}
+                    <span className="ot">
+                      <span>{t}</span>
+                      {q.oa[x] ? <small className="oa">{q.oa[x]}</small> : null}
+                    </span>
                   </button>
                 );
               })}

@@ -2,13 +2,15 @@ import { useLessons } from '../hooks/useLessons.jsx';
 import { useStore } from '../hooks/useStore.jsx';
 import Hero, { HeroText } from './Hero.jsx';
 import { Ico } from './Icons.jsx';
+import { hasFullMark } from '../lib/score.js';
 
 export default function AchievementsView() {
   const { S, saved } = useStore();
   const { lessons } = useLessons();
   const bs = S.bs || {};
-  const any = Object.keys(bs).some((k) => bs[k] > 0);
-  const full = lessons.some((l) => l.Q.length > 0 && bs[l.id] === l.Q.length);
+  const bp = S.bp || {};
+  const any = Object.keys(bs).some((k) => bs[k] > 0) || Object.keys(bp).some((k) => bp[k] > 0);
+  const full = hasFullMark(S, lessons);
   const A = [
     ['spark', 'أول خطوة', 'أنهِ أول تمرين', any],
     ['bulb', 'أول كلمة', 'احفظ كلمة', saved.length >= 1],

@@ -7,6 +7,7 @@ import { canEnterGrade } from '../lib/lessonsApi.js';
 import { gradeNumberOf, subjectLabel } from '../lib/lessonFile.js';
 import { ICON_PATHS, Ico } from './Icons.jsx';
 import logo from '../assets/logo.svg';
+import { isDone } from '../lib/score.js';
 
 export const APP = 'كلمة';
 const TAB_NAMES = { read: 'النص', cmp: 'الترجمة', quiz: 'التمرين' };
@@ -111,7 +112,6 @@ export default function Home({ onBook, onReview, onResume }) {
   const { S, patch, dueList } = useStore();
   const { grade, gradeInfo, books, lessons, lessonsOf } = useLessons();
   const n = dueList.length;
-  const bs = S.bs || {};
   const rl = S.last && lessons.find((l) => 'lesson/' + l.id === S.last && !l.locked);
   const rbook = rl && books.find((b) => b.id === rl.book);
 
@@ -158,7 +158,7 @@ export default function Home({ onBook, onReview, onResume }) {
       <p className="sec">{gradeInfo ? gradeInfo.title : ''} · الإنكليزية</p>
       {books.map((b, i) => {
         const ls = lessonsOf(b.id);
-        const done = ls.filter((l) => bs[l.id] > 0).length;
+        const done = ls.filter((l) => isDone(S, l.id)).length;
         return (
           <button key={b.id} className="bk on" style={{ '--i': i }} onClick={() => onBook(b.id)}>
             <span className="ic">

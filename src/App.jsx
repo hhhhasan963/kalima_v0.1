@@ -112,6 +112,7 @@ function Shell() {
   const [tab, setTab] = useState('read');
   const keepTab = useRef(false); // عند «تابع من حيث توقفت» لا نرجع للتبويب الأول
   const [overlay, setOverlay] = useState(null); // null | 'quiz' | 'rv'
+  const [quizCfg, setQuizCfg] = useState(null); // أقسام التمرين وأعدادها كما اختارها الطالب
   const [sheet, setSheet] = useState(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [backTick, setBackTick] = useState(0);
@@ -249,8 +250,9 @@ function Shell() {
     },
   };
 
-  const openQuiz = () => {
+  const openQuiz = (cfg) => {
     sp.stop();
+    setQuizCfg(cfg || null);
     setOverlay('quiz');
   };
   const openReview = () => {
@@ -339,7 +341,7 @@ function Shell() {
 
   // طالب جديد تماماً (لا اسم ولا تقدّم) ← شاشات الترحيب. ننتظر انتهاء جلب تقدّم الحساب حتى لا تظهر لمن عنده تقدّم على جهاز آخر.
   const needsOb =
-    !S.ob && !S.name && !S.xp && !saved.length && !Object.keys(S.bs || {}).length && sync !== 'loading';
+    !S.ob && !S.name && !S.xp && !saved.length && !Object.keys(S.bs || {}).length && !Object.keys(S.bp || {}).length && sync !== 'loading';
 
   return (
     <UiContext.Provider value={ui}>
@@ -363,7 +365,7 @@ function Shell() {
             badge={`${L.label} · ${lessonBook ? lessonBook.titleAr : ''}`}
             title={L.t}
             sub={L.a}
-            meta={[`${paraCount} فقرات`, `${L.Q.length} أسئلة`, 'نطق صوتي']}
+            meta={[`${paraCount} فقرات`, 'نطق صوتي']}
           />
         </Hero>
 
@@ -411,7 +413,7 @@ function Shell() {
       />
 
       {overlay === 'quiz' && (
-        <QuizOverlay key={L.id} L={L} backTick={backTick} onClose={() => setOverlay(null)} onFinish={finishQuiz} />
+        <QuizOverlay key={L.id} L={L} cfg={quizCfg} backTick={backTick} onClose={() => setOverlay(null)} onFinish={finishQuiz} />
       )}
       {soonOpen && <SoonPrompt onClose={() => setSoonOpen(false)} />}
       {lockOpen && (

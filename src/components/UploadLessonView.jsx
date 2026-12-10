@@ -202,7 +202,7 @@ export default function UploadLessonView() {
           <p>اسم الملف يتبع الصيغة: الصف، ثم الكتاب، ثم الوحدة.</p>
           <ul>
             <li><bdi dir="ltr">G9-SB-U13.json</bdi></li>
-            <li><bdi dir="ltr">G11-SCIENCE-SB-U1.json</bdi> <span>للصف ذي الفرع</span></li>
+            <li><bdi dir="ltr">G11-SCIENCE-SB-U1.json</bdi> <span>للصف ذي الفرع (يجوز اختصار الفرع: <bdi dir="ltr">G12-SCI-SB-U1.json</bdi>)</span></li>
           </ul>
           <p>حرف النوع بعد رقم الوحدة (وبدونه فهو درس الوحدة):</p>
           <ul>
@@ -271,7 +271,7 @@ export default function UploadLessonView() {
               {it.title && (
                 <p className="trow-t">
                   <span dir="ltr">{it.label ? it.label + ' · ' : ''}{it.title}</span>
-                  {it.sum && <small> — {it.sum.sentences} جملة · {it.sum.questions} سؤال · {it.sum.words} كلمة</small>}
+                  {it.sum && <small> — {it.sum.sentences} جملة · {it.sum.groups ? it.sum.groups + ' مجموعة أسئلة (' + it.sum.questions + ' صيغة)' : it.sum.questions + ' سؤال'}{it.sum.keywords ? ' · ' + it.sum.keywords + ' كلمة مفتاحية' : ''} · {it.sum.words} كلمة</small>}
                 </p>
               )}
               {it.state === 'ready' && it.existing && <p className="trow-n">سيُستبدل الدرس الحالي: <span dir="ltr">{it.existing}</span></p>}

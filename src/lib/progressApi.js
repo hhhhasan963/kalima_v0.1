@@ -99,6 +99,15 @@ export function mergeProgress(local, remote) {
   });
   if (Object.keys(bs).length) out.bs = bs;
 
+  // أفضل نسبة مئوية لكل درس (bp): الأكبر — وعلامات «النتيجة الكاملة» (bf): اتحاد
+  const bp = { ...(b.bp || {}) };
+  Object.entries(a.bp || {}).forEach(([k, v]) => {
+    bp[k] = Math.max(bp[k] || 0, v || 0);
+  });
+  if (Object.keys(bp).length) out.bp = bp;
+  const bf = { ...(b.bf || {}), ...(a.bf || {}) };
+  if (Object.keys(bf).length) out.bf = bf;
+
   const saved = [...remote.saved];
   local.saved.forEach((w) => {
     if (!saved.includes(w)) saved.push(w);

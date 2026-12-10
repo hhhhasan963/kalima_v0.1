@@ -1,7 +1,10 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
-import { KIND_LABELS, emptyMc, emptySentence, emptyTf, fileToForm, formErrors, formToFile, startsNewParagraph } from '../lib/lessonForm.js';
+import { KIND_LABELS, emptySentence, fileToForm, formErrors, formToFile, mapRefs, snapOf, startsNewParagraph } from '../lib/lessonForm.js';
 import { TYPE_NAMES, lessonKey, toDbPayload } from '../lib/lessonFile.js';
+import { insertAt, move, removeAt, setAt } from '../lib/listOps.js';
+import { RowTools } from './EditorBits.jsx';
+import { GroupsTab, KeywordsTab } from './QuestionBankEditor.jsx';
 import { useFx } from '../hooks/useFx.jsx';
 import { useLessons } from '../hooks/useLessons.jsx';
 import Hero, { HeroText, UiContext } from './Hero.jsx';
@@ -10,34 +13,19 @@ const TABS = [
   ['info', 'معلومات الدرس'],
   ['text', 'النص'],
   ['questions', 'الأسئلة'],
+  ['keywords', 'كلمات مفتاحية'],
   ['words', 'الكلمات'],
 ];
 
-const move = (arr, i, d) => {
-  const j = i + d;
-  if (j < 0 || j >= arr.length) return arr;
-  const a = arr.slice();
-  [a[i], a[j]] = [a[j], a[i]];
-  return a;
-};
-const setAt = (arr, i, patch) => arr.map((x, k) => (k === i ? { ...x, ...patch } : x));
-const removeAt = (arr, i) => arr.filter((_, k) => k !== i);
-const insertAt = (arr, i, item) => [...arr.slice(0, i), item, ...arr.slice(i)];
-
-function RowTools({ i, n, onMove, onDelete }) {
-  return (
-    <span className="ed-tools">
-      <button type="button" className="ed-ic" title="أعلى" disabled={i === 0} onClick={() => onMove(-1)}>↑</button>
-      <button type="button" className="ed-ic" title="أسفل" disabled={i === n - 1} onClick={() => onMove(1)}>↓</button>
-      <button type="button" className="ed-ic del" title="حذف" onClick={onDelete}>🗑</button>
-    </span>
-  );
-}
+// أرقام الجمل المرتبطة بالمجموعات (ref) تتبع الجمل عند حذفها أو نقلها أو إضافة جملة قبلها
+const refDel = (i) => (x) => (x === i ? null : x > i ? x - 1 : x);
+const refIns = (p) => (x) => (x >= p ? x + 1 : x);
+const refMove = (i, j) => (x) => (x === i ? j : x === j ? i : x);
 
 // ===== تبويب النص =====
 function TextTab({ form, set }) {
   const S = form.sentences;
-  const upd = (next) => set({ ...form, sentences: next });
+  const upd = (next, fn) => set({ ...form, sentences: next, ...(fn ? { groups: mapRefs(form.groups, fn) } : {}) });
   return (
     <>
       <p className="tip">
@@ -59,70 +47,16 @@ function TextTab({ form, set }) {
                   <input type="checkbox" checked={np} disabled={forced} onChange={(e) => upd(setAt(S, i, { newPara: e.target.checked }))} />
                   بداية فقرة
                 </label>
-                <RowTools i={i} n={S.length} onMove={(d) => upd(move(S, i, d))} onDelete={() => upd(removeAt(S, i))} />
+                <RowTools i={i} n={S.length} onMove={(d) => upd(move(S, i, d), refMove(i, i + d))} onDelete={() => upd(removeAt(S, i), refDel(i))} />
               </div>
               <textarea dir="ltr" rows={2} placeholder="English sentence" value={s.en} onChange={(e) => upd(setAt(S, i, { en: e.target.value }))} />
               <textarea dir="rtl" rows={2} placeholder="الترجمة العربية" value={s.ar} onChange={(e) => upd(setAt(S, i, { ar: e.target.value }))} />
-              <button type="button" className="ed-add" onClick={() => upd(insertAt(S, i + 1, emptySentence()))}>➕ إضافة جملة بعد هذه</button>
+              <button type="button" className="ed-add" onClick={() => upd(insertAt(S, i + 1, emptySentence()), refIns(i + 1))}>➕ إضافة جملة بعد هذه</button>
             </div>
           </div>
         );
       })}
       {!S.length && <button type="button" className="btn" onClick={() => upd([emptySentence()])}>➕ إضافة أول جملة</button>}
-    </>
-  );
-}
-
-// ===== تبويب الأسئلة =====
-function QuestionsTab({ form, set }) {
-  const Q = form.questions;
-  const upd = (next) => set({ ...form, questions: next });
-  return (
-    <>
-      <p className="tip">اختر الإجابة الصحيحة بالدائرة. «الشرح» يظهر للطالب بعد أن يجيب.</p>
-      {Q.map((q, i) => (
-        <div key={i} className="card ed-card">
-          <div className="ed-top">
-            <span className="ed-n">{i + 1}</span>
-            <b className="ed-kind">{q.type === 'tf' ? 'صح أم خطأ' : 'اختيار من متعدد'}</b>
-            <RowTools i={i} n={Q.length} onMove={(d) => upd(move(Q, i, d))} onDelete={() => upd(removeAt(Q, i))} />
-          </div>
-          <textarea dir="ltr" rows={2} placeholder={q.type === 'tf' ? 'The statement to judge…' : 'Question text… (use ___ for a blank)'} value={q.q} onChange={(e) => upd(setAt(Q, i, { q: e.target.value }))} />
-          {q.type === 'tf' ? (
-            <div className="ed-tf">
-              {[[0, 'صح ✓'], [1, 'خطأ ✗']].map(([v, l]) => (
-                <label key={v} className={q.correct === v ? 'on' : ''}>
-                  <input type="radio" name={'tf' + i} checked={q.correct === v} onChange={() => upd(setAt(Q, i, { correct: v }))} /> {l}
-                </label>
-              ))}
-            </div>
-          ) : (
-            <>
-              {q.options.map((o, k) => (
-                <div key={k} className={'ed-opt' + (q.correct === k ? ' on' : '')}>
-                  <input type="radio" name={'mc' + i} checked={q.correct === k} onChange={() => upd(setAt(Q, i, { correct: k }))} aria-label="الإجابة الصحيحة" />
-                  <input dir="ltr" type="text" placeholder={'Option ' + (k + 1)} value={o} onChange={(e) => upd(setAt(Q, i, { options: q.options.map((x, j) => (j === k ? e.target.value : x)) }))} />
-                  <button
-                    type="button"
-                    className="ed-ic del"
-                    title="حذف الخيار"
-                    disabled={q.options.length <= 2}
-                    onClick={() => upd(setAt(Q, i, { options: removeAt(q.options, k), correct: q.correct === k ? -1 : q.correct > k ? q.correct - 1 : q.correct }))}
-                  >✕</button>
-                </div>
-              ))}
-              {q.options.length < 6 && (
-                <button type="button" className="ed-add" onClick={() => upd(setAt(Q, i, { options: [...q.options, ''] }))}>➕ إضافة خيار</button>
-              )}
-            </>
-          )}
-          <textarea dir="rtl" rows={2} placeholder="شرح الإجابة (يظهر بعد الحل)" value={q.e} onChange={(e) => upd(setAt(Q, i, { e: e.target.value }))} />
-        </div>
-      ))}
-      <p>
-        <button type="button" className="btn" onClick={() => upd([...Q, emptyMc()])}>➕ سؤال اختيار من متعدد</button>{' '}
-        <button type="button" className="btn" onClick={() => upd([...Q, emptyTf()])}>➕ سؤال صح أم خطأ</button>
-      </p>
     </>
   );
 }
@@ -174,12 +108,12 @@ export default function LessonEditor({ id }) {
       if (error) return setErr(error.code === '42501' ? 'ليس لديك صلاحية معلم.' : error.message || 'تعذّر تحميل الدرس.');
       const f = fileToForm(data);
       setForm(f);
-      setSnap(JSON.stringify(f));
+      setSnap(snapOf(f));
     })();
     return () => { alive = false; };
   }, [id]);
 
-  const dirty = !!form && JSON.stringify(form) !== snap;
+  const dirty = !!form && snapOf(form) !== snap;
   const errors = useMemo(() => (form ? formErrors(form) : []), [form]);
 
   // تنبيه قبل مغادرة الصفحة بتعديلات غير محفوظة
@@ -203,7 +137,7 @@ export default function LessonEditor({ id }) {
     const { error } = await supabase.rpc('teacher_import_lesson', { p: toDbPayload(formToFile(form)) });
     setSaving(false);
     if (error) return toast(error.code === '42501' ? 'ليس لديك صلاحية معلم.' : error.message || 'تعذّر الحفظ.');
-    setSnap(JSON.stringify(form));
+    setSnap(snapOf(form));
     setShowErrors(false);
     toast('✓ تم حفظ التعديلات');
     reload();
@@ -228,7 +162,8 @@ export default function LessonEditor({ id }) {
               <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
                 {l}
                 {k === 'text' && <small> {form.sentences.length}</small>}
-                {k === 'questions' && <small> {form.questions.length}</small>}
+                {k === 'questions' && <small> {form.groups.length}</small>}
+                {k === 'keywords' && <small> {form.keywords.length}</small>}
                 {k === 'words' && <small> {form.words.length}</small>}
                 {showErrors && tabErrors(k) > 0 && <i className="ed-dot" />}
               </button>
@@ -252,7 +187,8 @@ export default function LessonEditor({ id }) {
             </div>
           )}
           {tab === 'text' && <TextTab form={form} set={setForm} />}
-          {tab === 'questions' && <QuestionsTab form={form} set={setForm} />}
+          {tab === 'questions' && <GroupsTab form={form} set={setForm} />}
+          {tab === 'keywords' && <KeywordsTab form={form} set={setForm} />}
           {tab === 'words' && <WordsTab form={form} set={setForm} />}
 
           {showErrors && errors.length > 0 && (

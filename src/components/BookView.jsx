@@ -2,6 +2,7 @@ import { useLessons } from '../hooks/useLessons.jsx';
 import { useStore } from '../hooks/useStore.jsx';
 import Hero, { HeroText } from './Hero.jsx';
 import { Ico } from './Icons.jsx';
+import { bestPct, isDone } from '../lib/score.js';
 
 // صفحة كتاب: قائمة دروسه مرتبة داخل كل وحدة: درس الوحدة ← Focus on ← Stories Around the World ← مراجعة / اختبار تقدّم
 export default function BookView({ book, onOpen, onLocked, onSoon }) {
@@ -9,8 +10,7 @@ export default function BookView({ book, onOpen, onLocked, onSoon }) {
   const { lessonsOf, gradeInfo } = useLessons();
   if (!book) return null;
   const ls = lessonsOf(book.id);
-  const bs = S.bs || {};
-  const done = ls.filter((l) => bs[l.id] > 0).length;
+  const done = ls.filter((l) => isDone(S, l.id)).length;
 
   return (
     <div id="bkv" className="vw">
@@ -28,7 +28,7 @@ export default function BookView({ book, onOpen, onLocked, onSoon }) {
         const special = l.kind !== 'unit';
         // رقم الدرس بلون حسب نوعه: Focus on أزرق · Stories بنفسجي · مراجعة/اختبار تقدّم برتقالي
         const kindCls = { focus: ' fo', stories: ' st', review: ' rv', test: ' rv' }[l.kind] || (special ? ' rv' : '');
-        const b = bs[l.id] || 0;
+        const b = bestPct(S, l);
         const locked = l.locked;
         return (
           <button
@@ -45,7 +45,7 @@ export default function BookView({ book, onOpen, onLocked, onSoon }) {
                 {l.a}
               </span>
               {!locked && (
-                <div className="bar"><i style={{ width: Math.round((b / Math.max(1, l.Q.length)) * 100) + '%' }} /></div>
+                <div className="bar"><i style={{ width: b + '%' }} /></div>
               )}
             </div>
             <span className="go">{locked ? <><Ico n="lock" /> {l.access === 'closed' ? 'قريباً' : 'مقفل'}</> : (b ? 'تابع' : 'ابدأ') + ' ›'}</span>

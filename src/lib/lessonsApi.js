@@ -63,6 +63,54 @@ export function validateCatalog(raw) {
 // هل يستطيع هذا الجمهور دخول الصف؟ audience: 'user' (مسجّل) أو 'guest' (زائر)
 export const canEnterGrade = (g, audience) => !!g && (g.access === 'open' || (g.access === 'members' && audience === 'user'));
 
+// صيغة سؤال واحدة صالحة؟ (نفس شروط الأسئلة المسطّحة + ترجمة اختيارية qa و oa)
+function validVariant(q) {
+  let ok = !!q && isStr(q.q) && Number.isInteger(q.a);
+  if (ok && q.tf) return q.a === 0 || q.a === 1;
+  if (ok) ok = Array.isArray(q.o) && q.o.length >= 2 && q.o.every(isStr) && q.a >= 0 && q.a < q.o.length;
+  return ok;
+}
+
+// بنك الأسئلة (QB): مجموعات { id, c, r, v:[صيغ] }. تُحذف الصيغ والمجموعات الفاسدة ويُبلَّغ عنها بدل تعطيل الدرس
+function normalizeBank(raw, where, problems) {
+  const seen = new Set();
+  const out = [];
+  (Array.isArray(raw) ? raw : []).forEach((g, i) => {
+    if (!g || !isStr(g.id) || !Array.isArray(g.v) || seen.has(g.id)) {
+      problems.push(`${where}، المجموعة ${i + 1}: غير صالحة أو مكررة`);
+      return;
+    }
+    const c = g.c === 'vocab' ? 'vocab' : 'comp';
+    const v = g.v
+      .filter((x, k) => {
+        const ok = validVariant(x) && !(c === 'vocab' && x.tf);
+        if (!ok) problems.push(`${where}، المجموعة ${g.id}، الصيغة ${k + 1}: غير صالحة`);
+        return ok;
+      })
+      .map((x) => {
+        const o = { ...x };
+        if (o.tf) delete o.oa;
+        else if (!(Array.isArray(o.oa) && o.oa.length === o.o.length && o.oa.every((t) => typeof t === 'string'))) delete o.oa;
+        if (o.qa !== undefined && typeof o.qa !== 'string') delete o.qa;
+        return o;
+      });
+    if (!v.length) return;
+    seen.add(g.id);
+    out.push({ id: g.id, c, r: Array.isArray(g.r) ? g.r.filter(Number.isInteger) : [], v });
+  });
+  return out;
+}
+
+// الكلمات المفتاحية (K): [{ w, d, a }]
+function normalizeKeywords(raw) {
+  const seen = new Set();
+  return (Array.isArray(raw) ? raw : []).filter((k) => {
+    const ok = k && isStr(k.w) && isStr(k.d) && !seen.has(k.w);
+    if (ok) seen.add(k.w);
+    return ok;
+  }).map((k) => ({ w: k.w, d: k.d, a: typeof k.a === 'string' ? k.a : '' }));
+}
+
 // فحص دروس الصف القادمة من القاعدة: يحذف العناصر الفاسدة ويبلّغ عنها في الكونسول
 // بدل أن يتعطل التطبيق كله بسبب سؤال واحد خاطئ.
 export function validateBundle(raw) {
@@ -90,7 +138,7 @@ export function validateBundle(raw) {
     };
     // درس مقفل للزائر: نحتفظ بعنوانه فقط ليظهر مقفلاً في القائمة
     if (l.locked) {
-      lessons.push({ ...base, SS: [], Q: [], W: {}, locked: true });
+      lessons.push({ ...base, SS: [], Q: [], QB: [], K: [], W: {}, locked: true });
       continue;
     }
     const SS = (Array.isArray(l.SS) ? l.SS : []).filter((s, i) => {
@@ -109,7 +157,7 @@ export function validateBundle(raw) {
       if (!ok) problems.push(`${where}، السؤال ${i + 1}: رقم الإجابة أو الخيارات غير صالحة`);
       return ok;
     });
-    lessons.push({ ...base, SS, Q, locked: false });
+    lessons.push({ ...base, SS, Q, QB: normalizeBank(l.QB, where, problems), K: normalizeKeywords(l.K), locked: false });
   }
   problems.forEach((p) => console.warn('[kalima] ' + p));
 

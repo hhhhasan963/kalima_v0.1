@@ -1,21 +1,67 @@
+import { useMemo, useState } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
 import { Ico } from './Icons.jsx';
+import { SECTIONS, limitsOf, normalizeCfg } from '../lib/quizBank.js';
+import { bestPct } from '../lib/score.js';
 
+const CFG_KEY = 'kalima:v3:quizcfg';
+const loadCfg = () => {
+  try {
+    return JSON.parse(localStorage.getItem(CFG_KEY)) || null;
+  } catch {
+    return null;
+  }
+};
+
+// بطاقة التمرين: يختار الطالب أقسام الاختبار وعدد أسئلة كل قسم (لا تُعرض أي أرقام عن حجم بنك الأسئلة)
 export default function QuizTab({ L, onStart }) {
   const { S } = useStore();
-  const n = L.Q.length;
-  const best = (S.bs || {})[L.id];
+  const lim = useMemo(() => limitsOf(L), [L]);
+  const [raw, setRaw] = useState(loadCfg);
+  const cfg = useMemo(() => normalizeCfg(L, raw), [L, raw]);
+  const best = bestPct(S, L);
+  const secs = SECTIONS.filter((s) => lim[s.k].avail > 0);
+  const any = secs.some((s) => cfg[s.k].on);
+
+  const set = (k, p) =>
+    setRaw(() => {
+      const next = { ...cfg, [k]: { ...cfg[k], ...p } };
+      try {
+        localStorage.setItem(CFG_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+
   return (
     <div className="card home qin">
       <div className="hi"><Ico n="pen" /></div>
       <h3>تمرين الدرس</h3>
-      <p className="mu">اختبر فهمك للنص</p>
-      <div className="hs">
-        <span>{n} أسئلة</span>
-        <span>+{n * 10} XP</span>
-        {best ? <span>أفضل نتيجة {best}/{n}</span> : null}
+      <p className="mu">اختر الأقسام وعدد الأسئلة</p>
+      <div className="qsecs">
+        {secs.map((s) => {
+          const c = cfg[s.k];
+          const l = lim[s.k];
+          return (
+            <div className="qsec" key={s.k} data-sec={s.k}>
+              <label className="sw">
+                <span>{s.t}</span>
+                <input type="checkbox" checked={c.on} onChange={(e) => set(s.k, { on: e.target.checked })} />
+              </label>
+              <div className="qstep">
+                <button className="btn" aria-label="أنقص" disabled={!c.on || c.n <= l.min} onClick={() => set(s.k, { n: c.n - 1 })}>−</button>
+                <b>{c.n}</b>
+                <button className="btn" aria-label="زِد" disabled={!c.on || c.n >= l.max} onClick={() => set(s.k, { n: c.n + 1 })}>+</button>
+                <small>سؤال</small>
+              </div>
+            </div>
+          );
+        })}
       </div>
-      <button className="cb" id="go" onClick={onStart}>ابدأ التمرين</button>
+      <div className="hs">
+        <span>+10 XP لكل إجابة صحيحة</span>
+        {best ? <span>أفضل نتيجة {best}%</span> : null}
+      </div>
+      <button className="cb" id="go" disabled={!any} onClick={() => onStart(cfg)}>ابدأ التمرين</button>
     </div>
   );
 }

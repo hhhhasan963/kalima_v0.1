@@ -89,3 +89,29 @@ body[data-v=edit] #edv{display:block}
 .cm-prev{margin:0 0 10px}
 .cm-errs{margin:0 0 12px;padding:10px 24px 10px 12px;border:1px solid var(--bad);border-radius:12px;color:var(--bad);font-size:13.5px;line-height:1.8}
 .cm-act{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ===== V0.24: تحرير بنك الأسئلة (مجموعات وصيغ) والكلمات المفتاحية ===== */
+.ed-g .ed-top{flex-wrap:nowrap;align-items:center}
+.ed-gh{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:2px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ed-gt{flex:1;min-width:0;display:block}
+.ed-gt b{display:block;font-size:14.5px;line-height:1.4;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-gt small{display:block;color:var(--mut);font-size:12.5px}
+.ed-chv{flex:none;color:var(--mut);font-size:14px}
+.ed-g.open{border-color:var(--ok)}
+.ed-gb{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.ed-gb select{display:block;width:100%;box-sizing:border-box;margin:6px 0 0;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:15px inherit;font-family:inherit}
+.ed-refs{display:block;margin-top:6px;font-weight:400;font-size:12.5px;line-height:1.6;color:var(--mut);text-align:left}
+.ed-hint{margin:0 0 10px;font-size:13px}
+.ed-var{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.ed-var textarea,.ed-var input[type=text]{background:var(--card)}
+.ed-n.sm{width:24px;height:24px;font-size:12px}
+.ed-opt2{display:flex;align-items:flex-start;gap:8px;margin-top:8px}
+.ed-opt2>input[type=radio]{margin-top:14px}
+.ed-opt2-f{flex:1;min-width:0}
+.ed-opt2-f input{margin:0 0 4px!important}
+.ed-opt2-f input.oa{font-size:13.5px;color:var(--mut)}
+.ed-opt2 .ed-ic{margin-top:6px}
+.ed-opt2.on .ed-opt2-f input:first-child{border-color:var(--ok);background:#1f8a5b14}
+.ed-addrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.ed-catf{flex:none;max-width:42%;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:14px inherit;font-family:inherit}
+.ed-link.plain{color:var(--ok);text-decoration:none;font-weight:700}

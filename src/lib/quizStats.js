@@ -1,0 +1,127 @@
+// إحصاء الأسئلة ومحاولات الاختبار: محلياً أولاً (يعمل بلا إنترنت)، ثم يُرفع إلى Supabase للمسجّلين.
+//
+//   stats[lessonId][gid] = { n: مرات الظهور, w: مرات الخطأ, l: آخر نتيجة (1 صحيحة · 0 خاطئة), v: آخر صيغة, t: الوقت }
+//   queue = محاولات لم تُرفع بعد (كل محاولة لها معرّف فريد، فلا تُحتسب مرتين إن أُعيد رفعها)
+//
+// عميل Supabase يُمرَّر من الخارج (db) ليسهل اختبار هذا الملف بلا اتصال.
+// الزائر (guest): كل شيء محلي. عند إنشاء حساب أو تسجيل الدخول تُنقل محاولاته إلى الحساب وتُرفع.
+const GUEST = 'guest';
+const keyOf = (owner) => 'kalima:v3:quiz:' + owner;
+const MAX_QUEUE = 100;
+
+function read(owner) {
+  try {
+    const d = JSON.parse(localStorage.getItem(keyOf(owner)));
+    if (d && typeof d === 'object') return { stats: d.stats && typeof d.stats === 'object' ? d.stats : {}, queue: Array.isArray(d.queue) ? d.queue : [] };
+  } catch {}
+  return { stats: {}, queue: [] };
+}
+function write(owner, d) {
+  try {
+    localStorage.setItem(keyOf(owner), JSON.stringify(d));
+  } catch {}
+}
+
+// يطبّق محاولة على إحصاء درس (بلا تعديل المدخل)
+export function applyAttempt(stats, attempt) {
+  const out = { ...stats };
+  const t = Date.parse(attempt.at) || Date.now();
+  (attempt.answers || []).forEach((a) => {
+    const s = out[a.g] || { n: 0, w: 0, l: 1, v: 0, t: 0 };
+    out[a.g] = { n: s.n + 1, w: s.w + (a.ok ? 0 : 1), l: a.ok ? 1 : 0, v: a.v || 0, t: Math.max(s.t || 0, t) };
+  });
+  return out;
+}
+
+export const statsOf = (owner, lessonId) => read(owner).stats[lessonId] || {};
+export const pendingCount = (owner) => read(owner).queue.length;
+
+export function recordAttempt(owner, attempt) {
+  const d = read(owner);
+  d.stats[attempt.lesson] = applyAttempt(d.stats[attempt.lesson] || {}, attempt);
+  d.queue.push(attempt);
+  if (d.queue.length > MAX_QUEUE) d.queue = d.queue.slice(-MAX_QUEUE);
+  write(owner, d);
+}
+
+// ينقل ما سجّله الزائر على هذا الجهاز إلى حساب (مرة واحدة)
+export function migrateGuest(uid) {
+  if (!uid || uid === GUEST) return;
+  const g = read(GUEST);
+  if (!Object.keys(g.stats).length && !g.queue.length) return;
+  const d = read(uid);
+  Object.entries(g.stats).forEach(([lesson, st]) => {
+    const cur = d.stats[lesson] || {};
+    Object.entries(st).forEach(([gid, s]) => {
+      const c = cur[gid];
+      cur[gid] = !c ? s : { n: c.n + s.n, w: c.w + s.w, ...((s.t || 0) >= (c.t || 0) ? { l: s.l, v: s.v, t: s.t } : { l: c.l, v: c.v, t: c.t }) };
+    });
+    d.stats[lesson] = cur;
+  });
+  d.queue = d.queue.concat(g.queue).slice(-MAX_QUEUE);
+  write(uid, d);
+  try {
+    localStorage.removeItem(keyOf(GUEST));
+  } catch {}
+}
+
+// فشل مؤقت (شبكة أو خادم) ← نُبقي المحاولة ونعيد لاحقاً. غير ذلك (رفض الخادم للبيانات) ← نتخلى عنها حتى لا تعلق الطابور
+const isTransient = (e) => !e || e.status === 0 || e.status >= 500 || /fetch|network|timeout|Failed/i.test(String(e.message || ''));
+
+let inflight = null;
+
+// يرفع الطابور ثم (إن أُعطي lessonId) يجلب إحصاء الدرس من الخادم ويدمجه. يرجع true إن تغيّر الإحصاء المحلي
+export function syncQuiz(db, owner, lessonId = null) {
+  if (!db || !owner || owner === GUEST) return Promise.resolve(false);
+  if (inflight) return inflight.then(() => syncQuiz(db, owner, lessonId));
+  inflight = (async () => {
+    let changed = false;
+    try {
+      const d = read(owner);
+      const left = [];
+      let stop = false;
+      for (const att of d.queue) {
+        if (stop) {
+          left.push(att);
+          continue;
+        }
+        const { error } = await db.rpc('record_quiz', { p: att });
+        if (!error) continue;
+        if (isTransient(error)) {
+          stop = true;
+          left.push(att);
+        } else console.warn('[kalima] رُفضت محاولة اختبار وتم تجاهلها', error.message);
+      }
+      // محاولات أُضيفت أثناء الرفع تبقى في الطابور
+      const sent = new Set(d.queue.map((a) => a.id));
+      const now = read(owner);
+      now.queue = left.concat(now.queue.filter((a) => !sent.has(a.id)));
+      write(owner, now);
+
+      if (lessonId && !stop) {
+        const { data, error } = await db
+          .from('question_stats')
+          .select('gid,seen,wrong,last_ok,last_var,last_at')
+          .eq('lesson_id', lessonId);
+        if (!error && Array.isArray(data)) {
+          let st = {};
+          data.forEach((r) => {
+            st[r.gid] = { n: r.seen, w: r.wrong, l: r.last_ok ? 1 : 0, v: r.last_var, t: Date.parse(r.last_at) || 0 };
+          });
+          // محاولات لم تُرفع بعد تُطبَّق فوق ما في الخادم
+          read(owner).queue.filter((a) => a.lesson === lessonId).forEach((a) => (st = applyAttempt(st, a)));
+          const d2 = read(owner);
+          d2.stats[lessonId] = st;
+          write(owner, d2);
+          changed = true;
+        }
+      }
+    } catch (e) {
+      console.warn('[kalima] تعذّرت مزامنة إحصاء الاختبارات', e);
+    }
+    return changed;
+  })().finally(() => {
+    inflight = null;
+  });
+  return inflight;
+}

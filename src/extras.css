@@ -218,3 +218,21 @@ body.splash-on .hero2 .hl{visibility:hidden}
 @keyframes spShine{to{transform:translateX(120%)}}
 @keyframes spTag{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.sp-logo,.sp-logo::after,.sp-glow,.sp-tag{animation:none}}
+
+/* ===== بنك الأسئلة (V0.23): أقسام التمرين وترجمة الخيارات ===== */
+.qsecs{margin:6px 0 2px;text-align:start}
+.qsec{padding:6px 0;border-top:1px solid var(--line)}
+.qsec:first-child{border-top:0}
+.qstep{display:flex;align-items:center;gap:12px;margin-top:2px}
+.qstep b{min-width:30px;text-align:center;font-size:22px}
+.qstep small{color:var(--mut);font-size:14px}
+.qstep .btn{min-width:44px;min-height:44px;padding:4px 14px}
+.qstep .btn:disabled,.cb:disabled{opacity:.5;cursor:default}
+.opt .ot{display:block;min-width:0}
+.opt .oa{display:none;direction:rtl;text-align:right;color:var(--mut);font-size:14px;font-weight:600;line-height:1.5;margin-top:2px}
+#lo.sho .oa{display:block}
+.qhint{display:flex;align-items:center;gap:6px;margin:0 0 8px}
+.qtr{margin:0 0 8px}
+.lf .qa{opacity:.9}
+.qsum{margin:0 0 14px;text-align:start}
+.qsum div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:16px}
