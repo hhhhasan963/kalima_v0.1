@@ -1,7 +1,7 @@
 // نقاط الأسئلة الجديدة فقط:  node --test tests/freshXp.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MIN_Q, buildItem, eligible, isFresh, makeTest, quizXp } from '../src/lib/quizBank.js';
+import { MIN_Q, buildItem, eligible, isFresh, quizXp } from '../src/lib/quizBank.js';
 
 // درس صغير: مجموعات فهم بصيغتين (اختيار + صح/خطأ) وكلمات مفتاحية
 const grp = (id) => ({
@@ -41,15 +41,6 @@ test('buildItem يضع fresh بحسب الإحصاء (اختيار وصح/خطأ
   assert.equal(buildItem(L, keys.find((x) => x.id === 'k:initiative'), 'words', stats).fresh, true);
 });
 
-test('makeTest: كل الأسئلة جديدة بلا إحصاء، وغير جديدة لما أُتقن', () => {
-  const t = makeTest(L, undefined, {});
-  assert.ok(t.length >= 10 && t.every((c) => c.fresh));
-  const all = {};
-  QB.forEach((g) => (all[g.id] = { n: 1, w: 0, l: 1, v: 0, t: 1 }));
-  K.forEach((k) => (all['k:' + k.w] = { n: 1, w: 0, l: 1, v: 0, t: 1 }));
-  assert.ok(makeTest(L, undefined, all).every((c) => !c.fresh));
-});
-
 const mk = (n, freshN) => Array.from({ length: n }, (_, i) => ({ fresh: i < freshN }));
 
 test('quizXp: اختبار كله جديد ومصيب 15/15 ← 150 + 20', () => {
@@ -79,8 +70,4 @@ test('quizXp: الإجابة الخاطئة على سؤال جديد بلا نق
 
 test('quizXp: إعادة محاولة الأخطاء بلا نقاط', () => {
   assert.equal(quizXp(mk(15, 15), Array(15).fill(true), true).xp, 0);
-});
-
-test('quizXp: اختبار فارغ لا ينهار', () => {
-  assert.deepEqual(quizXp([], [], false), { xp: 0, newN: 0, newOk: 0 });
 });

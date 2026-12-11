@@ -10,7 +10,7 @@
 import { shuffle } from './shuffle.js';
 
 export const MIN_Q = 5; // أقل عدد أسئلة لقسم مفعّل
-export const MAX_Q = 10; // أكثر عدد أسئلة لقسم واحد (حالياً)
+const MAX_Q = 10; // أكثر عدد أسئلة لقسم واحد (حالياً)
 
 export const SECTIONS = [
   { k: 'tf', t: 'صح أو خطأ' },
@@ -66,7 +66,7 @@ export function normalizeCfg(L, cfg) {
 }
 
 // سحب موزون بلا تكرار: وزن 3 لما لم يُرَ أو أخطأ فيه آخر مرة، ووزن 1 لغيره
-export function weightedPick(pool, n, stats) {
+function weightedPick(pool, n, stats) {
   pool = pool.slice();
   const res = [];
   while (res.length < n && pool.length) {
@@ -119,6 +119,30 @@ const sameWord = (a, b) => {
 // كلمة من كلمات الدرس أو القاموس العام تصلح مشتتاً: كلمة إنكليزية حقيقية (لا أداة ولا اسم علم ولا اختصار ولا كلمة قصيرة جداً)
 const usableWord = (w, a) => /^[a-z]{4,}$/.test(w) && !!a && !/اسم|أداة|اختصار|مساعد|ملكية/.test(a);
 
+// كلمات القاموس العام تُقرأ مفاتيحها مرة واحدة لكل قاموس (القاموس الكبير فيه آلاف الكلمات)
+const keyCache = new WeakMap();
+const keysOf = (obj) => {
+  let k = keyCache.get(obj);
+  if (!k) keyCache.set(obj, (k = Object.keys(obj)));
+  return k;
+};
+// يزور مفاتيح كائن بترتيب عشوائي ويتوقف حين تُرجع fn القيمة true. القواميس الصغيرة تُمسح كلها،
+// والكبيرة يُسحب منها عشوائياً بحد محاولات بدل خلط كل المفاتيح (خلط 30 ألف كلمة بطيء على الجوال)
+function eachRandomKey(obj, fn) {
+  const keys = keysOf(obj);
+  if (keys.length <= 300) {
+    for (const k of shuffle(keys)) if (fn(k)) return;
+    return;
+  }
+  const tried = new Set();
+  for (let i = 0; i < 400 && tried.size < keys.length; i++) {
+    const k = keys[Math.floor(Math.random() * keys.length)];
+    if (tried.has(k)) continue;
+    tried.add(k);
+    if (fn(k)) return;
+  }
+}
+
 // مشتتات كلمة مفتاحية بالترتيب: بقية كلمات K ثم كلمات الدرس W ثم القاموس العام DICT. بلا تكرار ولا الكلمة نفسها ولا كلمة بمعنى مطابق.
 // wantDefs: للاتجاه «كلمة ← شرح» فلا تُؤخذ إلا كلمات K التي لها شرح (القاموس ليس فيه شروح إنكليزية). need: نكتفي بهذا العدد
 function keyDistractors(L, k, wantDefs, need = 3) {
@@ -133,9 +157,15 @@ function keyDistractors(L, k, wantDefs, need = 3) {
   shuffle((Array.isArray(L.K) ? L.K : []).filter((x) => x && x.w !== k.w && (!wantDefs || x.d))).forEach((x) => add(x.w, x.d, x.a));
   if (!wantDefs) {
     const W = L.W && typeof L.W === 'object' ? L.W : {};
-    shuffle(Object.keys(W)).forEach((w) => usableWord(w, W[w]) && add(w, '', W[w]));
+    eachRandomKey(W, (w) => {
+      if (usableWord(w, W[w])) add(w, '', W[w]);
+      return out.length >= need;
+    });
     const D = L.DICT && typeof L.DICT === 'object' ? L.DICT : {};
-    shuffle(Object.keys(D)).forEach((w) => usableWord(w, D[w]) && add(w, '', D[w]));
+    eachRandomKey(D, (w) => {
+      if (usableWord(w, D[w])) add(w, '', D[w]);
+      return out.length >= need;
+    });
   }
   return out;
 }

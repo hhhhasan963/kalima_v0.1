@@ -15,7 +15,7 @@ import { useFx } from '../hooks/useFx.jsx';
 import { useLessons } from '../hooks/useLessons.jsx';
 import Acc from './Acc.jsx';
 
-export function rpcError(err) {
+function rpcError(err) {
   const msg = (err && err.message) || '';
   if (err && err.code === '42501') return 'ليس لديك صلاحية معلم.';
   if (err && (err.code === 'PGRST202' || err.code === '42883' || /could not find the function|does not exist/i.test(msg)))

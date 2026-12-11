@@ -6,13 +6,12 @@
 //   (الاسم القديم G9-SB-U6.5.json ما زال مقبولاً ويعني U6R)
 // ويجب أن يطابق grade و stream و book و unit و type داخل الملف.
 
-export const SUPPORTED_SCHEMAS = [2, 3];
-export const SUPPORTED_SCHEMA = 3; // الأحدث
+const SUPPORTED_SCHEMAS = [2, 3];
 export const MAX_VARIANTS = 500; // الحد الأقصى لصيغ الأسئلة في الدرس (نفس حد قاعدة البيانات)
 export const MAX_KEYWORDS = 100;
 const ID_RE = /^[A-Za-z0-9_.:-]{1,40}$/;
-export const SUPPORTED_SUBJECTS = ['english'];
-export const FILE_NAME_HELP =
+const SUPPORTED_SUBJECTS = ['english'];
+const FILE_NAME_HELP =
   'اسم الملف بالصيغة G9-SB-U13.json (الصف-الكتاب-الوحدة)، وللأنواع الأخرى حرف بعد الرقم: U6F (Focus on) · U6S (Stories Around the World) · U6R (مراجعة أو اختبار تقدّم)، وللصف ذي الفرع G11-SCIENCE-SB-U1.json';
 const FILE_NAME_RE = /^G(\d{1,2})(?:-([A-Z]{3,20}))?-([A-Z]{2,4})-U(\d{1,2})(?:([FSR])|(\.5))?\.json$/i;
 
@@ -20,8 +19,8 @@ const FILE_NAME_RE = /^G(\d{1,2})(?:-([A-Z]{3,20}))?-([A-Z]{2,4})-U(\d{1,2})(?:(
 // داخل كل وحدة (رقمها n) يأتي: u درس الوحدة الأساسي ← f «Focus on» ← s «Stories Around the World»
 // ← r مراجعة (كتاب الطالب) أو اختبار تقدّم (كتاب النشاط). unit = رقم الوحدة التي يتبعها الدرس، وtype = نوعه.
 // الصيغة القديمة (مراجعة = unit بالرقم x.5 وبلا type) ما زالت تُقرأ وتُعامل كنوع r بعد الوحدة x.
-export const LESSON_TYPES = ['u', 'f', 's', 'r'];
-export const TYPE_RANK = { u: 0, f: 1, s: 2, r: 3 };
+const LESSON_TYPES = ['u', 'f', 's', 'r'];
+const TYPE_RANK = { u: 0, f: 1, s: 2, r: 3 };
 export const TYPE_NAMES = { u: 'درس الوحدة', f: 'Focus on', s: 'Stories Around the World', r: 'مراجعة / اختبار تقدّم' };
 export const LESSON_KINDS = ['unit', 'focus', 'stories', 'review', 'test'];
 // هل قاعدة البيانات تدعم الأنواع الجديدة (عمود lessons.type ودوال الاستيراد والقراءة المحدّثة)؟
@@ -31,7 +30,7 @@ export const DB_SUPPORTS_LESSON_TYPES = true;
 const isStr = (x) => typeof x === 'string' && x.trim().length > 0;
 
 // معرّف الدرس (g9-sb-6 · g9-sb-6f · g9-sb-6_5) ← رقم الوحدة والنوع. «_5» هو المعرّف القديم لدرس المراجعة.
-export function parseLessonId(id) {
+function parseLessonId(id) {
   const m = /-(\d+)(_5|[fsr])?$/.exec(String(id || ''));
   return m ? { unitNo: parseInt(m[1], 10), type: m[2] === '_5' ? 'r' : m[2] || 'u' } : null;
 }
@@ -46,7 +45,6 @@ export function lessonKey(o) {
   return { unitNo: 0, type: hasType ? x.type : 'u' };
 }
 export const lessonTypeOf = (o) => lessonKey(o).type;
-export const unitNoOf = (o) => lessonKey(o).unitNo;
 export const lessonKindOf = (o) => {
   const t = lessonTypeOf(o);
   return t === 'u' ? 'unit' : t === 'f' ? 'focus' : t === 's' ? 'stories' : String((o && (o.book || o.bookCode)) || '').toLowerCase().endsWith('wb') ? 'test' : 'review';

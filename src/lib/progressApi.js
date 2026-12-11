@@ -3,7 +3,7 @@ import { supabase } from './supabase.js';
 // إعدادات خاصة بالجهاز لا تُرسل للخادم (عرض الشريط الجانبي)
 export const DEVICE_ONLY = ['sbw', 'sbl'];
 
-export const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date().toISOString().slice(0, 10);
 
 // حساب سلسلة الأيام المتتالية عند فتح التطبيق
 export function rollStreak(S) {
@@ -16,7 +16,7 @@ export function rollStreak(S) {
 // ترحيل تقدّم النسخ القديمة: أرقام الدروس 1..3 صارت معرّفات (g9-sb-1)، ومسار الدرس صار lesson/<id>
 // معرّف درس المراجعة القديم g9-sb-6_5 ← الجديد g9-sb-6r (ترحيل أنواع الدروس في V0.14: unit عدد صحيح + type)
 const OLD_REVIEW_ID = /^(.+-\d+)_5$/;
-export const migrateLessonId = (id) => String(id).replace(OLD_REVIEW_ID, '$1r');
+const migrateLessonId = (id) => String(id).replace(OLD_REVIEW_ID, '$1r');
 
 export function migrateLegacy(S) {
   let out = S;
@@ -54,7 +54,7 @@ export function migrateLegacy(S) {
   return out;
 }
 
-export function toServer(S) {
+function toServer(S) {
   const o = { ...S };
   DEVICE_ONLY.forEach((k) => delete o[k]);
   return o;

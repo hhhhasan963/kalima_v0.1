@@ -50,13 +50,15 @@ test('المشتتات من القاموس: بلا أدوات ولا أسماء 
   }
 });
 
-test('كلمتان في الدرس ← الاتجاه 0 فقط في 200 محاولة', () => {
-  const L = withDict({ id: 'x', K: K5.slice(0, 2) }, DICT);
-  for (let r = 0; r < 200; r++) {
-    const c = build(L, 'committee');
-    assert.equal(c.vi, 0);
-    assert.match(c.q, /^Which word means/);
-    assert.equal(c.o.length, 4);
+test('كلمتان أو ثلاث في الدرس ← الاتجاه 0 فقط (الاتجاه 1 يحتاج 3 شروح أخرى)', () => {
+  for (const n of [2, 3]) {
+    const L = withDict({ id: 'x', K: K5.slice(0, n) }, DICT);
+    for (let r = 0; r < 200; r++) {
+      const c = build(L, 'committee');
+      assert.equal(c.vi, 0);
+      assert.match(c.q, /^Which word means/);
+      assert.equal(c.o.length, 4);
+    }
   }
 });
 
@@ -71,11 +73,6 @@ test('خمس كلمات ← يظهر الاتجاهان', () => {
     if (c.vi) assert.match(c.q, /^What does/);
   }
   assert.deepEqual([...seen].sort(), [0, 1]);
-});
-
-test('ثلاث كلمات ← الاتجاه 1 غير مسموح (شرحان آخران فقط)', () => {
-  const L = withDict({ id: 'x', K: K5.slice(0, 3) }, DICT);
-  for (let r = 0; r < 200; r++) assert.equal(build(L, 'committee').vi, 0);
 });
 
 test('بدون قاموس وبكلمة واحدة ← غير مؤهلة وليست ضمن eligible ولا ينهار الاختبار', () => {
@@ -101,13 +98,6 @@ test('كلمات الدرس W مصدر مشتتات قبل القاموس الع
   const L = { id: 'x', K: [K5[0]], W: { library: 'مكتبة', garden: 'حديقة', window: 'نافذة' } };
   const c = build(L, 'committee');
   assert.deepEqual([...c.o].sort(), ['committee', 'garden', 'library', 'window']);
-});
-
-test('بنك الدرس الكبير مع كلمة واحدة: قسم المفردات يعمل ولا يكرّر المجموعة', () => {
-  const L = withDict({ id: 'x', K: [K5[0]] }, DICT);
-  const t = makeTest(L, WORDS_ONLY, {});
-  assert.equal(t.length, 1);
-  assert.equal(t[0].gid, 'k:committee');
 });
 
 test('المحرّر والملف لا يشترطان عدداً أدنى من الكلمات المفتاحية', () => {

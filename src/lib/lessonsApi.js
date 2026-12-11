@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js';
+import { readJSON, writeJSON } from './storage.js';
 import { LESSON_KINDS, compareLessons, defaultLabel, defaultShort, lessonKey, lessonKindOf } from './lessonFile.js';
 
 // ذاكرة المتصفح (V1.01): كل درس يُحفظ مع رقم تعديله (rev). نسخة الزائر والمسجّل منفصلتان
@@ -7,19 +8,6 @@ const CAT_KEY = 'kalima:v2:catalog';
 const DICT_KEY = 'kalima:v2:dict';
 const lessonsKey = (g, audience) => 'kalima:v2:lessons:' + g + ':' + audience;
 const isStr = (x) => typeof x === 'string' && x.length > 0;
-
-function readJSON(key) {
-  try {
-    return JSON.parse(localStorage.getItem(key));
-  } catch {
-    return null;
-  }
-}
-function writeJSON(key, v) {
-  try {
-    localStorage.setItem(key, JSON.stringify(v));
-  } catch {}
-}
 
 // يحذف نسخ الإصدار V1.00 المحفوظة (صيغة قديمة) لتوفير المساحة
 export function purgeLegacyCache() {
@@ -43,7 +31,7 @@ export function readLessonsCache(grade, audience = 'user') {
   return c && Array.isArray(c.lessons) && c.lessons.length ? c : null;
 }
 
-export function validateCatalog(raw) {
+function validateCatalog(raw) {
   const ACCESS = ['open', 'members', 'closed'];
   // قفل الصف: open للجميع · members للمسجّلين فقط · closed «قريباً». الخادم القديم يرسل available فقط (true ← open، false ← closed)
   const grades = (raw && Array.isArray(raw.grades) ? raw.grades : []).filter(

@@ -5,7 +5,7 @@ import { cancelSpeech, speakText } from '../lib/tts.js';
 const SpeechContext = createContext(null);
 
 // سرعات المشغّل الجاهزة (تشترك مع شريط «سرعة النطق» في الملف الشخصي عبر S.rate)
-export const SPEEDS = [0.6, 0.8, 1, 1.25];
+const SPEEDS = [0.6, 0.8, 1, 1.25];
 
 export function SpeechProvider({ children }) {
   const { S, patch } = useStore();

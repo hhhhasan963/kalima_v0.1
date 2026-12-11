@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
+import { readJSON, writeJSON } from '../lib/storage.js';
 import {
   DEVICE_ONLY,
   fetchProgress,
@@ -18,20 +19,6 @@ const keysFor = (uid) =>
 
 const DEFAULTS = { xp: 0, st: 0, d: '', mute: false };
 const PUSH_DELAY = 2500; // نجمّع التغييرات ونرسلها دفعة واحدة (يوفر حدود الكتابة المجانية)
-
-function readJSON(key, fallback) {
-  try {
-    const v = JSON.parse(localStorage.getItem(key));
-    return v ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-function writeJSON(key, v) {
-  try {
-    localStorage.setItem(key, JSON.stringify(v));
-  } catch {}
-}
 
 function loadLocal(uid) {
   const k = keysFor(uid);

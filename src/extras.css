@@ -133,7 +133,7 @@ body:not([data-v=lesson]) #rpl{display:none}
 /* أنواع الدروس الإضافية: Focus on (أزرق) · Stories Around the World (بنفسجي). المراجعة/الاختبار برتقالي (.rv في styles.css) */
 .un .n.fo{background:#2b7fb8;box-shadow:0 4px 0 #1d5d88;font-size:16px}
 .un .n.st{background:#7a4fb0;box-shadow:0 4px 0 #5a3886;font-size:16px}
-.un.lock .n.fo,.un.lock .n.st,.un.lk .n.fo,.un.lk .n.st{background:var(--line);color:var(--mut);box-shadow:0 4px 0 #aebfb9}
+.un.lock .n.fo,.un.lock .n.st{background:var(--line);color:var(--mut);box-shadow:0 4px 0 #aebfb9}
 .un .go{background:#1f8a5b1c;border-radius:999px;padding:3px 12px;font-size:13.5px}
 .un .bar,.bk .bar{height:9px}
 .logo{box-shadow:0 6px 0 #0f332d,0 0 0 3px #ffffff14,0 0 0 6px #f2c94c33;position:relative}

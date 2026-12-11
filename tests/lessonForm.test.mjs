@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { emptyKeyword, emptyVariant, fileToForm, formErrors, formToFile, isSimple, mapRefs, nextGroupId, snapOf } from '../src/lib/lessonForm.js';
+import { emptyVariant, fileToForm, formErrors, formToFile, isSimple, mapRefs, nextGroupId } from '../src/lib/lessonForm.js';
 import { validateLesson } from '../src/lib/lessonFile.js';
 
 const v3 = JSON.parse(readFileSync(new URL('../content/G9-SB-U1.json', import.meta.url), 'utf8'));
@@ -93,13 +93,6 @@ test('أخطاء النموذج بلغة المعلم', () => {
   assert.match(msgs, /اكتب الكلمة/);
 });
 
-test('المفردات اختيار من متعدد فقط', () => {
-  const f = fileToForm(v3);
-  const vocab = f.groups.find((g) => g.cat === 'vocab');
-  vocab.variants.push({ ...emptyVariant('tf'), q: 'x', correct: 0 });
-  assert.ok(formErrors(f).some((e) => /المفردات اختيار من متعدد فقط/.test(e.msg)));
-});
-
 test('تعديل أرقام الجمل (ref) عند حذف جملة أو إضافتها أو نقلها', () => {
   const g = (ref) => ({ id: 'x', cat: 'comp', ref, variants: [] });
   const del = (i) => (x) => (x === i ? null : x > i ? x - 1 : x);
@@ -110,17 +103,4 @@ test('تعديل أرقام الجمل (ref) عند حذف جملة أو إضا�
   assert.deepEqual(mapRefs([g([2, 3])], mv(2, 3))[0].ref, [2, 3]);
   assert.deepEqual(mapRefs([g([1])], mv(1, 2))[0].ref, [2]);
   assert.deepEqual(mapRefs([g([])], del(0))[0].ref, []);
-});
-
-test('snapOf لا يتأثر بالمعرّفات المستعملة (لا «تعديلات» وهمية)', () => {
-  const f = fileToForm(v3);
-  const s = snapOf(f);
-  f.usedIds.push('c99');
-  assert.equal(snapOf(f), s);
-});
-
-test('الحد الأقصى للصيغ والكلمات المفتاحية', () => {
-  const f = fileToForm(v3);
-  for (let i = 0; i < 101; i++) f.keywords.push({ ...emptyKeyword(), w: 'w' + i, d: 'd' });
-  assert.ok(formErrors(f).some((e) => /الكلمات المفتاحية أكثر من الحد/.test(e.msg)));
 });

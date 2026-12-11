@@ -22,9 +22,6 @@ body[data-v=edit] #edv{display:block}
 .ed-add{margin-top:8px;border:1px dashed var(--line);border-radius:10px;background:none;color:var(--ok);padding:6px 12px;font:700 13px inherit;font-family:inherit;cursor:pointer}
 .ed-para{margin:6px 0;text-align:center;font-size:12px;color:var(--mut);display:flex;align-items:center;gap:8px}
 .ed-para::before,.ed-para::after{content:"";flex:1;border-top:1px dashed var(--line)}
-.ed-opt{display:flex;align-items:center;gap:8px;margin-top:6px}
-.ed-opt input[type=text]{margin:0}
-.ed-opt.on input[type=text]{border-color:var(--ok);background:#1f8a5b14}
 .ed-tf{display:flex;gap:10px;margin:8px 0}
 .ed-tf label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-weight:700}
 .ed-tf label.on{border-color:var(--ok);background:#1f8a5b14;color:var(--ok)}
@@ -43,17 +40,13 @@ body[data-v=edit] #edv{display:block}
 
 /* ===== V0.10: أقسام قابلة للطي + بطاقات دروس مضغوطة + أدوات الصفوف والكتب ===== */
 .acc{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
-.acc.l2{margin:8px 0 0;border-radius:12px;background:var(--bg)}
 .acc-h{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:48px;padding:10px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.acc.l1>.acc-h{font-weight:700;font-size:16px}
-.acc.l2>.acc-h{font-weight:600;font-size:14.5px;min-height:44px}
 .acc-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acc-m{flex:none;font-size:12.5px;font-weight:600;color:var(--mut)}
 .acc-ch{flex:none;display:inline-flex;width:18px;height:18px;color:var(--mut);transition:transform .2s}
 .acc-ch svg{width:100%;height:100%;display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .acc.open>.acc-h .acc-ch,.lcr.exp>.lcr-h .acc-ch{transform:rotate(-90deg)}
 .acc-b{padding:0 10px 10px}
-.acc.l2>.acc-b{padding:0 8px 8px}
 .lm-bar{display:flex;gap:8px;align-items:center;margin:0 0 10px}
 .lm-search{flex:1;min-width:0;box-sizing:border-box;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px}
 .lm-search:focus{outline:2px solid var(--ok);border-color:var(--ok)}
@@ -105,13 +98,6 @@ body[data-v=edit] #edv{display:block}
 .ed-var{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .ed-var textarea,.ed-var input[type=text]{background:var(--card)}
 .ed-n.sm{width:24px;height:24px;font-size:12px}
-.ed-opt2{display:flex;align-items:flex-start;gap:8px;margin-top:8px}
-.ed-opt2>input[type=radio]{margin-top:14px}
-.ed-opt2-f{flex:1;min-width:0}
-.ed-opt2-f input{margin:0 0 4px!important}
-.ed-opt2-f input.oa{font-size:13.5px;color:var(--mut)}
-.ed-opt2 .ed-ic{margin-top:6px}
-.ed-opt2.on .ed-opt2-f input:first-child{border-color:var(--ok);background:#1f8a5b14}
 .ed-addrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
 .ed-catf{flex:none;max-width:42%;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:14px inherit;font-family:inherit}
 .ed-link.plain{color:var(--ok);text-decoration:none;font-weight:700}

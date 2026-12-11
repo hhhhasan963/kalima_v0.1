@@ -1,5 +1,5 @@
 // دوال عرض إحصاءات الطلاب (نقية، بلا واجهة): ترتيب الأسئلة وتنسيق الأرقام
-export const SECTION_NAMES = { tf: 'صح أو خطأ', mcq: 'اختر الإجابة الصحيحة', words: 'مفردات وكلمات مفتاحية' };
+const SECTION_NAMES = { tf: 'صح أو خطأ', mcq: 'اختر الإجابة الصحيحة', words: 'مفردات وكلمات مفتاحية' };
 export const CAT_NAMES = { comp: 'فهم النص', vocab: 'مفردات', key: 'كلمات مفتاحية' };
 export const PERIODS = [
   { days: 7, label: '7 أيام' },

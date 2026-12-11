@@ -16,7 +16,7 @@ const LessonsContext = createContext(null);
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 // معنى الكلمة: من كلمات الدرس الحالي أولاً (W)، ثم من القاموس العام
-export function makeMean(dict) {
+function makeMean(dict) {
   const look = (w, W) => {
     const k = w.toLowerCase().replace(/’/g, "'").replace(/'s$/, '');
     const k2 = k.replace(/s$/, '');
@@ -43,10 +43,11 @@ function mergedDict(base, lessons) {
   return d;
 }
 
+// الدرس الأول من كل كتاب في الصف (نسخة احتياطية). الزائر لا يرى نص غير المفتوح منها
 function bundledFor(audience, grade) {
-  if (grade !== 'g9') return [];
-  if (audience === 'user') return BUNDLED.lessons;
-  return BUNDLED.lessons.map((l) => (l.free ? l : { ...l, SS: [], Q: [], W: {}, locked: true }));
+  const own = BUNDLED.lessons.filter((l) => l.grade === grade);
+  if (audience === 'user') return own;
+  return own.map((l) => (l.free ? l : { ...l, SS: [], Q: [], W: {}, locked: true }));
 }
 
 function initial(audience, grade) {

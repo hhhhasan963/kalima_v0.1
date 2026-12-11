@@ -6,7 +6,7 @@ const FxContext = createContext(null);
 let AC;
 
 // WebView على أندرويد لا يسمح بتشغيل Web Audio قبل لمسة من المستخدم: ننشئ السياق ونشغّل نغمة صامتة عند أول لمسة
-export function unlockAudio() {
+function unlockAudio() {
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     if (AC.state === 'suspended') AC.resume();
@@ -16,7 +16,6 @@ export function unlockAudio() {
     s.start(0);
   } catch {}
 }
-export const audioState = () => (AC ? AC.state : 'لم يُنشأ بعد');
 
 export function FxProvider({ children }) {
   const { S, patch } = useStore();

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// يولّد src/data/lessons.generated.js من ملفات content/*.json (الدروس + dictionary.json)
-// حتى تُضمَّن كل الدروس داخل التطبيق ويعمل بدون إنترنت من أول تشغيل.
+// يولّد src/data/lessons.generated.js من ملفات content/*.json (الدروس + dictionary.json):
+// يُضمَّن الدرس الأول من كل كتاب في كل الصفوف (نسخة احتياطية لأول تشغيل بلا إنترنت)، والقاموس كاملاً.
 //   npm run build:bundled      ← شغّله بعد أي تعديل على ملفات content/
 // (الأمر dev/build يشغّله تلقائياً قبل البناء: انظر package.json)
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
@@ -51,9 +51,11 @@ const out = lessons.map((o) => {
   const bk = o.book.toLowerCase();
   if (type === 'r') rv[bk] = (rv[bk] || 0) + 1;
   const access = o.access || (o.free ? 'open' : 'members');
+  const grade = gradeIdOf(o.grade, o.stream || null, String(o.subject || 'english').toLowerCase());
   return {
     id: lessonIdOf(o),
-    book: `${gradeIdOf(o.grade, o.stream || null, String(o.subject || 'english').toLowerCase())}-${bk}`,
+    grade,
+    book: `${grade}-${bk}`,
     unit: o.unit,
     type,
     kind: lessonKindOf(o),
@@ -71,7 +73,7 @@ const out = lessons.map((o) => {
   };
 });
 
-// الدرس الأول (أصغر رقم وحدة) من كل كتاب فقط
+// الدرس الأول (أصغر رقم وحدة) من كل كتاب، في كل الصفوف
 const firstOf = {};
 out.forEach((l) => {
   if (!(l.book in firstOf) || compareLessons(l, firstOf[l.book]) < 0) firstOf[l.book] = l;
@@ -83,7 +85,7 @@ const dict = existsSync(dictFile) ? JSON.parse(readFileSync(dictFile, 'utf8')) :
 
 const js =
   '// ملف مولَّد تلقائياً من content/*.json بالأمر: npm run build:bundled — لا تعدّله يدوياً\n' +
-  '// يُضمَّن الدرس الأول من كل كتاب فقط (نسخة احتياطية لأول تشغيل بلا إنترنت)، والبقية تأتي من Supabase\nexport const LESSONS = ' + JSON.stringify(bundled) + ';\n' +
+  '// يُضمَّن الدرس الأول من كل كتاب في كل الصفوف (نسخة احتياطية لأول تشغيل بلا إنترنت)، والبقية تأتي من Supabase\nexport const LESSONS = ' + JSON.stringify(bundled) + ';\n' +
   'export const DICT = ' + JSON.stringify(dict) + ';\n';
 writeFileSync(join(root, 'src/data/lessons.generated.js'), js);
 console.log(`✓ ${bundled.length} درساً مضمّناً من ${out.length} + ${Object.keys(dict).length} كلمة في القاموس ← src/data/lessons.generated.js (${(js.length / 1024).toFixed(0)} KB)`);

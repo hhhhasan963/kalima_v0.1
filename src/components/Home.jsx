@@ -9,7 +9,7 @@ import { ICON_PATHS, Ico } from './Icons.jsx';
 import logo from '../assets/logo.svg';
 import { isDone } from '../lib/score.js';
 
-export const APP = 'كلمة';
+const APP = 'كلمة';
 const TAB_NAMES = { read: 'النص', cmp: 'الترجمة', quiz: 'التمرين' };
 const BOOK_ICON = { sb: ICON_PATHS.lesson, wb: ICON_PATHS.words };
 

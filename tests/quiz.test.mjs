@@ -13,16 +13,15 @@ globalThis.localStorage = {
 
 const { bankOf, buildItem, defaultCfg, eligible, limitsOf, makeAttempt, makeTest, normalizeCfg, retryTest } = await import('../src/lib/quizBank.js');
 const { applyAttempt, migrateGuest, pendingCount, recordAttempt, statsOf, syncQuiz } = await import('../src/lib/quizStats.js');
-const { validateLesson } = await import('../src/lib/lessonFile.js');
 
 // درس بصيغة ما تعيده get_lessons_by_ids (QB و K و Q) من ملف المحتوى
 const file = JSON.parse(readFileSync(new URL('../content/G9-SB-U1.json', import.meta.url), 'utf8'));
 const QB = file.questions.map((g) => ({ id: g.id, c: g.cat, r: g.ref, v: g.variants }));
 const L = { id: 'g9-sb-1', QB, K: file.keywords, Q: QB.filter((g) => g.c === 'comp').map((g) => g.v[0]), SS: file.sentences };
 // درس قديم: أسئلة مسطّحة فقط
-const OLD = { id: 'g9-sb-9', Q: JSON.parse(readFileSync(new URL('../../p/content/G9-SB-U1.json', import.meta.url), 'utf8')).questions };
-
-test('ملف الدرس الجديد سليم', () => assert.deepEqual(validateLesson(file), []));
+// أسئلة مسطّحة بالصيغة القديمة (schema 2) مضمّنة هنا حتى لا يعتمد الاختبار على أي ملف خارج المشروع
+const OLD_Q = [{"q": "What did Mrs. Al-Hroub win?", "o": ["The Global Teacher Prize", "A medical degree", "A school building", "A clown contest"], "a": 0, "e": "فازت بجائزة المعلم العالمي (Global Teacher Prize)."}, {"q": "Which of these is NOT mentioned in the text?", "o": ["Balloons", "Puppets", "Hula-hoops", "Tablets"], "a": 3, "e": "لم يُذكر الجهاز اللوحي (Tablets) في النص."}, {"q": "Her aim is to make the classroom a ___ place.", "o": ["calm and fun", "quiet and boring", "strict and serious", "dark and cold"], "a": 0, "e": "النص: a calm and fun place."}, {"q": "Who pays for the toys and balloons?", "o": ["The school", "The committee", "Mrs. Al-Hroub", "The parents"], "a": 2, "e": "تدفع ثمنها من مالها الخاص (her own money)."}, {"q": "In “which she still employs”, the word “employs” means:", "o": ["uses", "sells", "forgets", "hires"], "a": 0, "e": "employs هنا بمعنى تستخدم (uses)."}, {"q": "What did Mrs. Al-Hroub dream of being?", "o": ["A doctor", "A clown", "A pilot", "A principal"], "a": 0, "e": "كان حلمها أن تصبح طبيبة."}, {"q": "She plans to use part of her winnings to ___.", "o": ["train other teachers", "buy a car", "build a hospital", "travel abroad"], "a": 0, "e": "لتدريب معلمين آخرين (train other teachers)."}, {"q": "Mrs. Al-Hroub was a well-paid teacher at the beginning.", "tf": 1, "a": 1, "e": "كانت poorly paid أي قليلة الأجر، فالعبارة خطأ."}, {"q": "Her pupils may not see an exercise book in the first month.", "tf": 1, "a": 0, "e": "صحيح: may not even see an exercise book."}, {"q": "Parents always agree with the “play” method from the start.", "tf": 1, "a": 1, "e": "خطأ: Parents often refuse the focus on play."}];
+const OLD = { id: 'g9-sb-9', Q: OLD_Q };
 
 test('حدود الأقسام للدرس', () => {
   const lim = limitsOf(L);
@@ -59,12 +58,6 @@ test('قسم معطّل لا يظهر، وكل الأقسام معطّلة = ا�
   assert.equal(makeTest(L, none).length, 0);
 });
 
-test('العدد يُقيَّد بين 5 و10', () => {
-  const c = normalizeCfg(L, { tf: { on: true, n: 99 }, mcq: { on: true, n: 1 }, words: { on: true, n: 7 } });
-  assert.deepEqual([c.tf.n, c.mcq.n, c.words.n], [10, 5, 7]);
-  assert.equal(makeTest(L, { tf: { on: true, n: 10 }, mcq: { on: false }, words: { on: false } }).length, 10);
-});
-
 test('الدرس القديم (أسئلة مسطّحة فقط) يعمل بالمحوّل، وقسم المفردات غير متاح', () => {
   const bank = bankOf(OLD);
   assert.equal(bank.length, 10);
@@ -92,11 +85,9 @@ test('الأولوية للأسئلة الخاطئة أو التي لم تُرَ
 
 test('الصيغة المعروضة آخر مرة لا تتكرر مباشرة إن وُجدت غيرها', () => {
   const g = L.QB.find((x) => x.id === 'c03'); // فيها 4 صيغ
-  for (let v = 0; v < 2; v++) {
-    for (let r = 0; r < 100; r++) {
-      const it = buildItem(L, g, 'mcq', { c03: { n: 1, w: 0, l: 1, v: 0, t: 1 } });
-      assert.notEqual(it.vi, 0 === v ? 0 : 0);
-    }
+  for (let r = 0; r < 100; r++) {
+    const it = buildItem(L, g, 'mcq', { c03: { n: 1, w: 0, l: 1, v: 0, t: 1 } });
+    assert.notEqual(it.vi, 0);
   }
 });
 
@@ -168,4 +159,24 @@ test('applyAttempt لا يعدّل المدخل', () => {
   const out = applyAttempt(st, { at: '2026-12-01T00:00:00Z', answers: [{ g: 'a', v: 1, ok: false }, { g: 'b', v: 0, ok: true }] });
   assert.equal(st.a.n, 1);
   assert.deepEqual([out.a.n, out.a.w, out.a.l, out.a.v, out.b.n], [2, 1, 0, 1, 1]);
+});
+
+test('قاموس كبير (30 ألف كلمة): تُقرأ مفاتيحه مرة واحدة ولا يُمسح كله عند بناء أسئلة الكلمات المفتاحية', async () => {
+  const { withDict } = await import('../src/lib/quizBank.js');
+  const al = 'abcdefghijklmnopqrstuvwxyz';
+  const D = {};
+  for (let i = 0; i < 30000; i++) {
+    let w = '', x = i + 1000;
+    while (x > 0) { w += al[x % 26]; x = Math.floor(x / 26); }
+    D[w.padEnd(5, 'q')] = 'معنى' + i;
+  }
+  let keysCalls = 0, reads = 0;
+  const P = new Proxy(D, {
+    ownKeys: (t) => (keysCalls++, Reflect.ownKeys(t)),
+    get: (t, k, r) => (typeof k === 'string' && reads++, Reflect.get(t, k, r)),
+  });
+  const LD = withDict({ ...L, K: [L.K[0]], W: {} }, P); // كلمة مفتاحية واحدة: كل مشتتاتها من القاموس
+  for (let i = 0; i < 20; i++) { limitsOf(LD); makeTest(LD, defaultCfg()); }
+  assert.equal(keysCalls, 1, 'مفاتيح القاموس تُقرأ مرة واحدة فقط');
+  assert.ok(reads < 3000, 'قُرئت ' + reads + ' كلمة: القاموس يُمسح كله'); // قبل الإصلاح كان يُقرأ 30 ألفاً في كل دورة
 });

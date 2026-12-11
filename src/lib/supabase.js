@@ -23,6 +23,3 @@ export const supabase =
 
 // المفتاح الذي يحفظ به supabase-js الجلسة في المتصفح
 export const authStorageKey = url ? 'sb-' + new URL(url).hostname.split('.')[0] + '-auth-token' : null;
-
-// الصف الدراسي (حالياً الصف التاسع فقط)
-export const DEFAULT_GRADE = 'g9';

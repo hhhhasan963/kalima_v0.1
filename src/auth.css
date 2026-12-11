@@ -55,12 +55,6 @@ body[data-v=teach] #tcv,body[data-v=upload] #upv{display:block}
 .auth-link:hover{text-decoration:underline}
 .auth-ver{margin:16px 0 0;font-size:12px;color:var(--mut);direction:ltr}
 /* إدارة الدروس الحالية */
-.tgroup{margin:18px 4px 8px;font-weight:700;color:var(--mut);font-size:14px}
-.lrow{margin-bottom:10px}
-.lrow.off{opacity:.7;border-style:dashed}
-.lrow-h{display:flex;align-items:center;gap:12px}
-.lrow-h b{display:block;font-size:16px}
-.lrow-h small{display:block;color:var(--mut)}
 .lrow-n{flex:none;min-width:64px;text-align:center;padding:4px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font:700 12px inherit;font-family:inherit;color:var(--mut)}
 .lrow-m{margin:8px 0;font-size:13px;color:var(--mut)}
 .tag.off{color:var(--bad)}
@@ -70,9 +64,6 @@ body[data-v=teach] #tcv,body[data-v=upload] #upv{display:block}
 .lrow-a .btn.del{color:var(--bad)}
 .lrow-c{margin-top:10px;padding:10px;border:1px solid var(--bad);border-radius:12px}
 .lrow-c p{margin:0 0 10px;font-size:14px;line-height:1.8}
-.lrow-e{margin-top:10px}
-.lrow-e textarea{width:100%;box-sizing:border-box;min-height:300px;max-height:60vh;margin:6px 0 10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:13px/1.6 "Cairo Arabic",ui-monospace,Menlo,Consolas,monospace;resize:vertical}
-.lrow-e textarea:focus{outline:2px solid var(--ok);border-color:var(--ok)}
 .ver{margin:18px 0 0;text-align:center;font-size:12px;color:var(--mut);direction:ltr}
 .lrow-lock{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px;font-size:13px;color:var(--mut)}
 .lrow-lock select{flex:1;min-width:180px;padding:7px 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:13px inherit;font-family:inherit}

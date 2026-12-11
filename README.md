@@ -1,4 +1,4 @@
-# كلمة · Kalima (React + Supabase) — V1.01
+# كلمة · Kalima (React + Supabase)
 
 تطبيق «كلمة» لتعلّم الإنكليزية: React + Vite، والدروس والحسابات على Supabase.
 
@@ -33,7 +33,8 @@ npm run build    # ملفات الإنتاج في dist/
 - `content/` دروس المشروع بصيغة JSON، و`tools/import-lessons.mjs` أداة الفحص والرفع، و`src/lib/lessonFile.js` مدقّق الملفات (مشترك بين الأداة وصفحة المعلم)
 - `src/hooks/` الحساب (useAuth) · الدروس (useLessons) · الحالة والمزامنة (useStore) · النطق · التوجيه · السحب بين التبويبات
 - `src/components/` الواجهات (AuthScreen, Home, BookView, Hero, LockPrompt, ...)
-- `src/data/bundled.js` نسخة احتياطية: الدرس الأول من كل كتاب فقط (تُستخدم عند أول تشغيل بدون إنترنت)، وبقية الدروس تأتي من Supabase
+- `src/data/bundled.js` نسخة احتياطية: الدرس الأول من كل كتاب في كل الصفوف + القاموس (تُستخدم عند أول تشغيل بدون إنترنت)، وبقية الدروس تأتي من Supabase. تُولَّد من `content/` بالأمر `npm run build:bundled` (يُشغَّل تلقائياً قبل `dev` و`build`)
+- `tests/` اختبارات آلية لمنطق بنك الأسئلة والنقاط والمزامنة ونموذج تحرير الدرس: `npm test`
 
 ## ملاحظات Supabase
 - التأكيد بالبريد مفعّل افتراضياً. للتجربة أوقفه من Authentication ← Sign In / Providers ← Email ← Confirm email.

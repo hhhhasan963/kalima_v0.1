@@ -14,8 +14,6 @@ export const emptyVariant = (type) =>
   type === 'tf'
     ? { type: 'tf', q: '', options: ['', ''], oa: ['', ''], correct: -1, e: '', qa: '' }
     : { type: 'mc', q: '', options: ['', '', '', ''], oa: ['', '', '', ''], correct: -1, e: '', qa: '' };
-export const emptyMc = () => emptyVariant('mc');
-export const emptyTf = () => emptyVariant('tf');
 export const emptyKeyword = () => ({ w: '', d: '', a: '' });
 
 // معرّف مجموعة جديدة: c01 c02... لفهم النص و v01 v02... للمفردات. لا يُعاد استعمال معرّف استُعمل (حتى لو حُذف) لأن إحصاء الطلاب مرتبط به
