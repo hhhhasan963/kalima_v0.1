@@ -31,6 +31,7 @@ import AchievementsView from './components/AchievementsView.jsx';
 import ProfileView from './components/ProfileView.jsx';
 import TeacherView from './components/TeacherView.jsx';
 import UploadLessonView from './components/UploadLessonView.jsx';
+import StatsView from './components/StatsView.jsx';
 import LessonEditor from './components/LessonEditor.jsx';
 import { Icon, Ico } from './components/Icons.jsx';
 
@@ -68,11 +69,12 @@ function Shell() {
   toastRef.current = toast;
   const { v, go, back, nav } = useRoute({ guardRef, toastRef });
 
-  // v = home | words | ach | me | teach | upload | edit/<id> | book/<id> | lesson/<id>
-  const m = /^(lesson|book|edit)\/(.+)$/.exec(v);
+  // v = home | words | ach | me | teach | upload | stats | edit/<id> | stats/<id> | book/<id> | lesson/<id>
+  const m = /^(lesson|book|edit|stats)\/(.+)$/.exec(v);
   const lessonId = m && m[1] === 'lesson' ? m[2] : null;
   const bookRouteId = m && m[1] === 'book' ? m[2] : null;
   const editId = m && m[1] === 'edit' ? m[2] : null;
+  const statsId = m && m[1] === 'stats' ? m[2] : null;
   const isLesson = !!lessonId;
   const isBook = !!bookRouteId;
 
@@ -87,8 +89,8 @@ function Shell() {
 
   // صفحات المعلم (إدارة الدروس، رفع درس، تعديل درس) لغير المعلمين ← الرئيسية
   useEffect(() => {
-    if ((v === 'teach' || v === 'upload' || editId) && teacherReady && !isTeacher) go('home');
-  }, [v, editId, isTeacher, teacherReady]); // eslint-disable-line
+    if ((v === 'teach' || v === 'upload' || v === 'stats' || editId || statsId) && teacherReady && !isTeacher) go('home');
+  }, [v, editId, statsId, isTeacher, teacherReady]); // eslint-disable-line
 
   // المعلم تحلّ «إدارة الدروس» عنده مكان «الإنجازات»
   useEffect(() => {
@@ -142,8 +144,8 @@ function Shell() {
   useEffect(() => {
     document.body.classList.toggle('home', !isLesson);
     const code = isBook ? (books.find((b) => b.id === bookRouteId) || {}).code || 'sb' : null;
-    document.body.dataset.v = isLesson ? 'lesson' : editId ? 'edit' : code || v;
-  }, [isLesson, isBook, editId, v, books]); // eslint-disable-line
+    document.body.dataset.v = isLesson ? 'lesson' : editId ? 'edit' : statsId ? 'stats' : code || v;
+  }, [isLesson, isBook, editId, statsId, v, books]); // eslint-disable-line
 
   useEffect(() => {
     document.body.style.overflow = overlay ? 'hidden' : '';
@@ -358,6 +360,7 @@ function Shell() {
         <ProfileView onTeach={() => go('teach')} />
         {isTeacher && <TeacherView />}
         {isTeacher && <UploadLessonView />}
+        {isTeacher && <StatsView lessonId={statsId} />}
         {isTeacher && editId && <LessonEditor key={editId} id={editId} />}
 
         <Hero tag="header" title={shortT(L.t, L.label)} sig={L.id}>
@@ -404,7 +407,7 @@ function Shell() {
 
       <BottomNav
         teacher={isTeacher}
-        selected={isLesson ? 'lesson' : isBook ? 'home' : v === 'upload' || editId ? 'teach' : v}
+        selected={isLesson ? 'lesson' : isBook ? 'home' : v === 'upload' || v === 'stats' || editId || statsId ? 'teach' : v}
         onGo={(k) => {
           if (!canLeave()) return;
           if (k === 'lesson') resume();

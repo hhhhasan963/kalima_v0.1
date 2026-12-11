@@ -156,6 +156,7 @@ function LessonManager({ onChanged }) {
             <div className="lrow-a">
               <button className="btn" disabled={!!busy} onClick={() => download(l.id)}>⬇ تحميل</button>
               <button className="btn" disabled={!!busy} onClick={() => go('edit/' + l.id, { deep: true })}>✏️ تعديل</button>
+              <button className="btn" disabled={!!busy} onClick={() => go('stats/' + l.id, { deep: true })}>📊 الإحصاء</button>
               <button className="btn" disabled={!!busy} onClick={() => run(l.id, () => supabase.rpc('teacher_set_published', { p_id: l.id, p_published: !l.published }))}>
                 {l.published ? '🙈 إخفاء' : '👁 إظهار'}
               </button>
@@ -228,6 +229,14 @@ export default function TeacherView() {
           <small>ارفع ملفات الدروس (JSON). رفع درس موجود يستبدله.</small>
         </div>
         <button className="btn p" id="uploadgo" onClick={() => go('upload', { deep: true })}>⬆ رفع درس</button>
+      </div>
+
+      <div className="card acct">
+        <div>
+          <b style={{ direction: 'rtl', textAlign: 'right' }}>إحصاءات الطلاب</b>
+          <small>نتائج التمارين لكل الطلاب، وأكثر الأسئلة خطأً (بلا أسماء).</small>
+        </div>
+        <button className="btn p" id="statsgo" onClick={() => go('stats', { deep: true })}>📊 الإحصاءات</button>
       </div>
 
       <CatalogManager />
