@@ -1,14 +1,17 @@
-import { useEffect, useRef, useState, Fragment } from 'react';
+import { useEffect, useMemo, useRef, useState, Fragment } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
 import { useFx } from '../hooks/useFx.jsx';
+import { useLessons } from '../hooks/useLessons.jsx';
 import { useQuizStats } from '../hooks/useQuizStats.js';
-import { KIND, SECTIONS, makeAttempt, makeTest, retryTest } from '../lib/quizBank.js';
+import { KIND, SECTIONS, makeAttempt, makeTest, quizXp, retryTest, withDict } from '../lib/quizBank.js';
 import { FULL_MARK_MIN_Q } from '../lib/score.js';
 import { Ico } from './Icons.jsx';
 
 // شاشة التمرين الكاملة (سؤال ← تحقق ← متابعة). الأسئلة تأتي من بنك الدرس (lib/quizBank.js)
-export default function QuizOverlay({ L, cfg, backTick, onClose, onFinish }) {
+export default function QuizOverlay({ L: L0, cfg, backTick, onClose, onFinish }) {
   const { patch } = useStore();
+  const { dict } = useLessons();
+  const L = useMemo(() => withDict(L0, dict), [L0, dict]); // القاموس العام مصدر مشتتات الكلمات المفتاحية
   const fx = useFx();
   const qs = useQuizStats(L.id);
   const [items, setItems] = useState(() => makeTest(L, cfg, qs.stats()));
@@ -65,7 +68,7 @@ export default function QuizOverlay({ L, cfg, backTick, onClose, onFinish }) {
   };
 
   const pc = n ? Math.round((sc / n) * 100) : 0;
-  const xp = retry ? 0 : sc * 10 + (pc >= 80 ? 20 : 0);
+  const { xp, newN, newOk } = quizXp(items, oks, retry); // 10 لكل إجابة صحيحة على سؤال جديد فقط
 
   const startRetry = () => {
     const next = retryTest(L, wrong.map((w) => w.c), qs.stats());
@@ -147,6 +150,7 @@ export default function QuizOverlay({ L, cfg, backTick, onClose, onFinish }) {
           </b>
           <p>{q.e}</p>
           {q.qa && <p className="qa">ترجمة السؤال: {q.qa}</p>}
+          {ok && !retry && <p className="xpn">{q.fresh ? '+10 XP' : 'بلا نقاط (أجبته صحيحاً من قبل)'}</p>}
         </div>
         <button className={'cb' + (ok ? '' : ' rd')} id="nx" onClick={next}>
           {i + 1 >= n ? 'إنهاء' : 'متابعة'}
@@ -215,6 +219,11 @@ export default function QuizOverlay({ L, cfg, backTick, onClose, onFinish }) {
                   <div style={{ '--c': '#1f8a5b' }}><small>الدقة</small><b>{pc}%</b></div>
                   <div style={{ '--c': '#1c8fd6' }}><small>الوقت</small><b>{time}</b></div>
                 </div>
+                <p className="tip xpsum">
+                  {newN === 0
+                    ? 'كل أسئلة هذا الاختبار سبق أن أتقنتها، فلا نقاط هذه المرة.'
+                    : newOk + ' من ' + newN + ' سؤالاً جديداً أجبت عنها صحيحاً.'}
+                </p>
                 {secRows.length > 1 && (
                   <div className="qsum">
                     {secRows.map(([t, a, b]) => (
@@ -229,15 +238,17 @@ export default function QuizOverlay({ L, cfg, backTick, onClose, onFinish }) {
           <Fragment key={round + '-' + i}>
             <div className="qmeta">
               <span className="qm">{kind[0]}</span>
+              {q.fresh && !retry && <span className="qm nw">سؤال جديد</span>}
               {retry && <span className="qm rt">إعادة محاولة الأخطاء</span>}
             </div>
             <p className="tip">{kind[1]}</p>
             <div className="card qin"><p className="en" style={{ margin: 0 }}>{q.q}</p></div>
             {phase === 'pick' && q.qa && (hint.at === i
-              ? <p className="tip qtr">ترجمة السؤال: {q.qa}</p>
-              : hint.left && (
-                <button className="gh qhint" id="hint" onClick={() => { setHint({ left: false, at: i }); fx.tone(520, 0.06); }}>
-                  <Ico n="bulb" /> ترجمة السؤال والخيارات (مرة واحدة في الاختبار)
+              ? <p className="tip qtr"><b>الترجمة</b><br />{q.qa}</p>
+              : (
+                <button className="qhint-btn" id="hint" disabled={!hint.left} onClick={() => { setHint({ left: false, at: i }); fx.tone(520, 0.06); }}>
+                  <Ico n="translate" /> <span>{hint.left ? 'ترجمة السؤال والخيارات' : 'استُخدمت الترجمة'}</span>
+                  {hint.left && <small>مرة واحدة</small>}
                 </button>
               ))}
             <div id="lo" className={showOa ? 'sho' : ''}>

@@ -1,4 +1,14 @@
 export const ICON_PATHS = {
+  translate: (
+    <>
+      <path d="m5 8 6 6" />
+      <path d="m4 14 6-6 2-3" />
+      <path d="M2 5h12" />
+      <path d="M7 2h1" />
+      <path d="m22 22-5-10-5 10" />
+      <path d="M14 18h6" />
+    </>
+  ),
   home: <path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" />,
   words: <path d="M4 4h16v16H4zM8 9h8M8 13h5" />,
   ach: <path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4M8 20h8" />,
@@ -27,5 +37,5 @@ export const ICON_PATHS = {
 
 export const Icon = ({ name }) => <svg viewBox="0 0 24 24">{ICON_PATHS[name]}</svg>;
 
-// أيقونات ملوّنة (SVG عبر CSS mask، في design.css). الاسم: fire star star0 book vol mute cards spark trophy sun moon pen lock flag bulb ok user stop x share clock back
+// أيقونات ملوّنة (SVG عبر CSS mask، في design.css). الاسم: fire star star0 book vol mute cards spark trophy sun moon pen lock flag bulb translate ok user stop x share clock back
 export const Ico = ({ n }) => <i className={'ico ico-' + n} aria-hidden="true" />;

@@ -35,7 +35,7 @@ const keywordGroups = (L) =>
 // المجموعات التي تصلح لقسم ما
 export function eligible(L, sec) {
   const bank = bankOf(L);
-  if (sec === 'words') return bank.filter((g) => g.c === 'vocab').concat(keywordGroups(L));
+  if (sec === 'words') return bank.filter((g) => g.c === 'vocab').concat(keywordGroups(L).filter((g) => canBuildKey(L, g.kw)));
   return bank.filter((g) => g.c !== 'vocab' && g.v.some((v) => (sec === 'tf') === !!v.tf));
 }
 
@@ -85,15 +85,78 @@ export function weightedPick(pool, n, stats) {
   return res;
 }
 
-function buildKey(g, stats, all) {
+// «سؤال جديد» = مجموعة لم يُجب الطالب عنها صحيحاً قط (لم تظهر، أو ظهرت وأُخطئ فيها كل مرة). النقاط لهذه الأسئلة فقط
+export const isFresh = (s) => !s || (s.n || 0) - (s.w || 0) <= 0;
+
+// نقاط الاختبار: 10 لكل إجابة صحيحة على سؤال جديد. و+20 عند 80% فأكثر بشرط أن يكون في الاختبار MIN_Q أسئلة جديدة فأكثر.
+// «أعد محاولة أخطائك» بلا نقاط. تُحسب من حقل fresh الذي يُثبَّت عند بناء الاختبار (قبل تسجيل المحاولة)
+export function quizXp(items, oks, retry) {
+  const newN = items.filter((c) => c.fresh).length;
+  const newOk = items.reduce((a, c, i) => a + (oks[i] && c.fresh ? 1 : 0), 0);
+  const n = items.length;
+  const pc = n ? Math.round((oks.filter(Boolean).length / n) * 100) : 0;
+  const xp = retry ? 0 : newOk * 10 + (pc >= 80 && newN >= MIN_Q ? 20 : 0);
+  return { xp, newN, newOk };
+}
+
+// القاموس العام (كلمة ← معنى عربي) يُمرَّر مع الدرس كحقل DICT ليُستعمل مصدراً لمشتتات الكلمات المفتاحية
+export const withDict = (L, dict) => (dict ? { ...L, DICT: dict } : L);
+
+// ====== أسئلة الكلمات المفتاحية: لا حد أدنى لعدد الكلمات في الدرس ======
+const normAr = (x) => String(x || '').replace(/[\u064B-\u065F\u0670]/g, '').replace(/\s+/g, '');
+const arParts = (x) => String(x || '').split(/[\/،,؛;]/).map(normAr).filter(Boolean);
+const sameArabic = (a, b) => {
+  const y = arParts(b);
+  return arParts(a).some((p) => y.includes(p));
+};
+// نفس الجذر التقريبي (praise ~ praised ~ praises): لا يصلح مشتتاً لأن الإجابة تصير ملتبسة
+const stem = (w) => String(w).toLowerCase().replace(/[^a-z]/g, '').replace(/(ing|ed|es|s|d)$/, '');
+const sameWord = (a, b) => {
+  const x = stem(a);
+  const y = stem(b);
+  return x === y || (Math.min(x.length, y.length) >= 4 && (x.startsWith(y) || y.startsWith(x)));
+};
+// كلمة من كلمات الدرس أو القاموس العام تصلح مشتتاً: كلمة إنكليزية حقيقية (لا أداة ولا اسم علم ولا اختصار ولا كلمة قصيرة جداً)
+const usableWord = (w, a) => /^[a-z]{4,}$/.test(w) && !!a && !/اسم|أداة|اختصار|مساعد|ملكية/.test(a);
+
+// مشتتات كلمة مفتاحية بالترتيب: بقية كلمات K ثم كلمات الدرس W ثم القاموس العام DICT. بلا تكرار ولا الكلمة نفسها ولا كلمة بمعنى مطابق.
+// wantDefs: للاتجاه «كلمة ← شرح» فلا تُؤخذ إلا كلمات K التي لها شرح (القاموس ليس فيه شروح إنكليزية). need: نكتفي بهذا العدد
+function keyDistractors(L, k, wantDefs, need = 3) {
+  const seen = [k.w];
+  const out = [];
+  const add = (w, d, a) => {
+    if (out.length >= need || !w || seen.some((x) => sameWord(x, w))) return;
+    if (!wantDefs && a && k.a && sameArabic(a, k.a)) return;
+    seen.push(w);
+    out.push({ w, d: d || '', a: a || '' });
+  };
+  shuffle((Array.isArray(L.K) ? L.K : []).filter((x) => x && x.w !== k.w && (!wantDefs || x.d))).forEach((x) => add(x.w, x.d, x.a));
+  if (!wantDefs) {
+    const W = L.W && typeof L.W === 'object' ? L.W : {};
+    shuffle(Object.keys(W)).forEach((w) => usableWord(w, W[w]) && add(w, '', W[w]));
+    const D = L.DICT && typeof L.DICT === 'object' ? L.DICT : {};
+    shuffle(Object.keys(D)).forEach((w) => usableWord(w, D[w]) && add(w, '', D[w]));
+  }
+  return out;
+}
+
+// الكلمة تصلح لسؤال إن وُجد لها مشتتان على الأقل (ثلاثة خيارات فأكثر). تستعملها eligible و buildKey
+export const canBuildKey = (L, k) => keyDistractors(L, k, false, 2).length >= 2;
+
+function buildKey(L, g, stats) {
   const k = g.kw;
+  const words = keyDistractors(L, k, false, 3);
+  if (words.length < 2) return null;
+  const defs = keyDistractors(L, k, true, 3);
   const s = stats[g.id];
-  const dirs = [0, 1].filter((x) => !s || x !== s.v);
-  const pool = dirs.length ? dirs : [0, 1];
+  // الاتجاه 1 (كلمة ← شرح) لا يجوز إلا إن وُجدت 3 شروح أخرى، ولو تعارض ذلك مع تفضيل الاتجاه الذي لم يظهر آخر مرة
+  const canDef = defs.length >= 3;
+  const dirs = canDef ? [0, 1].filter((x) => !s || x !== s.v) : [0];
+  const pool = dirs.length ? dirs : canDef ? [0, 1] : [0];
   const d = pool[Math.floor(Math.random() * pool.length)]; // 0: شرح ← كلمة · 1: كلمة ← شرح
-  const opts = shuffle([k].concat(shuffle(all.filter((x) => x.w !== k.w)).slice(0, 3)));
+  const opts = shuffle([k].concat((d ? defs : words).slice(0, 3)));
   return {
-    gid: g.id, sec: 'words', kind: 'key', vi: d, tf: false,
+    gid: g.id, sec: 'words', kind: 'key', vi: d, tf: false, fresh: isFresh(s),
     q: d ? 'What does “' + k.w + '” mean?' : 'Which word means: “' + k.d + '”?',
     o: opts.map((x) => (d ? x.d : x.w)),
     oa: opts.map((x) => (d ? x.w + (x.a ? ' = ' + x.a : '') : x.a || '')),
@@ -105,7 +168,7 @@ function buildKey(g, stats, all) {
 
 // يبني سؤالاً واحداً من مجموعة. target (0/1) لموازنة صح/خطأ: يفضّل صيغة إجابتها كذلك
 export function buildItem(L, g, sec, stats = {}, target = null) {
-  if (g.c === 'key') return buildKey(g, stats, Array.isArray(L.K) ? L.K : []);
+  if (g.c === 'key') return buildKey(L, g, stats);
   const s = stats[g.id];
   const wantTf = sec === 'tf';
   let vs = g.v.map((v, i) => [v, i]).filter(([v]) => !!v.tf === wantTf);
@@ -119,11 +182,11 @@ export function buildItem(L, g, sec, stats = {}, target = null) {
   const [v, vi] = pool[Math.floor(Math.random() * pool.length)];
   const kind = v.tf ? 'tf' : g.c === 'vocab' ? 'vocab' : 'mcq';
   if (v.tf) {
-    return { gid: g.id, sec, kind, vi, tf: true, q: v.q, o: ['True', 'False'], oa: ['صح', 'خطأ'], a: v.a, e: v.e || '', qa: v.qa || null };
+    return { gid: g.id, sec, kind, vi, tf: true, fresh: isFresh(s), q: v.q, o: ['True', 'False'], oa: ['صح', 'خطأ'], a: v.a, e: v.e || '', qa: v.qa || null };
   }
   const order = shuffle(v.o.map((_, i) => i));
   return {
-    gid: g.id, sec, kind, vi, tf: false, q: v.q,
+    gid: g.id, sec, kind, vi, tf: false, fresh: isFresh(s), q: v.q,
     o: order.map((i) => v.o[i]),
     oa: order.map((i) => (v.oa && v.oa[i]) || ''),
     a: order.indexOf(v.a), e: v.e || '', qa: v.qa || null,
@@ -157,7 +220,10 @@ export function makeTest(L, cfg, stats = {}) {
     chosen.forEach((g) => used.add(g.id));
     let tg = null;
     if (k === 'tf') tg = balanceTargets(chosen);
-    chosen.forEach((g, i) => out.push(buildItem(L, g, k, stats, tg ? tg[i] : null)));
+    chosen.forEach((g, i) => {
+      const it = buildItem(L, g, k, stats, tg ? tg[i] : null);
+      if (it) out.push(it);
+    });
   });
   return out;
 }

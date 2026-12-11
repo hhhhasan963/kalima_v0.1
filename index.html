@@ -9,9 +9,105 @@
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>كلمة · Kalima</title>
+
+    <!-- 1) تحديد الثيم قبل أي رسم. متزامن عمداً (بلا defer) حتى يسبق الرسم الأول. -->
+    <script>
+      (function () {
+        // ماذا نفعل حين لا يوجد أي تفضيل محفوظ (أول تشغيل)؟
+        //   'system' = نتبع وضع النظام (نفس سلوك التطبيق عند عدم اختيار ثيم)
+        //   'dark'   = نبدأ داكناً دائماً، ثم ينتقل التطبيق للفاتح إن كان تفضيله فاتحاً
+        var UNKNOWN = 'system';
+
+        function saved() {
+          try {
+            var t = localStorage.getItem('kalima:theme');
+            if (t) return t; // dark | light | system
+            // احتياط للتشغيل الأول بعد التحديث (قبل أن يُكتب المفتاح الجديد):
+            // نقرأ theme من حالة التقدّم u1s:<uid> (أو u1s للزائر)
+            var uid = null;
+            for (var i = 0; i < localStorage.length; i++) {
+              var k = localStorage.key(i);
+              if (/^sb-.+-auth-token$/.test(k)) {
+                var s = JSON.parse(localStorage.getItem(k));
+                uid = s && s.user && s.user.id;
+                break;
+              }
+            }
+            var raw = localStorage.getItem(uid ? 'u1s:' + uid : 'u1s');
+            if (raw === null) return null; // لا بيانات محفوظة أصلاً (تثبيت جديد): غير معروف
+            var th = JSON.parse(raw).theme;
+            return th === 'dark' || th === 'light' ? th : 'system';
+          } catch (e) {
+            return null; // غير معروف
+          }
+        }
+
+        var t = saved();
+        if (t === null || t === undefined) t = UNKNOWN;
+        var dark =
+          t === 'dark' ||
+          (t !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+
+        var root = document.documentElement;
+        root.setAttribute('data-boot', dark ? 'd' : 'l');
+        // لون شريط الحالة يطابق ما يضبطه التطبيق لاحقاً
+        var m = document.querySelector('meta[name=theme-color]');
+        if (m) m.setAttribute('content', dark ? '#0d2420' : '#1f4d45');
+      })();
+    </script>
+
+    <!-- 2) CSS الشاشة مضمَّن حتى لا ينتظر ملف CSS الخارجي -->
+    <style>
+      html[data-boot='d'] { background: #101a18; }
+      html[data-boot='l'] { background: #eef3f1; }
+      #boot { --bbg: #eef3f1; --bink: #17302b; }
+      html[data-boot='d'] #boot { --bbg: #101a18; --bink: #e6f0ed; }
+
+      .sp{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background-color:var(--bbg);transition:background-color .55s ease .15s}
+      .sp::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#2f726640 0,transparent 55%);transition:opacity .4s}
+      .sp.go{background-color:transparent;pointer-events:none}
+      .sp.go::before{opacity:0}
+      .sp-fly{position:relative;width:min(38vw,152px);aspect-ratio:1;transition:transform .75s cubic-bezier(.55,0,.2,1),opacity .4s}
+      .sp-glow{position:absolute;inset:-28%;border-radius:50%;background:radial-gradient(circle,#f2c94c66 0,#f2c94c00 65%);animation:spGlow 2.2s ease-in-out infinite;transition:opacity .3s}
+      .sp.go .sp-glow{animation:none;opacity:0}
+      .sp-logo{position:relative;width:100%;height:100%;border-radius:23%;overflow:hidden;box-shadow:0 14px 34px #0f332d55;animation:spPop .75s cubic-bezier(.2,1.4,.4,1) both,spFloat 2.2s ease-in-out .75s infinite alternate}
+      .sp.go .sp-logo{animation-play-state:paused;box-shadow:none;transition:box-shadow .4s}
+      .sp-logo img{width:100%;height:100%;display:block}
+      .sp-logo::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffff70 50%,transparent 65%);transform:translateX(-120%);animation:spShine 1s ease .95s both}
+      .sp-tag{position:relative;margin:0;padding:0 24px;text-align:center;font:700 clamp(17px,5vw,22px)/1.5 Cairo,system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;color:var(--bink);animation:spTag .7s ease .55s both;transition:opacity .3s}
+      .sp.go .sp-tag{animation:none;opacity:0}
+      #boot-err{position:absolute;bottom:12%;margin:0;padding:0 24px;text-align:center;font:600 15px/1.6 system-ui,"Noto Sans Arabic",Tahoma,sans-serif;color:var(--bink)}
+      @keyframes spPop{0%{transform:scale(.35) rotate(-8deg);opacity:0}60%{transform:scale(1.08) rotate(2deg);opacity:1}100%{transform:none;opacity:1}}
+      @keyframes spFloat{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+      @keyframes spGlow{0%,100%{transform:scale(.92);opacity:.6}50%{transform:scale(1.08);opacity:1}}
+      @keyframes spShine{to{transform:translateX(120%)}}
+      @keyframes spTag{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+      @media (prefers-reduced-motion:reduce){.sp-logo,.sp-logo::after,.sp-glow,.sp-tag{animation:none}}
+    </style>
   </head>
   <body class="home">
+    <!-- 3) الشاشة نفسها. يحرّكها Splash.jsx ثم يزيلها -->
+    <div id="boot" class="sp" role="img" aria-label="كلمة: تعلّم الإنكليزية كلمة بكلمة">
+      <div class="sp-fly">
+        <span class="sp-glow"></span>
+        <div class="sp-logo"><img src="/logo.svg" width="152" height="152" alt="" /></div>
+      </div>
+      <p class="sp-tag">تعلّم الإنكليزية كلمة بكلمة</p>
+      <p id="boot-err" hidden>تعذّر تشغيل التطبيق. أغلقه وافتحه من جديد.</p>
+    </div>
+
     <div id="root"></div>
+
+    <script>
+      // بداية العدّ لمدة الشاشة، وشبكة أمان إن لم يبدأ JavaScript خلال 15 ثانية
+      window.__bootT = performance.now();
+      setTimeout(function () {
+        if (!window.__appUp) {
+          var e = document.getElementById('boot-err');
+          if (e) e.hidden = false;
+        }
+      }, 15000);
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

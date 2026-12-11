@@ -1,7 +1,7 @@
 {
   "name": "kalima-react",
   "private": true,
-  "version": "0.0.25",
+  "version": "0.0.27",
   "type": "module",
   "scripts": {
     "dev": "node tools/build-bundled.mjs && vite",
@@ -13,7 +13,7 @@
     "build:bundled": "node tools/build-bundled.mjs",
     "cap:sync": "npm run build && cap sync",
     "android": "npm run cap:sync && cap open android",
-    "test": "node --test tests/quiz.test.mjs tests/lessonForm.test.mjs tests/statsView.test.mjs"
+    "test": "node --test tests/quiz.test.mjs tests/lessonForm.test.mjs tests/statsView.test.mjs tests/freshXp.test.mjs tests/keyQuestions.test.mjs"
   },
   "dependencies": {
     "@capacitor-community/text-to-speech": "^8.0.2",

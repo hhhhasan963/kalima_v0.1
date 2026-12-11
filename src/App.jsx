@@ -160,6 +160,10 @@ function Shell() {
     else r.removeAttribute('data-theme');
     const m = document.querySelector('meta[name=theme-color]');
     if (m) m.content = dark ? '#0d2420' : '#1f4d45';
+    // يقرؤه سكربت index.html عند الإقلاع القادم ليظهر #boot بالثيم الصحيح قبل تحميل JavaScript
+    try {
+      localStorage.setItem('kalima:theme', S.theme === 'dark' || S.theme === 'light' ? S.theme : 'system');
+    } catch {}
   }, [S.theme, dark]);
 
   // حجم الخط

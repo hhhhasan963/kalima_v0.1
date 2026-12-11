@@ -24,7 +24,13 @@ export async function initNative() {
   if (!isNative) return;
   try {
     const { SplashScreen } = await import('@capacitor/splash-screen');
-    await SplashScreen.hide();
+    // إطاران: الأول يرسم #boot والثاني يضمن ظهوره على الشاشة. المهلة احتياط إن لم يعمل rAF
+    // (مثلاً إن فُتح التطبيق وهو في الخلفية).
+    await Promise.race([
+      new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+      new Promise((r) => setTimeout(r, 600)),
+    ]);
+    await SplashScreen.hide({ fadeOutDuration: 200 });
   } catch {}
 }
 

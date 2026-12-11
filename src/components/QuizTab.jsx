@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
+import { useLessons } from '../hooks/useLessons.jsx';
 import { Ico } from './Icons.jsx';
-import { SECTIONS, limitsOf, normalizeCfg } from '../lib/quizBank.js';
+import { SECTIONS, limitsOf, normalizeCfg, withDict } from '../lib/quizBank.js';
 import { bestPct } from '../lib/score.js';
 
 const CFG_KEY = 'kalima:v3:quizcfg';
@@ -14,8 +15,10 @@ const loadCfg = () => {
 };
 
 // بطاقة التمرين: يختار الطالب أقسام الاختبار وعدد أسئلة كل قسم (لا تُعرض أي أرقام عن حجم بنك الأسئلة)
-export default function QuizTab({ L, onStart }) {
+export default function QuizTab({ L: L0, onStart }) {
   const { S } = useStore();
+  const { dict } = useLessons();
+  const L = useMemo(() => withDict(L0, dict), [L0, dict]); // الكلمات المفتاحية تحتاج القاموس العام لتأهيلها
   const lim = useMemo(() => limitsOf(L), [L]);
   const [raw, setRaw] = useState(loadCfg);
   const cfg = useMemo(() => normalizeCfg(L, raw), [L, raw]);
@@ -58,7 +61,7 @@ export default function QuizTab({ L, onStart }) {
         })}
       </div>
       <div className="hs">
-        <span>+10 XP لكل إجابة صحيحة</span>
+        <span>+10 XP لكل إجابة صحيحة على سؤال جديد</span>
         {best ? <span>أفضل نتيجة {best}%</span> : null}
       </div>
       <button className="cb" id="go" disabled={!any} onClick={() => onStart(cfg)}>ابدأ التمرين</button>
