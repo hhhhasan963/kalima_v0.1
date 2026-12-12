@@ -36,6 +36,12 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
         
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
       - name: Read app version and rename APK
         id: app_version
         shell: bash
@@ -47,12 +53,6 @@ jobs:
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           cp android/app/build/outputs/apk/debug/app-debug.apk "kalima-${VERSION}.apk"
-
-      - name: Build APK
-        working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
