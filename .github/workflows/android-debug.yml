@@ -1,11 +1,15 @@
-# يبني APK تجريبي (debug) عند كل push إلى main، أو يدوياً من تبويب Actions.
+# يبني APK تجريبي (debug) عند كل push إلى main، أو يدوياً من تبويب Actions،
+# ثم يسمّيه باسم التطبيق ورقم الإصدار (kalima-V0.30.apk) ويرسله إلى تلغرام.
 # الملف الناتج يُنصَّب مباشرة على أي جوال أندرويد (للتجربة فقط، لا يُرفع إلى Google Play).
-name: Android debug APK
+name: Kalima Android APK
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -35,30 +39,38 @@ jobs:
 
       - name: Sync Capacitor
         run: npx cap sync android
-        
+
       - name: Build APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
+      # رقم الإصدار من src/version.js (مثلاً V0.30) ← اسم الملف kalima-V0.30.apk
       - name: Read app version and rename APK
         id: app_version
         shell: bash
         run: |
-          VERSION=$(grep -oE "V[0-9]+\\.[0-9]+" src/version.js | head -n 1)
+          VERSION=$(grep -oE 'V[0-9]+\.[0-9]+' src/version.js | head -n 1)
           if [ -z "$VERSION" ]; then
-            echo "لم أتمكن من استخراج رقم الإصدار من src/version.js"
+            echo "::error::لم أتمكن من استخراج رقم الإصدار من src/version.js"
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           cp android/app/build/outputs/apk/debug/app-debug.apk "kalima-${VERSION}.apk"
+          ls -l "kalima-${VERSION}.apk"
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: kalima-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: kalima-${{ steps.app_version.outputs.version }}
+          path: kalima-${{ steps.app_version.outputs.version }}.apk
+          if-no-files-found: error
           retention-days: 30
+
+      # الإرسال إلى تلغرام. الـAPK محفوظ في Artifacts أعلاه حتى لو فشل هذا.
+      # يعيد المحاولة عند أعطال الشبكة (منها Connection reset)، ويتوقف فوراً عند خطأ لا تنفع فيه الإعادة
+      # (توكن أو chat id خاطئ، أو ملف أكبر من حد البوت 50MB) ويعرض ردّ تلغرام ليُعرف السبب.
       - name: Send APK to Telegram
         shell: bash
         env:
@@ -67,15 +79,50 @@ jobs:
           APK_FILE: kalima-${{ steps.app_version.outputs.version }}.apk
           APP_VERSION: ${{ steps.app_version.outputs.version }}
         run: |
-          set -e
+          set -u -o pipefail
 
           if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
-            echo "يجب إضافة TELEGRAM_BOT_TOKEN و TELEGRAM_CHAT_ID إلى Secrets."
+            echo "::error::يجب إضافة TELEGRAM_BOT_TOKEN و TELEGRAM_CHAT_ID إلى Secrets."
             exit 1
           fi
 
-          curl --fail --silent --show-error \
-            -F "chat_id=${TELEGRAM_CHAT_ID}" \
-            -F "caption=علاماتي لايت - ${APP_VERSION}" \
-            -F "document=@${APK_FILE};type=application/vnd.android.package-archive" \
-            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument"
+          SIZE=$(stat -c%s "$APK_FILE")
+          echo "الملف: $APK_FILE ($((SIZE / 1024)) KB)"
+          if [ "$SIZE" -gt 52428800 ]; then
+            echo "::error::الملف أكبر من 50MB، وهذا حد رفع الملفات لبوتات تلغرام."
+            exit 1
+          fi
+
+          CAPTION="كلمة - ${APP_VERSION}"
+          MAX=5
+
+          for attempt in $(seq 1 "$MAX"); do
+            echo "المحاولة $attempt من $MAX ..."
+            rm -f resp.json
+            # -4: IPv4 فقط (مسارات IPv6 من مشغّلات GitHub قد تُقطع)، والمهل تمنع التعليق
+            CODE=$(curl -4 -sS --connect-timeout 20 --max-time 300 \
+              -o resp.json -w '%{http_code}' \
+              -F "chat_id=${TELEGRAM_CHAT_ID}" \
+              -F "caption=${CAPTION}" \
+              -F "document=@${APK_FILE};type=application/vnd.android.package-archive" \
+              "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument") && RC=0 || RC=$?
+
+            if [ "$RC" -eq 0 ] && [ "$CODE" = "200" ]; then
+              echo "✓ أُرسل إلى تلغرام: $CAPTION"
+              exit 0
+            fi
+
+            echo "curl=$RC http=${CODE:-؟}"
+            [ -s resp.json ] && cat resp.json && echo
+
+            # خطأ من تلغرام نفسه لا تنفع فيه الإعادة (ما عدا 429: انتظر وأعد)
+            if [ "$RC" -eq 0 ] && [[ "$CODE" == 4* ]] && [ "$CODE" != "429" ]; then
+              echo "::error::رفض تلغرام الطلب (http $CODE). راجع الردّ أعلاه: غالباً التوكن أو chat id غير صحيح، أو لم تبدأ محادثة مع البوت."
+              exit 1
+            fi
+
+            [ "$attempt" -lt "$MAX" ] && sleep $((attempt * 10))
+          done
+
+          echo "::error::تعذّر الإرسال إلى تلغرام بعد $MAX محاولات (مشكلة شبكة). الـAPK متاح في Artifacts."
+          exit 1
