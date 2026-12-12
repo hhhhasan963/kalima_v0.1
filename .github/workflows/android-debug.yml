@@ -35,6 +35,18 @@ jobs:
 
       - name: Sync Capacitor
         run: npx cap sync android
+        
+      - name: Read app version and rename APK
+        id: app_version
+        shell: bash
+        run: |
+          VERSION=$(grep -oE "V[0-9]+\\.[0-9]+" src/version.js | head -n 1)
+          if [ -z "$VERSION" ]; then
+            echo "لم أتمكن من استخراج رقم الإصدار من src/version.js"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "kalima-${VERSION}.apk"
 
       - name: Build APK
         working-directory: android
@@ -47,3 +59,23 @@ jobs:
           name: kalima-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+      - name: Send APK to Telegram
+        shell: bash
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          APK_FILE: kalima-${{ steps.app_version.outputs.version }}.apk
+          APP_VERSION: ${{ steps.app_version.outputs.version }}
+        run: |
+          set -e
+
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
+            echo "يجب إضافة TELEGRAM_BOT_TOKEN و TELEGRAM_CHAT_ID إلى Secrets."
+            exit 1
+          fi
+
+          curl --fail --silent --show-error \
+            -F "chat_id=${TELEGRAM_CHAT_ID}" \
+            -F "caption=علاماتي لايت - ${APP_VERSION}" \
+            -F "document=@${APK_FILE};type=application/vnd.android.package-archive" \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument"
