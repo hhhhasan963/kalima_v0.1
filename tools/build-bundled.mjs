@@ -1,6 +1,9 @@
 #!/usr/bin/env node
-// يولّد src/data/lessons.generated.js من ملفات content/*.json (الدروس + dictionary.json):
-// يُضمَّن الدرس الأول من كل كتاب في كل الصفوف (نسخة احتياطية لأول تشغيل بلا إنترنت)، والقاموس كاملاً.
+// يولّد src/data/lessons.generated.js من ملفات content/*.json (الدروس + dictionary.json) لتُضمَّن في التطبيق:
+//   LESSONS = الدرس الأول من كل كتاب في كل الصفوف، بنصه وأسئلته كاملاً
+//   STUBS   = بقية الدروس بعناوينها فقط (مقفلة)، ليراها الزائر في القائمة حتى بلا إنترنت
+//   DICT    = القاموس
+// والباقي يُنزَّل من Supabase بعد التثبيت.
 //   npm run build:bundled      ← شغّله بعد أي تعديل على ملفات content/
 // (الأمر dev/build يشغّله تلقائياً قبل البناء: انظر package.json)
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
@@ -80,12 +83,28 @@ out.forEach((l) => {
 });
 const bundled = Object.values(firstOf);
 
+// بقية الدروس: العنوان وبيانات الترتيب فقط (نفس شكل الدرس المقفل القادم من الخادم)
+const firstIds = new Set(bundled.map((l) => l.id));
+const stubs = out
+  .filter((l) => !firstIds.has(l.id))
+  .map(({ id, grade, book, unit, type, kind, label, short, t, a, access, rev }) => ({
+    id, grade, book, unit, type, kind, label, short, t, a,
+    SS: [], Q: [], QB: [], K: [], W: {},
+    free: false, access: access === 'closed' ? 'closed' : 'members', locked: true, rev,
+  }));
+
+// تنبيه: الدرس المضمّن كاملاً يظهر نصه لمن يفكّ حزمة التطبيق، فيجب أن يكون مفتوحاً للزائر
+bundled
+  .filter((l) => !l.free)
+  .forEach((l) => console.warn(`⚠ ${l.id} مضمَّن كاملاً داخل التطبيق لكنه ليس مفتوحاً للزائر (access = ${l.access}): نصه ظاهر لمن يفكّ الحزمة. اجعله free في ملفه، أو لا تضمّنه.`));
+
 const dictFile = join(dir, 'dictionary.json');
 const dict = existsSync(dictFile) ? JSON.parse(readFileSync(dictFile, 'utf8')) : {};
 
 const js =
   '// ملف مولَّد تلقائياً من content/*.json بالأمر: npm run build:bundled — لا تعدّله يدوياً\n' +
-  '// يُضمَّن الدرس الأول من كل كتاب في كل الصفوف (نسخة احتياطية لأول تشغيل بلا إنترنت)، والبقية تأتي من Supabase\nexport const LESSONS = ' + JSON.stringify(bundled) + ';\n' +
+  '// LESSONS: الدرس الأول من كل كتاب بنصه كاملاً · STUBS: بقية الدروس بعناوينها فقط (مقفلة) · والبقية تأتي من Supabase\nexport const LESSONS = ' + JSON.stringify(bundled) + ';\n' +
+  'export const STUBS = ' + JSON.stringify(stubs) + ';\n' +
   'export const DICT = ' + JSON.stringify(dict) + ';\n';
 writeFileSync(join(root, 'src/data/lessons.generated.js'), js);
-console.log(`✓ ${bundled.length} درساً مضمّناً من ${out.length} + ${Object.keys(dict).length} كلمة في القاموس ← src/data/lessons.generated.js (${(js.length / 1024).toFixed(0)} KB)`);
+console.log(`✓ ${bundled.length} درساً مضمّناً كاملاً + ${stubs.length} عنوان مقفل (من ${out.length}) + ${Object.keys(dict).length} كلمة في القاموس ← src/data/lessons.generated.js (${(js.length / 1024).toFixed(0)} KB)`);

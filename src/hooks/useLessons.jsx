@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { BUNDLED, BUNDLED_CATALOG } from '../data/bundled.js';
+import { bundledLessonsFor } from '../lib/bundledLessons.js';
 import {
   canEnterGrade,
   purgeLegacyCache,
@@ -43,13 +44,6 @@ function mergedDict(base, lessons) {
   return d;
 }
 
-// الدرس الأول من كل كتاب في الصف (نسخة احتياطية). الزائر لا يرى نص غير المفتوح منها
-function bundledFor(audience, grade) {
-  const own = BUNDLED.lessons.filter((l) => l.grade === grade);
-  if (audience === 'user') return own;
-  return own.map((l) => (l.free ? l : { ...l, SS: [], Q: [], W: {}, locked: true }));
-}
-
 function initial(audience, grade) {
   const dict = (readDictCache() || {}).dict || BUNDLED.dict;
   if (!grade) return { grade: null, lessons: [], dict, source: 'none' };
@@ -58,7 +52,7 @@ function initial(audience, grade) {
     const b = validateBundle({ lessons: c.lessons });
     if (b.lessons.some((l) => !l.locked)) return { grade, lessons: b.lessons, dict, source: 'cache' };
   }
-  return { grade, lessons: bundledFor(audience, grade), dict, source: 'bundled' };
+  return { grade, lessons: bundledLessonsFor(BUNDLED, audience, grade), dict, source: 'bundled' };
 }
 
 const initialCatalog = () => (readCatalogCache() || {}).data || BUNDLED_CATALOG;
