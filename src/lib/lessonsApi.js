@@ -2,21 +2,12 @@ import { supabase } from './supabase.js';
 import { readJSON, writeJSON } from './storage.js';
 import { LESSON_KINDS, compareLessons, defaultLabel, defaultShort, lessonKey, lessonKindOf } from './lessonFile.js';
 
-// ذاكرة المتصفح (V1.01): كل درس يُحفظ مع رقم تعديله (rev). نسخة الزائر والمسجّل منفصلتان
-// حتى لا يرى الزائر دروساً كانت محفوظة لمستخدم مسجّل.
+// ذاكرة الجهاز: كل درس يُحفظ مع رقم تعديله (rev). نسخة الزائر والمسجّل منفصلتان
+// حتى لا يرى الزائر دروساً محفوظة لمستخدم مسجّل.
 const CAT_KEY = 'kalima:v2:catalog';
 const DICT_KEY = 'kalima:v2:dict';
 const lessonsKey = (g, audience) => 'kalima:v2:lessons:' + g + ':' + audience;
 const isStr = (x) => typeof x === 'string' && x.length > 0;
-
-// يحذف نسخ الإصدار V1.00 المحفوظة (صيغة قديمة) لتوفير المساحة
-export function purgeLegacyCache() {
-  try {
-    Object.keys(localStorage)
-      .filter((k) => k === 'kalima:catalog' || k.startsWith('kalima:lessons:'))
-      .forEach((k) => localStorage.removeItem(k));
-  } catch {}
-}
 
 export function readCatalogCache() {
   const c = readJSON(CAT_KEY);
@@ -33,11 +24,11 @@ export function readLessonsCache(grade, audience = 'user') {
 
 function validateCatalog(raw) {
   const ACCESS = ['open', 'members', 'closed'];
-  // قفل الصف: open للجميع · members للمسجّلين فقط · closed «قريباً». الخادم القديم يرسل available فقط (true ← open، false ← closed)
+  // قفل الصف: open للجميع · members للمسجّلين فقط · closed «قريباً» (وأي قيمة غير معروفة تُعامل كـ closed)
   const grades = (raw && Array.isArray(raw.grades) ? raw.grades : []).filter(
     (g) => g && isStr(g.id) && isStr(g.title)
   ).map((g) => {
-    const access = ACCESS.includes(g.access) ? g.access : g.available ? 'open' : 'closed';
+    const access = ACCESS.includes(g.access) ? g.access : 'closed';
     return { ...g, access, available: access !== 'closed', order: Number.isFinite(g.order) ? g.order : 0 };
   });
   const books = (raw && Array.isArray(raw.books) ? raw.books : []).filter(
@@ -112,7 +103,7 @@ export function validateBundle(raw) {
       problems.push(where + ': بيانات الدرس ناقصة');
       continue;
     }
-    // رقم الوحدة ونوع الدرس (u/f/s/r): من type إن وُجد، وإلا من unit القديم (x.5 = مراجعة) أو من المعرّف
+    // رقم الوحدة ونوع الدرس (u/f/s/r)
     const { unitNo, type } = lessonKey(l);
     const base = {
       ...l,

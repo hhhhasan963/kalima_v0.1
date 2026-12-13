@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// يزيد رقم الإصدار: V1.00 ← V1.01 ← V1.02 ... (و V1.99 ← V2.00)
-// ويحدّث src/version.js و package.json (V1.05 ↔ 1.0.5)
+// يزيد رقم الإصدار: V0.30 ← V0.31 ... (و V0.99 ← V1.00)
+// ويحدّث src/version.js و package.json (V0.31 ↔ 0.0.31)
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const file = 'src/version.js';

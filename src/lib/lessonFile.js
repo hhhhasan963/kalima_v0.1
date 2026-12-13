@@ -3,7 +3,6 @@
 // اسم الملف:  G{الصف}[-الفرع]-{الكتاب}-U{الوحدة}[نوع].json   (الفرع للصفوف ذات الفرع: G11-SCIENCE-SB-U1.json)
 //   G9-SB-U6.json   درس الوحدة (u)            G9-SB-U6F.json  Focus on (f)
 //   G9-SB-U6S.json  Stories Around the World (s)   G9-SB-U6R.json  مراجعة أو اختبار تقدّم بعد الوحدة 6 (r)
-//   (الاسم القديم G9-SB-U6.5.json ما زال مقبولاً ويعني U6R)
 // ويجب أن يطابق grade و stream و book و unit و type داخل الملف.
 
 const SUPPORTED_SCHEMAS = [2, 3];
@@ -13,33 +12,30 @@ const ID_RE = /^[A-Za-z0-9_.:-]{1,40}$/;
 const SUPPORTED_SUBJECTS = ['english'];
 const FILE_NAME_HELP =
   'اسم الملف بالصيغة G9-SB-U13.json (الصف-الكتاب-الوحدة)، وللأنواع الأخرى حرف بعد الرقم: U6F (Focus on) · U6S (Stories Around the World) · U6R (مراجعة أو اختبار تقدّم)، وللصف ذي الفرع G11-SCIENCE-SB-U1.json';
-const FILE_NAME_RE = /^G(\d{1,2})(?:-([A-Z]{3,20}))?-([A-Z]{2,4})-U(\d{1,2})(?:([FSR])|(\.5))?\.json$/i;
+const FILE_NAME_RE = /^G(\d{1,2})(?:-([A-Z]{3,20}))?-([A-Z]{2,4})-U(\d{1,2})([FSR])?\.json$/i;
 
 // ====== أنواع الدروس وترتيبها ======
 // داخل كل وحدة (رقمها n) يأتي: u درس الوحدة الأساسي ← f «Focus on» ← s «Stories Around the World»
 // ← r مراجعة (كتاب الطالب) أو اختبار تقدّم (كتاب النشاط). unit = رقم الوحدة التي يتبعها الدرس، وtype = نوعه.
-// الصيغة القديمة (مراجعة = unit بالرقم x.5 وبلا type) ما زالت تُقرأ وتُعامل كنوع r بعد الوحدة x.
 const LESSON_TYPES = ['u', 'f', 's', 'r'];
 const TYPE_RANK = { u: 0, f: 1, s: 2, r: 3 };
 export const TYPE_NAMES = { u: 'درس الوحدة', f: 'Focus on', s: 'Stories Around the World', r: 'مراجعة / اختبار تقدّم' };
 export const LESSON_KINDS = ['unit', 'focus', 'stories', 'review', 'test'];
-// هل قاعدة البيانات تدعم الأنواع الجديدة (عمود lessons.type ودوال الاستيراد والقراءة المحدّثة)؟
-// true بعد ترحيل القاعدة (طُبّق في V0.14). لو أُعيدت إلى false يُمنع رفع f و s و r (كانت ستستبدل درس الوحدة نفسه).
-export const DB_SUPPORTS_LESSON_TYPES = true;
 
 const isStr = (x) => typeof x === 'string' && x.trim().length > 0;
 
-// معرّف الدرس (g9-sb-6 · g9-sb-6f · g9-sb-6_5) ← رقم الوحدة والنوع. «_5» هو المعرّف القديم لدرس المراجعة.
+// معرّف الدرس (g9-sb-6 · g9-sb-6f · g9-sb-6r) ← رقم الوحدة والنوع
 function parseLessonId(id) {
-  const m = /-(\d+)(_5|[fsr])?$/.exec(String(id || ''));
-  return m ? { unitNo: parseInt(m[1], 10), type: m[2] === '_5' ? 'r' : m[2] || 'u' } : null;
+  const m = /-(\d+)([fsr])?$/.exec(String(id || ''));
+  return m ? { unitNo: parseInt(m[1], 10), type: m[2] || 'u' } : null;
 }
 
 // رقم الوحدة ونوع الدرس لأي كائن درس (ملف أو صف من القاعدة أو درس محمَّل): من type و unit، وإلا من المعرّف.
+// القاعدة قد ترسل unit بكسر لغير درس الوحدة (x.5 · x.1 · x.2) مع type، فنأخذ الجزء الصحيح.
 export function lessonKey(o) {
   const x = o || {};
   const hasType = LESSON_TYPES.includes(x.type);
-  if (Number.isFinite(x.unit)) return { unitNo: Math.floor(x.unit), type: hasType ? x.type : Number.isInteger(x.unit) ? 'u' : 'r' };
+  if (Number.isFinite(x.unit)) return { unitNo: Math.floor(x.unit), type: hasType ? x.type : 'u' };
   const p = parseLessonId(x.id);
   if (p) return { unitNo: p.unitNo, type: hasType ? x.type : p.type };
   return { unitNo: 0, type: hasType ? x.type : 'u' };
@@ -50,7 +46,7 @@ export const lessonKindOf = (o) => {
   return t === 'u' ? 'unit' : t === 'f' ? 'focus' : t === 's' ? 'stories' : String((o && (o.book || o.bookCode)) || '').toLowerCase().endsWith('wb') ? 'test' : 'review';
 };
 
-// ترتيب الدروس: الكتاب ← رقم الوحدة ← النوع (u ثم f ثم s ثم r). يعمل على الدروس الجديدة والقديمة معاً.
+// ترتيب الدروس: الكتاب ← رقم الوحدة ← النوع (u ثم f ثم s ثم r)
 export function compareLessons(a, b) {
   const ka = lessonKey(a);
   const kb = lessonKey(b);
@@ -78,27 +74,17 @@ export function defaultShort(type, book, unitNo, n) {
 
 // معرّف الدرس في القاعدة (نفس قاعدة الدالتين import_lesson و teacher_import_lesson: معرّف الصف ثم الكتاب ثم الوحدة)
 // الصف يُحدَّد بـ(المادة، الرقم، الفرع) فمعرّفه g9 أو english-g11-science، ومعرّف الدرس مثل english-g11-science-sb-1
-//   قاعدة قديمة: g9-sb-6 · وللمراجعة g9-sb-6_5     ·     قاعدة تدعم الأنواع: g9-sb-6 · g9-sb-6f · g9-sb-6s · g9-sb-6r
+//   g9-sb-6 · g9-sb-6f · g9-sb-6s · g9-sb-6r
 export function lessonIdOf(o) {
   const gid = gradeIdOf(o.grade, o.stream || null, String(o.subject || 'english').toLowerCase());
-  const book = String(o.book).toLowerCase();
-  if (DB_SUPPORTS_LESSON_TYPES) {
-    const { unitNo, type } = lessonKey(o);
-    return `${gid}-${book}-${unitNo}${type === 'u' ? '' : type}`;
-  }
-  const u = Number.isInteger(o.unit) ? String(o.unit) : String(o.unit).replace('.', '_');
-  return `${gid}-${book}-${u}`;
+  const { unitNo, type } = lessonKey(o);
+  return `${gid}-${String(o.book).toLowerCase()}-${unitNo}${type === 'u' ? '' : type}`;
 }
 
-// الحمولة المرسلة إلى القاعدة: قاعدة تدعم الأنواع ← الصيغة الجديدة دائماً (تُحوَّل مراجعة x.5 القديمة إلى unit=x و type=r)؛
-// قاعدة قديمة ← بلا type (لا تعرفه): درس الوحدة كما هو، والمراجعة القديمة x.5 كما هي.
+// الحمولة المرسلة إلى القاعدة: unit رقم الوحدة (عدد صحيح) + type نوع الدرس
 export function toDbPayload(o) {
-  if (DB_SUPPORTS_LESSON_TYPES) {
-    const { unitNo, type } = lessonKey(o);
-    return { ...o, unit: unitNo, type };
-  }
-  const { type, ...rest } = o; // eslint-disable-line no-unused-vars
-  return rest;
+  const { unitNo, type } = lessonKey(o);
+  return { ...o, unit: unitNo, type };
 }
 
 // اسم الملف الصحيح لدرس (للتحميل). الفرع يُضاف للصفوف ذات الفرع حتى لا يتعارض ملفا العلمي والأدبي
@@ -110,7 +96,7 @@ export const fileNameFor = (o) => {
 export function parseFileName(name) {
   const m = FILE_NAME_RE.exec(name || '');
   if (!m) return null;
-  return { grade: parseInt(m[1], 10), stream: m[2] ? m[2].toLowerCase() : null, book: m[3].toLowerCase(), unit: parseInt(m[4], 10), type: m[5] ? m[5].toLowerCase() : m[6] ? 'r' : 'u' };
+  return { grade: parseInt(m[1], 10), stream: m[2] ? m[2].toLowerCase() : null, book: m[3].toLowerCase(), unit: parseInt(m[4], 10), type: m[5] ? m[5].toLowerCase() : 'u' };
 }
 
 // يطابق اسم الملف مع محتواه
@@ -180,13 +166,7 @@ export function validateLesson(o) {
   if (!Number.isInteger(o.grade)) errs.push('grade مطلوب ويجب أن يكون رقماً صحيحاً (مثل 9)');
   if (!isStr(o.book) || !/^[a-z]{2,4}$/i.test(o.book)) errs.push('book مطلوب (مثل "sb" أو "wb")');
   if (o.type !== undefined && !LESSON_TYPES.includes(o.type)) errs.push('type يجب أن يكون "u" أو "f" أو "s" أو "r" (' + LESSON_TYPES.map((t) => t + ' = ' + TYPE_NAMES[t]).join(' · ') + ')');
-  if (typeof o.unit !== 'number' || !isFinite(o.unit)) errs.push('unit مطلوب ويجب أن يكون رقماً (رقم الوحدة، مثل 4)');
-  else if (LESSON_TYPES.includes(o.type)) {
-    // الصيغة الجديدة: unit رقم صحيح هو الوحدة التي يتبعها الدرس، و type نوعه
-    if (!Number.isInteger(o.unit) || o.unit < 1) errs.push('unit: رقم الوحدة التي يتبعها الدرس، عدد صحيح (مثل 6). لا يُكتب 6.5 مع type');
-    else if (!DB_SUPPORTS_LESSON_TYPES && o.type !== 'u')
-      errs.push(`نوع الدرس «${TYPE_NAMES[o.type]}» غير مفعّل في قاعدة البيانات بعد (يلزم ترحيل القاعدة أولاً)، فلا يُرفع الآن حتى لا يستبدل درساً آخر`);
-  } else if (o.unit <= 0 || o.unit * 2 !== Math.round(o.unit * 2)) errs.push('unit: الأرقام المسموحة 4 أو 6.5 (نصف وحدة فقط، وهي الصيغة القديمة للمراجعة)');
+  if (!Number.isInteger(o.unit) || o.unit < 1) errs.push('unit مطلوب: رقم الوحدة التي يتبعها الدرس، عدد صحيح (مثل 4). لا يُكتب 6.5، والنوع يُحدَّد بـ type');
   if (o.label !== undefined && o.label !== null && !isStr(o.label)) errs.push('label يجب أن يكون نصاً');
   if (o.access !== undefined && !['open', 'members', 'closed'].includes(o.access)) errs.push('access يجب أن تكون open أو members أو closed');
   if (!isStr(o.title)) errs.push('title مطلوب');

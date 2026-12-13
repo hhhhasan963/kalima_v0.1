@@ -24,7 +24,7 @@ export default function ReadPlayer() {
     const f = (e) => e.key === 'Escape' && sp.stop();
     window.addEventListener('keydown', f);
     return () => window.removeEventListener('keydown', f);
-  }, [!!r]); // eslint-disable-line
+  }, [!!r]);
 
   const n = r ? r.end - r.from + 1 : 0;
   const cur = r ? Math.min(n, r.i - r.from + 1) : 0;

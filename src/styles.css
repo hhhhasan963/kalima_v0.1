@@ -128,7 +128,6 @@ header{margin:12px 12px 0;border-radius:20px;padding:22px 16px 26px}
 .btn.p{border-bottom:4px solid #0f332d}
 .opt{border-bottom-width:4px}
 .opt.pk{border-color:#1c8fd6;background:#1c8fd61f}
-/* (حُذفت قاعدة .home القديمة: كانت تُطبَّق على body.home فتزيح الصفحة 24px/16px) */
 .home h3{margin:10px 0 0;font-size:22px}
 .mu{color:var(--mut);margin:0;font-size:15px}
 .hi{width:78px;height:78px;margin:0 auto;border-radius:50%;background:var(--chalk);display:grid;place-items:center;font-size:36px;box-shadow:0 6px 0 #c9a21f}

@@ -36,7 +36,7 @@ export default function QuizOverlay({ L: L0, cfg, backTick, onClose, onFinish })
 
   useEffect(() => {
     if (!n) onClose(); // درس بلا أسئلة تصلح للأقسام المختارة
-  }, []); // eslint-disable-line
+  }, []);
 
   // زر الرجوع في الجهاز يفتح سؤال «تريد الخروج؟»
   const firstTick = useRef(backTick);
@@ -44,7 +44,7 @@ export default function QuizOverlay({ L: L0, cfg, backTick, onClose, onFinish })
     if (backTick === firstTick.current) return;
     if (showMist) setShowMist(false); // الرجوع من صفحة الأخطاء ← الملخص
     else setExit(true);
-  }, [backTick]); // eslint-disable-line
+  }, [backTick]);
 
   if (!n) return null;
   const q = items[Math.min(i, n - 1)];

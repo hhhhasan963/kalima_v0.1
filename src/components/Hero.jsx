@@ -111,7 +111,7 @@ export default function Hero({ tag: Tag = 'div', back = true, title, sig = '', c
       const sp = ht.firstChild;
       if (sp && sp.style) sp.style.webkitLineClamp = p > 0.6 ? 2 : 8;
     }
-  }, []); // eslint-disable-line
+  }, []);
 
   const measure = useCallback(() => {
     const h = ref.current;
@@ -161,7 +161,7 @@ export default function Hero({ tag: Tag = 'div', back = true, title, sig = '', c
       hl.style.display = 'none';
     }
     upd();
-  }, [upd]); // eslint-disable-line
+  }, [upd]);
 
   // إعادة القياس عند تغيّر الصفحة أو المحتوى
   useEffect(() => {

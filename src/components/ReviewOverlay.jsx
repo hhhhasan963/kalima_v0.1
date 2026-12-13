@@ -36,7 +36,7 @@ export default function ReviewOverlay({ backTick, onClose, onFinish }) {
       sp.stop();
       onClose();
     }
-  }, [backTick]); // eslint-disable-line
+  }, [backTick]);
 
   // جملة تحوي الكلمة بحدود الكلمة: لا تطابق «is» كلمة «praised»
   const sentenceOf = (w) => {

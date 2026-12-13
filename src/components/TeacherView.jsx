@@ -81,7 +81,7 @@ function LessonManager({ onChanged }) {
     const { data, error } = await supabase.rpc('teacher_export_lesson', { p_id: id });
     setBusy('');
     if (error) return toast(uploadError(error));
-    const file = toDbPayload(data); // الملف المحمَّل بالصيغة الصحيحة: unit عدد صحيح + type (القاعدة تصدّر غير درس الوحدة بصيغة قديمة لحماية التطبيقات القديمة)
+    const file = toDbPayload(data); // الملف المحمَّل: unit عدد صحيح + type (القاعدة تصدّر لغير درس الوحدة unit بكسر)
     const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);

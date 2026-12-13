@@ -22,7 +22,7 @@ export default function QuizTab({ L: L0, onStart }) {
   const lim = useMemo(() => limitsOf(L), [L]);
   const [raw, setRaw] = useState(loadCfg);
   const cfg = useMemo(() => normalizeCfg(L, raw), [L, raw]);
-  const best = bestPct(S, L);
+  const best = bestPct(S, L.id);
   const secs = SECTIONS.filter((s) => lim[s.k].avail > 0);
   const any = secs.some((s) => cfg[s.k].on);
 

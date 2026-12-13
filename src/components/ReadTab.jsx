@@ -46,7 +46,7 @@ function useOnceHint(active) {
       localStorage.setItem('u_hint', '1');
     } catch {}
   }, [active, seen]);
-  // المؤقّت في تأثير مستقل: تغيّر seen أعلاه كان يُنظّف المؤقّت قبل أن ينتهي فيبقى التلميح ظاهراً للأبد
+  // المؤقّت في تأثير مستقل: لو وُضع في التأثير أعلاه لنُظّف عند تغيّر seen قبل أن ينتهي فيبقى التلميح ظاهراً للأبد
   useEffect(() => {
     if (!show) return;
     const id = setTimeout(() => setShow(false), 6000);

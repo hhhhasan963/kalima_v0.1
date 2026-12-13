@@ -5,7 +5,7 @@ const AuthContext = createContext(null);
 const GUEST_KEY = 'kalima:guest';
 
 // المستخدم المحفوظ على الجهاز (من جلسة supabase-js في localStorage). نقرؤه فوراً بلا شبكة.
-// يُستعمل هكذا: (1) نفتح التطبيق مباشرة من النسخة المحلية دون انتظار المصادقة، (2) بلا إنترنت وبجلسة منتهية يبقى التطبيق يعمل.
+// يُستعمل لأمرين: (1) نفتح التطبيق مباشرة من النسخة المحلية دون انتظار المصادقة، (2) بلا إنترنت وبجلسة منتهية يبقى التطبيق يعمل.
 // عند عودة الاتصال يجدّد supabase-js الجلسة تلقائياً.
 function storedUser() {
   try {
@@ -19,7 +19,7 @@ function storedUser() {
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(undefined); // undefined = لم يُحسم بعد
   // مستخدم محفوظ ← نفتح التطبيق فوراً. السبب: عند وجود جلسة منتهية الصلاحية وبلا إنترنت تنتظر getSession() إعادات محاولة تجديد
-  // الرمز حتى 30 ثانية (AUTO_REFRESH_TICK_DURATION_MS في supabase-js)، فكانت شاشة «جارٍ التحميل» تعلق هذه المدة.
+  // الرمز حتى 30 ثانية (AUTO_REFRESH_TICK_DURATION_MS في supabase-js)، فلو انتظرناها لعلقت شاشة «جارٍ التحميل» هذه المدة.
   const [offlineUser, setOfflineUser] = useState(() => (supabase ? storedUser() : null));
   const [authReady, setAuthReady] = useState(false); // انتهى getSession فعلاً (يُستعمل لعرض «غير متصل» بدقة)
   const [recovery, setRecovery] = useState(startedAsRecovery); // يفتح شاشة «كلمة مرور جديدة»

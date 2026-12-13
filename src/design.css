@@ -1,4 +1,4 @@
-/* ===== نظام التصميم V0.01: خط Cairo + أيقونات SVG + أحجام لمس (منقول من نسخة PWA) ===== */
+/* ===== نظام التصميم: خط Cairo + أيقونات SVG + أحجام لمس ===== */
 /* ===== نظام التصميم: خطوط، ألوان، أحجام لمس ===== */
 @font-face{font-family:Cairo;font-weight:200 1000;font-display:swap;src:url(./assets/Cairo.woff) format("woff")}
 /* Cairo للحروف العربية فقط (unicode-range): يُضاف في بداية كل قائمة خطوط غير Cairo فيُرسم العربي بـ Cairo دائماً ويبقى اللاتيني بخطه */

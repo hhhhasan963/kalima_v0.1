@@ -11,8 +11,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkFileName, compareLessons, defaultLabel, defaultShort, lessonIdOf, lessonKey, gradeIdOf, lessonKindOf, parseFileName, validateLesson } from '../src/lib/lessonFile.js';
 
-// أسئلة الدرس: الصيغة المسطّحة القديمة ← Q فقط. صيغة schema 3 (مجموعات بصيغ) ← QB (البنك) و K (الكلمات المفتاحية)،
-// و Q = أول صيغة من كل مجموعة فهم نص (للتوافق مع أي نسخة قديمة من التطبيق). نفس ما تعيده get_lessons_by_ids في القاعدة.
+// أسئلة الدرس: schema 2 (أسئلة مسطّحة) ← Q فقط. schema 3 (مجموعات بصيغ) ← QB (البنك) و K (الكلمات المفتاحية)،
+// و Q = أول صيغة من كل مجموعة فهم نص. نفس ما تعيده get_lessons_by_ids في القاعدة.
 function questionFields(o) {
   const qs = o.questions || [];
   const hasGroups = qs.some((q) => q && Array.isArray(q.variants)) || (o.keywords || []).length > 0;
@@ -28,7 +28,7 @@ function questionFields(o) {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = join(root, 'content');
-// ملفات الدروس بأي نوع: G9-SB-U6.json · U6F · U6S · U6R (والقديم U6.5)
+// ملفات الدروس بأي نوع: G9-SB-U6.json · U6F · U6S · U6R
 const files = readdirSync(dir).filter((f) => parseFileName(f) !== null);
 
 const lessons = [];

@@ -5,17 +5,16 @@ import {
   DEVICE_ONLY,
   fetchProgress,
   mergeProgress,
-  migrateLegacy,
   rollStreak,
   sanitizeRemote,
   saveProgress,
 } from '../lib/progressApi.js';
 
-// مفاتيح النسخة القديمة (قبل تسجيل الدخول). عند أول دخول يُنقل هذا التقدم إلى الحساب.
-const LEGACY_S = 'u1s';
-const LEGACY_W = 'u1w';
+// مفاتيح تقدّم الزائر (بلا حساب). عند أول تسجيل دخول يُنقل هذا التقدّم إلى الحساب مرة واحدة.
+const GUEST_S = 'u1s';
+const GUEST_W = 'u1w';
 const keysFor = (uid) =>
-  uid ? { S: 'u1s:' + uid, W: 'u1w:' + uid, D: 'u1d:' + uid } : { S: LEGACY_S, W: LEGACY_W, D: null };
+  uid ? { S: 'u1s:' + uid, W: 'u1w:' + uid, D: 'u1d:' + uid } : { S: GUEST_S, W: GUEST_W, D: null };
 
 const DEFAULTS = { xp: 0, st: 0, d: '', mute: false };
 const PUSH_DELAY = 2500; // نجمّع التغييرات ونرسلها دفعة واحدة (يوفر حدود الكتابة المجانية)
@@ -27,13 +26,13 @@ function loadLocal(uid) {
   if (!Array.isArray(saved)) saved = [];
   let dirty = uid ? localStorage.getItem(k.D) === '1' : false;
 
-  // نقل تقدم ما قبل تسجيل الدخول إلى هذا الحساب (مرة واحدة)
+  // نقل تقدّم الزائر إلى هذا الحساب (مرة واحدة)
   if (uid) {
-    const lS = readJSON(LEGACY_S, null);
-    const lW = readJSON(LEGACY_W, null);
-    if (lS || lW) {
-      const legacy = { S: { ...DEFAULTS, ...(lS || {}) }, saved: Array.isArray(lW) ? lW : [] };
-      const m = mergeProgress(legacy, { S, saved });
+    const gS = readJSON(GUEST_S, null);
+    const gW = readJSON(GUEST_W, null);
+    if (gS || gW) {
+      const guest = { S: { ...DEFAULTS, ...(gS || {}) }, saved: Array.isArray(gW) ? gW : [] };
+      const m = mergeProgress(guest, { S, saved });
       S = m.S;
       saved = m.saved;
       dirty = true;
@@ -41,8 +40,8 @@ function loadLocal(uid) {
       writeJSON(k.W, saved);
       try {
         localStorage.setItem(k.D, '1');
-        localStorage.removeItem(LEGACY_S);
-        localStorage.removeItem(LEGACY_W);
+        localStorage.removeItem(GUEST_S);
+        localStorage.removeItem(GUEST_W);
       } catch {}
     }
   }
@@ -52,8 +51,6 @@ function loadLocal(uid) {
     S = rolled;
     if (uid) dirty = true;
   }
-  if (S.best && !S.bs) S = { ...S, bs: { 1: S.best } };
-  S = migrateLegacy(S);
   return { S, saved, dirty };
 }
 
@@ -79,8 +76,8 @@ export function StoreProvider({ userId = null, children }) {
   const timer = useRef(0);
   const pushRef = useRef(null);
 
-  useEffect(() => writeJSON(k.S, S), [S]); // eslint-disable-line
-  useEffect(() => writeJSON(k.W, saved), [saved]); // eslint-disable-line
+  useEffect(() => writeJSON(k.S, S), [S]);
+  useEffect(() => writeJSON(k.W, saved), [saved]);
 
   const schedule = useCallback((delay = PUSH_DELAY) => {
     clearTimeout(timer.current);
@@ -95,7 +92,7 @@ export function StoreProvider({ userId = null, children }) {
       localStorage.setItem(k.D, '1');
     } catch {}
     schedule();
-  }, [cloud, schedule]); // eslint-disable-line
+  }, [cloud, schedule]);
 
   // جلب تقدم الخادم ودمجه
   const pull = useCallback(async () => {
@@ -128,7 +125,7 @@ export function StoreProvider({ userId = null, children }) {
       setSync(navigator.onLine ? 'error' : 'offline');
       return false;
     }
-  }, [userId]); // eslint-disable-line
+  }, [userId]);
 
   const push = useCallback(async () => {
     if (!cloud || pushing.current) return;
@@ -164,7 +161,7 @@ export function StoreProvider({ userId = null, children }) {
     } finally {
       pushing.current = false;
     }
-  }, [cloud, userId, pull, schedule]); // eslint-disable-line
+  }, [cloud, userId, pull, schedule]);
   pushRef.current = push;
 
   // عند الدخول: اسحب ثم ارفع ما تغيّر. وارفع فوراً عند مغادرة التطبيق أو عودة الاتصال.
@@ -185,7 +182,7 @@ export function StoreProvider({ userId = null, children }) {
       window.removeEventListener('online', flushNow);
       clearTimeout(timer.current);
     };
-  }, [cloud]); // eslint-disable-line
+  }, [cloud]);
 
   const patch = useCallback(
     (p) => {

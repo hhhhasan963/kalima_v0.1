@@ -3,14 +3,14 @@
 // بيانات الدرس:
 //   QB = مجموعات أسئلة { id, c: 'comp'|'vocab', r: [أرقام الجمل], v: [صيغ] }  (صيغة = { q, o, oa?, a, e, qa? } أو { q, tf:1, a, e, qa? })
 //   K  = كلمات مفتاحية [{ w, d, a }] ← تُولَّد أسئلتها هنا وقت التشغيل
-//   Q  = الأسئلة المسطّحة القديمة. إن لم يكن في الدرس QB فكل سؤال قديم يصير مجموعة بصيغة واحدة (معرّفها q1 و q2... كما في القاعدة).
+//   Q  = الأسئلة المسطّحة (schema 2). إن لم يكن في الدرس QB فكل سؤال منها يصير مجموعة بصيغة واحدة (معرّفها q1 و q2... كما في القاعدة).
 //
 // الاختبار: أقسام ثلاثة (صح/خطأ · اختيار من متعدد · مفردات وكلمات مفتاحية)، لكل قسم تفعيل وعدد.
 // من كل مجموعة تظهر صيغة واحدة فقط في الاختبار الواحد، والأولوية لما لم يره الطالب أو أخطأ فيه.
 import { shuffle } from './shuffle.js';
 
 export const MIN_Q = 5; // أقل عدد أسئلة لقسم مفعّل
-const MAX_Q = 10; // أكثر عدد أسئلة لقسم واحد (حالياً)
+const MAX_Q = 10; // أكثر عدد أسئلة لقسم واحد
 
 export const SECTIONS = [
   { k: 'tf', t: 'صح أو خطأ' },
@@ -104,7 +104,7 @@ export const withDict = (L, dict) => (dict ? { ...L, DICT: dict } : L);
 
 // ====== أسئلة الكلمات المفتاحية: لا حد أدنى لعدد الكلمات في الدرس ======
 const normAr = (x) => String(x || '').replace(/[\u064B-\u065F\u0670]/g, '').replace(/\s+/g, '');
-const arParts = (x) => String(x || '').split(/[\/،,؛;]/).map(normAr).filter(Boolean);
+const arParts = (x) => String(x || '').split(/[/،,؛;]/).map(normAr).filter(Boolean);
 const sameArabic = (a, b) => {
   const y = arParts(b);
   return arParts(a).some((p) => y.includes(p));

@@ -38,7 +38,7 @@ body[data-v=edit] #edv{display:block}
 .ed-save .btn{flex:none}
 .ed-unsaved{flex-basis:100%;font-size:13px;color:var(--bad);font-weight:700;text-align:center}
 
-/* ===== V0.10: أقسام قابلة للطي + بطاقات دروس مضغوطة + أدوات الصفوف والكتب ===== */
+/* ===== أقسام قابلة للطي + بطاقات دروس مضغوطة + أدوات الصفوف والكتب ===== */
 .acc{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
 .acc-h{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:48px;padding:10px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .acc-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -83,7 +83,7 @@ body[data-v=edit] #edv{display:block}
 .cm-errs{margin:0 0 12px;padding:10px 24px 10px 12px;border:1px solid var(--bad);border-radius:12px;color:var(--bad);font-size:13.5px;line-height:1.8}
 .cm-act{display:flex;gap:10px;flex-wrap:wrap}
 
-/* ===== V0.24: تحرير بنك الأسئلة (مجموعات وصيغ) والكلمات المفتاحية ===== */
+/* ===== تحرير بنك الأسئلة (مجموعات وصيغ) والكلمات المفتاحية ===== */
 .ed-g .ed-top{flex-wrap:nowrap;align-items:center}
 .ed-gh{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:2px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ed-gt{flex:1;min-width:0;display:block}

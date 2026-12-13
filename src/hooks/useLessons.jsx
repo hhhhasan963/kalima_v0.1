@@ -3,7 +3,6 @@ import { BUNDLED, BUNDLED_CATALOG } from '../data/bundled.js';
 import { bundledLessonsFor } from '../lib/bundledLessons.js';
 import {
   canEnterGrade,
-  purgeLegacyCache,
   readCatalogCache,
   readDictCache,
   readLessonsCache,
@@ -56,8 +55,6 @@ function initial(audience, grade) {
 }
 
 const initialCatalog = () => (readCatalogCache() || {}).data || BUNDLED_CATALOG;
-
-purgeLegacyCache();
 
 // مصدر المحتوى: الكتالوج (الصفوف/الكتب) + دروس الصف المختار.
 // النسخة المحفوظة تُعرض فوراً، وتُحدَّث من Supabase في الخلفية إن تغيّر المحتوى، ولها نسخة مضمّنة احتياطية.

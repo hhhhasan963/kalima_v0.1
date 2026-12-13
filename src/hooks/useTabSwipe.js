@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-// السحب الأفقي بين التبويبات مع معاينة التبويب المجاور أثناء السحب
-// (نفس خوارزمية النسخة الأصلية: تحريك مباشر للعناصر دون إعادة رسم React)
+// السحب الأفقي بين التبويبات مع معاينة التبويب المجاور أثناء السحب (تحريك مباشر للعناصر دون إعادة رسم React)
 export function useTabSwipe(tabs, onChange) {
   const cb = useRef(onChange);
   cb.current = onChange;

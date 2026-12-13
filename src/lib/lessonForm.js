@@ -1,9 +1,9 @@
 // تحويل الدرس بين «ملف JSON» و«نموذج التحرير» الذي يراه المعلم، مع رسائل أخطاء بلغة بسيطة.
 //
 // الأسئلة في النموذج دائماً مجموعات (groups): كل مجموعة فكرة واحدة بعدة صيغ (variants).
-// الدرس القديم (أسئلة مسطّحة) يُفتح كمجموعات بصيغة واحدة، ويُحفظ كما كان (schema 2) ما لم يستعمل المعلم ميزات البنك
+// درس schema 2 (أسئلة مسطّحة) يُفتح كمجموعات بصيغة واحدة، ويُحفظ schema 2 ما لم يستعمل المعلم ميزات البنك
 // (صيغ متعددة، ترجمة، مفردات، كلمات مفتاحية)، وعندها يُحفظ schema 3.
-import { DB_SUPPORTS_LESSON_TYPES, MAX_KEYWORDS, MAX_VARIANTS, lessonKey, validateLesson } from './lessonFile.js';
+import { MAX_KEYWORDS, MAX_VARIANTS, lessonKey, validateLesson } from './lessonFile.js';
 
 export const KIND_LABELS = { '': 'نص عادي', h: 'عنوان', q: 'اقتباس' };
 export const GROUP_CATS = { comp: 'فهم النص', vocab: 'مفردات' };
@@ -39,10 +39,9 @@ export const startsNewParagraph = (sentences, i) =>
 export const mapRefs = (groups, fn) =>
   groups.map((g) => (g.ref.length ? { ...g, ref: [...new Set(g.ref.map(fn).filter((x) => x !== null))].sort((a, b) => a - b) } : g));
 
-// unit و type لأساس النموذج. القاعدة تصدّر لغير درس الوحدة unit بصيغة قديمة (المراجعة x.5 · Focus on x.1 · Stories x.2)
-// لحماية التطبيقات القديمة؛ هنا نحوّله إلى رقم الوحدة الصحيح + النوع.
+// unit و type لأساس النموذج. القاعدة تصدّر لغير درس الوحدة unit بكسر (المراجعة x.5 · Focus on x.1 · Stories x.2)،
+// فنحوّله إلى رقم الوحدة الصحيح + النوع.
 function baseUnitType(o) {
-  if (!DB_SUPPORTS_LESSON_TYPES) return { unit: Number(o.unit), ...(o.type ? { type: o.type } : {}) };
   const k = lessonKey({ unit: Number(o.unit), type: o.type });
   return { unit: k.unitNo, type: k.type };
 }
@@ -76,7 +75,7 @@ export function fileToForm(o) {
   };
 }
 
-// الدرس «بسيط» إن لم يستعمل ميزات البنك ← يُحفظ بالصيغة القديمة schema 2 تماماً كما كان
+// الدرس «بسيط» إن لم يستعمل ميزات البنك ← يُحفظ بصيغة schema 2
 export const isSimple = (f) =>
   !f.keywords.length &&
   f.groups.every(

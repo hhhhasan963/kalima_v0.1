@@ -2,3 +2,5 @@ node_modules
 dist
 .env.local
 .env
+# يُولَّد من content/ عند كل dev و build و test
+src/data/lessons.generated.js

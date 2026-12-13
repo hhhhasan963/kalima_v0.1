@@ -98,7 +98,7 @@ export function useRoute({ guardRef, toastRef }) {
       window.removeEventListener('popstate', onPop);
       window.removeEventListener('hashchange', route);
     };
-  }, []); // eslint-disable-line
+  }, []);
 
   // deep = فتح درس من داخل كتاب (يضيف مستوى للسجل)
   const go = useCallback(

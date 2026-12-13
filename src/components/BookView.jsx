@@ -28,7 +28,7 @@ export default function BookView({ book, onOpen, onLocked, onSoon }) {
         const special = l.kind !== 'unit';
         // رقم الدرس بلون حسب نوعه: Focus on أزرق · Stories بنفسجي · مراجعة/اختبار تقدّم برتقالي
         const kindCls = { focus: ' fo', stories: ' st', review: ' rv', test: ' rv' }[l.kind] || (special ? ' rv' : '');
-        const b = bestPct(S, l);
+        const b = bestPct(S, l.id);
         const locked = l.locked;
         return (
           <button

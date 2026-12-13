@@ -14,7 +14,7 @@ function RefInput({ value, sentences, onChange }) {
   // إذا تغيّرت الأرقام من الخارج (حذف جملة أو نقلها) نحدّث النص
   useEffect(() => {
     if (JSON.stringify(parseRefs(txt)) !== JSON.stringify(value)) setTxt(value.map((r) => r + 1).join(', '));
-  }, [value]); // eslint-disable-line
+  }, [value]);
   return (
     <label className="ed-f">أرقام الجمل المرتبطة بهذه المجموعة (من 1، مفصولة بفاصلة، واتركها فارغة للأسئلة العامة)
       <input dir="ltr" type="text" inputMode="numeric" placeholder="مثال: 2, 3" value={txt} onChange={(e) => { setTxt(e.target.value); onChange(parseRefs(e.target.value)); }} />

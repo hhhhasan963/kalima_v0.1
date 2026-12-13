@@ -13,47 +13,6 @@ export function rollStreak(S) {
   return { ...S, st: S.d === yd ? (S.st || 0) + 1 : 1, d: td };
 }
 
-// ترحيل تقدّم النسخ القديمة: أرقام الدروس 1..3 صارت معرّفات (g9-sb-1)، ومسار الدرس صار lesson/<id>
-// معرّف درس المراجعة القديم g9-sb-6_5 ← الجديد g9-sb-6r (ترحيل أنواع الدروس في V0.14: unit عدد صحيح + type)
-const OLD_REVIEW_ID = /^(.+-\d+)_5$/;
-const migrateLessonId = (id) => String(id).replace(OLD_REVIEW_ID, '$1r');
-
-export function migrateLegacy(S) {
-  let out = S;
-  if (S.bs && Object.keys(S.bs).some((k) => /^\d+$/.test(k))) {
-    const bs = {};
-    Object.entries(S.bs).forEach(([k, v]) => {
-      const id = /^\d+$/.test(k) ? 'g9-sb-' + k : k;
-      bs[id] = Math.max(bs[id] || 0, v || 0);
-    });
-    out = { ...out, bs };
-  }
-  if (typeof S.last === 'string' && /^lesson\d+$/.test(S.last)) {
-    out = { ...out, last: 'lesson/g9-sb-' + S.last.slice(6) };
-  }
-  // دروس المراجعة: نتيجتها (bs) ومكان القراءة (rp) وآخر درس (last) تنتقل من المعرّف القديم x_5 إلى xr
-  if (out.bs && Object.keys(out.bs).some((k) => OLD_REVIEW_ID.test(k))) {
-    const bs = {};
-    Object.entries(out.bs).forEach(([k, v]) => {
-      const id = migrateLessonId(k);
-      bs[id] = Math.max(bs[id] || 0, v || 0);
-    });
-    out = { ...out, bs };
-  }
-  if (out.rp && Object.keys(out.rp).some((k) => OLD_REVIEW_ID.test(k))) {
-    const rp = {};
-    Object.entries(out.rp).forEach(([k, v]) => {
-      const id = migrateLessonId(k);
-      if (!rp[id] || ((v && v.t) || 0) > ((rp[id] && rp[id].t) || 0)) rp[id] = v; // الأحدث يفوز
-    });
-    out = { ...out, rp };
-  }
-  if (typeof out.last === 'string' && /^lesson\/.+-\d+_5$/.test(out.last)) {
-    out = { ...out, last: 'lesson/' + migrateLessonId(out.last.slice(7)) };
-  }
-  return out;
-}
-
 function toServer(S) {
   const o = { ...S };
   DEVICE_ONLY.forEach((k) => delete o[k]);
@@ -63,7 +22,7 @@ function toServer(S) {
 export function sanitizeRemote(row) {
   const S = row && row.state && typeof row.state === 'object' && !Array.isArray(row.state) ? row.state : {};
   const saved = row && Array.isArray(row.saved) ? row.saved.filter((x) => typeof x === 'string') : [];
-  return { S: migrateLegacy({ xp: 0, st: 0, d: '', mute: false, ...S }), saved };
+  return { S: { xp: 0, st: 0, d: '', mute: false, ...S }, saved };
 }
 
 const PREFS = ['name', 'theme', 'fs', 'rate', 'pt', 'mute', 'slow', 'nb', 'ob', 'hap'];
@@ -92,12 +51,6 @@ export function mergeProgress(local, remote) {
     out.st = b.st || 0;
     out.d = b.d || '';
   }
-
-  const bs = { ...(b.bs || {}) };
-  Object.entries(a.bs || {}).forEach(([k, v]) => {
-    bs[k] = Math.max(bs[k] || 0, v || 0);
-  });
-  if (Object.keys(bs).length) out.bs = bs;
 
   // أفضل نسبة مئوية لكل درس (bp): الأكبر — وعلامات «النتيجة الكاملة» (bf): اتحاد
   const bp = { ...(b.bp || {}) };

@@ -6,7 +6,7 @@ export const Chev = () => (
 );
 
 // قسم قابل للطي (accordion). ⚠ يُرسم <div> وليس <section>: التطبيق يُخفي كل وسم section بقاعدة عامة (styles.css: section{display:none})
-// لأن أقسامه تبويبات، فكان القسم وما بداخله يختفيان تماماً. المحتوى لا يُرسم إلا عند الفتح، فتبقى الصفحة خفيفة مع عشرات الدروس.
+// لأن أقسامه تبويبات، فلو رُسم <section> لاختفى القسم وما بداخله. المحتوى لا يُرسم إلا عند الفتح، فتبقى الصفحة خفيفة مع عشرات الدروس.
 export default function Acc({ title, meta, open, onToggle, level = 1, children }) {
   return (
     <div className={'acc l' + level + (open ? ' open' : '')}>

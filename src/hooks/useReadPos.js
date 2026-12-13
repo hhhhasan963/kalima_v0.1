@@ -46,7 +46,7 @@ export function useReadPos({ lessonId, tab, S, patch, toast }) {
       clearTimeout(timer);
       window.removeEventListener('scroll', onScroll);
     };
-  }, [lessonId, tab]); // eslint-disable-line
+  }, [lessonId, tab]);
 
   // ---- الاستعادة: عند فتح الدرس ----
   useEffect(() => {
@@ -82,5 +82,5 @@ export function useReadPos({ lessonId, tab, S, patch, toast }) {
       cancel();
       ['touchstart', 'wheel', 'pointerdown', 'keydown'].forEach((ev) => window.removeEventListener(ev, cancel));
     };
-  }, [lessonId]); // eslint-disable-line
+  }, [lessonId]);
 }

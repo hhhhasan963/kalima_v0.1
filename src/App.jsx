@@ -90,12 +90,12 @@ function Shell() {
   // صفحات المعلم (إدارة الدروس، رفع درس، تعديل درس) لغير المعلمين ← الرئيسية
   useEffect(() => {
     if ((v === 'teach' || v === 'upload' || v === 'stats' || editId || statsId) && teacherReady && !isTeacher) go('home');
-  }, [v, editId, statsId, isTeacher, teacherReady]); // eslint-disable-line
+  }, [v, editId, statsId, isTeacher, teacherReady]);
 
   // المعلم تحلّ «إدارة الدروس» عنده مكان «الإنجازات»
   useEffect(() => {
     if (v === 'ach' && teacherReady && isTeacher) go('teach');
-  }, [v, isTeacher, teacherReady]); // eslint-disable-line
+  }, [v, isTeacher, teacherReady]);
 
   // رابط لدرس/كتاب غير موجود ← الرئيسية. ورابط لدرس مقفل (للزائر) ← الرئيسية مع رسالة التسجيل
   useEffect(() => {
@@ -109,7 +109,7 @@ function Shell() {
         else setLockOpen(true);
       }
     } else if (bookRouteId && !books.some((b) => b.id === bookRouteId)) go('home');
-  }, [lessonId, bookRouteId, lessons, books, ready]); // eslint-disable-line
+  }, [lessonId, bookRouteId, lessons, books, ready]);
 
   const [tab, setTab] = useState('read');
   const keepTab = useRef(false); // عند «تابع من حيث توقفت» لا نرجع للتبويب الأول
@@ -130,7 +130,7 @@ function Shell() {
       patch({ last: v });
     }
     if (bookRouteId) setLastB(bookRouteId);
-  }, [v]); // eslint-disable-line
+  }, [v]);
 
   // عند كل تنقّل: أوقف النطق وأغلق النوافذ وارجع للأعلى
   useEffect(() => {
@@ -138,14 +138,14 @@ function Shell() {
     setOverlay(null);
     setSheetOpen(false);
     window.scrollTo(0, 0);
-  }, [v, nav]); // eslint-disable-line
+  }, [v, nav]);
 
   // الصفوف على body التي يعتمد عليها التنسيق (home / data-v)
   useEffect(() => {
     document.body.classList.toggle('home', !isLesson);
     const code = isBook ? (books.find((b) => b.id === bookRouteId) || {}).code || 'sb' : null;
     document.body.dataset.v = isLesson ? 'lesson' : editId ? 'edit' : statsId ? 'stats' : code || v;
-  }, [isLesson, isBook, editId, statsId, v, books]); // eslint-disable-line
+  }, [isLesson, isBook, editId, statsId, v, books]);
 
   useEffect(() => {
     document.body.style.overflow = overlay ? 'hidden' : '';
@@ -176,7 +176,7 @@ function Shell() {
     setSheetOpen(false);
     sp.stopIf('sheet');
     setTimeout(sp.resumeAuto, 250);
-  }, [sp.stopIf, sp.resumeAuto]); // eslint-disable-line
+  }, [sp.stopIf, sp.resumeAuto]);
 
   const openWord = (w, id, rect) => {
     setSheet((s) => ({ w, id, rect, nonce: (s?.nonce || 0) + 1 }));
@@ -347,7 +347,7 @@ function Shell() {
 
   // طالب جديد تماماً (لا اسم ولا تقدّم) ← شاشات الترحيب. ننتظر انتهاء جلب تقدّم الحساب حتى لا تظهر لمن عنده تقدّم على جهاز آخر.
   const needsOb =
-    !S.ob && !S.name && !S.xp && !saved.length && !Object.keys(S.bs || {}).length && !Object.keys(S.bp || {}).length && sync !== 'loading';
+    !S.ob && !S.name && !S.xp && !saved.length && !Object.keys(S.bp || {}).length && sync !== 'loading';
 
   return (
     <UiContext.Provider value={ui}>

@@ -1,13 +1,11 @@
 // النطق: على الجوال (Capacitor) نستخدم محرّك النظام عبر إضافة Text-to-Speech، وعلى الويب speechSynthesis.
 // على الجوال: نجرّب en-US ثم en-GB ثم en (بعض المحرّكات لا تدعم en-US وحدها)، ونعيد المحاولة إن كان المحرّك لم يكتمل تشغيله،
 // وإن فشل كل شيء نجرّب speechSynthesis داخل الـWebView، وإن فشل أيضاً نُبلغ التطبيق برسالة السبب (حدث kalima-tts-error).
-import { Capacitor } from '@capacitor/core';
 import { isNative } from './native.js';
 
 const LANGS = ['en-US', 'en-GB', 'en'];
-// ⚠ مهم: كائن إضافة Capacitor (Proxy) يرد على أي خاصية بما فيها `then`، فإذا أعدناه من دالة async أو مرّرناه إلى await
-// عدّه JavaScript وعداً واستدعى then عليه فيعلّق إلى الأبد (هذا كان سبب تعطّل النطق في APK).
-// لذلك نحمله دائماً داخل حاوية عادية { T } ولا نرجعه مباشرة.
+// ⚠ كائن إضافة Capacitor (Proxy) يرد على أي خاصية بما فيها `then`، فإذا أعدناه من دالة async أو مرّرناه إلى await
+// عدّه JavaScript وعداً واستدعى then عليه فيعلّق إلى الأبد. لذلك نحمله دائماً داخل حاوية عادية { T } ولا نرجعه مباشرة.
 let gen = 0; // يُلغي المحاولات المتأخرة عند طلب نطق جديد أو إيقاف
 let holder = null;
 const getPlugin = async () => {

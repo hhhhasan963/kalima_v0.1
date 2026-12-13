@@ -39,7 +39,7 @@ export default function UploadLessonView() {
       setReloaded(false);
       setNote('');
     }
-  }, [v]); // eslint-disable-line
+  }, [v]);
 
   const itemsRef = useRef([]);
   itemsRef.current = items;

@@ -30,7 +30,7 @@ export default function StatsView({ lessonId }) {
     return () => {
       alive = false;
     };
-  }, [active, key]); // eslint-disable-line
+  }, [active, key]);
   useEffect(() => {
     setCat('');
   }, [lessonId]);
@@ -56,7 +56,7 @@ export default function StatsView({ lessonId }) {
     </div>
   );
 
-  let body = null;
+  let body;
   if (err) body = <div className="card stc-err">{err}</div>;
   else if (!d) body = <div className="card">جارٍ التحميل…</div>;
   else if (!lessonId) {

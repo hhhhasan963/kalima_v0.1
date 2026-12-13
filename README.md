@@ -47,12 +47,12 @@ npm run build    # ملفات الإنتاج في dist/
 - **البريد (SMTP):** الإرسال المدمج **رسالتان في الساعة للمشروع كله** (توثيق Supabase الرسمي) ومخصص للتجربة. للاستخدام الفعلي اربط مزوّد بريد (Authentication ← Emails ← SMTP Settings) فيصير الحد الافتراضي 30 مستخدماً جديداً في الساعة ويمكن رفعه من Authentication ← Rate Limits. عطّل «link tracking» عند المزوّد حتى لا يفسد الروابط.
 
 ## إصدار جديد
-`npm run bump` يزيد الرقم (V1.00 ← V1.01)، ثم أضف سطراً في `CHANGELOG.md`.
+`npm run bump` يزيد الرقم (V0.30 ← V0.31)، ثم أضف سطراً في `CHANGELOG.md`.
 
 
 ## بناء تطبيق الجوال (Capacitor)
 
-المتطلبات: Node 22+، وAndroid Studio (للأندرويد). للآيفون: جهاز Mac وXcode.
+المتطلبات: Node 22+ وAndroid Studio.
 
 ```bash
 npm install
@@ -62,7 +62,6 @@ npm run android          # يبني الويب ثم يزامنه ويفتح Andr
 
 - بعد أي تعديل على الكود أو الدروس: `npm run cap:sync`.
 - تغيير معرّف الحزمة `com.kalima.app` واسم التطبيق: في `capacitor.config.json` **قبل** النشر على المتجر (لا يمكن تغيير المعرّف بعد النشر).
-- الآيفون: `npm i -D @capacitor/ios` ثم `npx cap add ios` على جهاز Mac.
 - أيقونة التطبيق وشاشة البداية: ضع `icon.png` (1024×1024) و`splash.png` في مجلد `assets/` ثم `npx @capacitor/assets generate`.
 
 ## بناء APK عبر GitHub Actions
@@ -89,7 +88,7 @@ base64 -w0 release.jks     # الناتج يوضع في سر KEYSTORE_BASE64
 
 ## الشعار وشريط الحالة
 
-- الشعار: `public/logo.svg` (نسخة منه في `src/assets/`). أيقونات أندرويد وشاشات البداية مولَّدة منه في `android/app/src/main/res/`. إذا غيّرت الشعار أعد توليدها (الأيقونة التكيّفية: خلفية متدرجة `drawable/ic_launcher_bg_gradient.xml` + رمز بحجم 84% داخل منطقة الأمان).
+- الشعار: `src/assets/logo.svg`. أيقونات أندرويد وشاشات البداية مولَّدة منه في `android/app/src/main/res/`. إذا غيّرت الشعار أعد توليدها (الأيقونة التكيّفية: خلفية متدرجة `drawable/ic_launcher_bg_gradient.xml` + رمز بحجم 84% داخل منطقة الأمان).
 - شريط الحالة على أندرويد: لونه من `:root::before` في `src/extras.css` (المتغير `--sbc`). لتغيير لونه غيّر `--sbc` ولون `statusBarColor` في `android/app/src/main/res/values/styles.xml` للأجهزة الأقدم.
 
 ## تحديث التطبيق على الجوال

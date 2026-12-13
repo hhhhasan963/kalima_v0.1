@@ -41,7 +41,7 @@ export function SpeechProvider({ children }) {
     mark(null);
     setHl(-1);
     setRp(null);
-  }, []); // eslint-disable-line
+  }, []);
 
   const stopIf = useCallback(
     (key) => {
@@ -130,7 +130,7 @@ export function SpeechProvider({ children }) {
       };
       step(startAt);
     },
-    [stop] // eslint-disable-line
+    [stop]
   );
 
   const togglePlayAll = useCallback(
@@ -158,7 +158,7 @@ export function SpeechProvider({ children }) {
       cancelSpeech();
     } catch {}
     setRp({ ...r, paused: true });
-  }, []); // eslint-disable-line
+  }, []);
 
   const resume = useCallback(() => {
     const r = rpRef.current;
