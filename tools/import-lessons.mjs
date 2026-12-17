@@ -57,6 +57,7 @@ if (!files.length) {
 let bad = 0;
 const jobs = [];
 for (const f of files) {
+  if (basename(f) === 'lessons-index.json') continue; // فهرس العناوين للتطبيق، وليس درساً
   let o;
   try {
     o = JSON.parse(readFileSync(f, 'utf8'));

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// يولّد src/data/lessons.generated.js من ملفات الدروس في content/ لتُضمَّن في التطبيق:
+// يولّد src/data/lessons.generated.js من content/ لتُضمَّن في التطبيق:
 //   LESSONS = الدرس الأول من كل كتاب في كل الصفوف، بنصه وأسئلته كاملاً، بشرط أن يكون مفتوحاً للزائر (نصه يظهر لمن يفكّ الحزمة)
-//   STUBS   = مكان الوحدتين التاليتين (2 و3) في كل كتاب: صفّان مقفلان باسم الوحدة فقط (Unit 2 · Unit 3) بلا عنوان درس ولا نص،
-//             يراهما الزائر بلا إنترنت ويُطلب منه تسجيل الدخول لفتحهما
-// والدروس الحقيقية تُنزَّل من Supabase بعد تسجيل الدخول.
+//   STUBS   = بقية الدروس بعناوينها فقط (مقفلة)، ليراها الزائر في القائمة حتى بلا إنترنت
+// والباقي يُنزَّل من Supabase بعد تسجيل الدخول.
+// مصدر العناوين: content/lessons-index.json (كل الدروس) وملفات الدروس الموجودة في content/ (تُفضَّل على الفهرس).
 //   npm run build:bundled      ← شغّله بعد أي تعديل على content/
 // (الأمر dev/build/test يشغّله تلقائياً قبل التنفيذ: انظر package.json)
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkFileName, compareLessons, defaultLabel, defaultShort, lessonIdOf, lessonKey, gradeIdOf, lessonKindOf, parseFileName, validateLesson } from '../src/lib/lessonFile.js';
@@ -28,12 +28,11 @@ function questionFields(o) {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = join(root, 'content');
+const isStr = (x) => typeof x === 'string' && x.trim().length > 0;
 
-// ملفات الدروس في content/ (بأي نوع: G9-SB-U6.json · U6F · U6S · U6R)
+// ملفات الدروس الكاملة في content/ (بأي نوع: G9-SB-U6.json · U6F · U6S · U6R)
 const files = readdirSync(dir).filter((f) => parseFileName(f) !== null);
-
-const lessons = [];
-const fileOf = new Map(); // معرّف الدرس ← كائن الملف
+const full = new Map();
 let bad = 0;
 for (const f of files) {
   const o = JSON.parse(readFileSync(join(dir, f), 'utf8'));
@@ -43,14 +42,25 @@ for (const f of files) {
     bad++;
     continue;
   }
-  lessons.push(o);
-  fileOf.set(lessonIdOf(o), o);
+  full.set(lessonIdOf(o), o);
 }
+
+// فهرس العناوين: ترويسة كل الدروس (بما فيها التي لا ملف لها هنا لأنها في القاعدة فقط)
+const indexFile = join(dir, 'lessons-index.json');
+const index = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, 'utf8')) : [];
+const headers = new Map();
+index.forEach((h, i) => {
+  if (!h || typeof h.grade !== 'number' || !isStr(h.book) || !Number.isInteger(h.unit) || !isStr(h.title)) {
+    console.error(`✗ lessons-index.json: العنصر ${i + 1} ناقص (يلزم grade رقماً و book و unit عدداً صحيحاً و title)`);
+    bad++;
+  } else headers.set(lessonIdOf(h), h);
+});
 if (bad) process.exit(1);
+full.forEach((o, id) => headers.set(id, o)); // الملف الكامل أولى من الفهرس
 
 // الترتيب: الكتاب ثم رقم الوحدة ثم النوع (u ثم f ثم s ثم r). المراجعة تأخذ رمزاً قصيراً R1/R2 (كتاب الطالب) أو P1/P2 (اختبار تقدّم)،
 // والـ Focus on يأخذ F{الوحدة} والـ Stories يأخذ S{الوحدة}
-lessons.sort(compareLessons);
+const lessons = [...headers.values()].sort(compareLessons);
 const rv = {};
 const out = lessons.map((o) => {
   const { unitNo, type } = lessonKey(o);
@@ -58,8 +68,9 @@ const out = lessons.map((o) => {
   if (type === 'r') rv[bk] = (rv[bk] || 0) + 1;
   const access = o.access || (o.free ? 'open' : 'members');
   const grade = gradeIdOf(o.grade, o.stream || null, String(o.subject || 'english').toLowerCase());
+  const id = lessonIdOf(o);
   return {
-    id: lessonIdOf(o),
+    id,
     grade,
     book: `${grade}-${bk}`,
     unit: o.unit,
@@ -69,13 +80,12 @@ const out = lessons.map((o) => {
     short: defaultShort(type, bk, unitNo, rv[bk]),
     t: o.title,
     a: o.titleAr || '',
-    SS: o.sentences,
-    ...questionFields(o),
-    W: o.words || {},
+    ...(full.has(id) ? { SS: o.sentences, ...questionFields(o), W: o.words || {} } : { SS: [], Q: [], QB: [], K: [], W: {} }),
     free: access === 'open',
     access,
     locked: false,
     rev: 0,
+    hasFile: full.has(id),
   };
 });
 
@@ -84,46 +94,28 @@ const firstOf = {};
 out.forEach((l) => {
   if (!(l.book in firstOf) || compareLessons(l, firstOf[l.book]) < 0) firstOf[l.book] = l;
 });
-const firsts = Object.values(firstOf);
 
-// يُضمَّن كاملاً الدرس الأول إن كان مفتوحاً للزائر. غير المفتوح لا يُضمَّن: نصه سيظهر لمن يفكّ حزمة التطبيق.
-const bundled = firsts.filter((l) => l.access === 'open');
-firsts
-  .filter((l) => l.access !== 'open')
-  .forEach((l) => console.warn(`⚠ ${l.id}: أول درس في كتابه لكنه ليس مفتوحاً للزائر (access = ${l.access}) فلا يُضمَّن في التطبيق، ويظهر مقفلاً باسم وحدته. اجعله free: true في ملفه وأعد رفعه إلى القاعدة إن أردت تضمينه.`));
+// يُضمَّن كاملاً ما كان أول درس في كتابه ومفتوحاً للزائر وله ملف. غير المفتوح لا يُضمَّن: نصه سيظهر لمن يفكّ حزمة التطبيق.
+const embed = (l) => firstOf[l.book] === l && l.hasFile && l.access === 'open';
+Object.values(firstOf)
+  .filter((l) => l.hasFile && l.access !== 'open')
+  .forEach((l) => console.warn(`⚠ ${l.id}: أول درس في كتابه لكنه ليس مفتوحاً للزائر (access = ${l.access}) فلا يُضمَّن في التطبيق، ويظهر عنوانه مقفلاً. اجعله free: true في ملفه وأعد رفعه إلى القاعدة إن أردت تضمينه.`));
 
-// مكان الوحدتين التاليتين في كل كتاب (وكذلك مكان الدرس الأول إن لم يُضمَّن): اسم الوحدة فقط، بلا عنوان درس ولا نص
-const stub = (l, unitNo) => {
-  const o = fileOf.get(l.id);
-  const label = defaultLabel('u', l.book, unitNo);
-  return {
-    id: lessonIdOf({ grade: o.grade, stream: o.stream, subject: o.subject, book: o.book, unit: unitNo, type: 'u' }),
-    grade: l.grade,
-    book: l.book,
-    unit: unitNo,
-    type: 'u',
-    kind: 'unit',
-    label,
-    short: String(unitNo),
-    t: label,
-    a: '',
+const strip = ({ hasFile, ...l }) => l;
+const bundled = out.filter(embed).map(strip);
+// بقية الدروس: العنوان وبيانات الترتيب فقط (نفس شكل الدرس المقفل القادم من الخادم)
+const stubs = out
+  .filter((l) => !embed(l))
+  .map(({ id, grade, book, unit, type, kind, label, short, t, a, access, rev }) => ({
+    id, grade, book, unit, type, kind, label, short, t, a,
     SS: [], Q: [], QB: [], K: [], W: {},
-    free: false,
-    access: 'members',
-    locked: true,
-    rev: 0,
-  };
-};
-const stubs = firsts.flatMap((l) => {
-  const units = [l.unit + 1, l.unit + 2];
-  if (!bundled.includes(l)) units.unshift(l.unit);
-  return units.map((n) => stub(l, n));
-});
+    free: false, access: access === 'closed' ? 'closed' : 'members', locked: true, rev,
+  }));
 
 const js =
   '// ملف مولَّد تلقائياً من content/ بالأمر: npm run build:bundled — لا تعدّله يدوياً\n' +
-  '// LESSONS: الدرس الأول المفتوح من كل كتاب بنصه كاملاً · STUBS: مكان الوحدتين 2 و3 مقفلين باسم الوحدة فقط · والباقي يأتي من Supabase\n' +
+  '// LESSONS: الدرس الأول المفتوح من كل كتاب بنصه كاملاً · STUBS: بقية الدروس بعناوينها فقط (مقفلة) · والبقية تأتي من Supabase\n' +
   'export const LESSONS = ' + JSON.stringify(bundled) + ';\n' +
   'export const STUBS = ' + JSON.stringify(stubs) + ';\n';
 writeFileSync(join(root, 'src/data/lessons.generated.js'), js);
-console.log(`✓ ${bundled.length} درساً مضمّناً كاملاً + ${stubs.length} وحدة مقفلة ← src/data/lessons.generated.js (${(js.length / 1024).toFixed(0)} KB)`);
+console.log(`✓ ${bundled.length} درساً مضمّناً كاملاً + ${stubs.length} عنوان مقفل (من ${out.length}) ← src/data/lessons.generated.js (${(js.length / 1024).toFixed(0)} KB)`);

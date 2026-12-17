@@ -2,7 +2,6 @@ import { useContext, useEffect, useState } from 'react';
 import { loadLessonStats, loadOverview } from '../lib/statsApi.js';
 import { CAT_NAMES, MIN_SEEN, PERIODS, catsOf, dailyBars, hardest, levelOf, sectionRows, statsError, studentsText, timesText } from '../lib/statsView.js';
 import Hero, { HeroText, UiContext } from './Hero.jsx';
-import StudentsList from '../teacher/StudentsList.jsx';
 import '../stats.css';
 
 const Box = ({ label, value, c }) => (
@@ -12,11 +11,10 @@ const Box = ({ label, value, c }) => (
   </div>
 );
 
-// إحصاءات الطلاب للمعلم: ملخّص كل الدروس (stats) وتفاصيل درس واحد (stats/<id>) بأعداد ونسب مجمّعة، وقسم «الطلاب» لتقدّم كل طالب.
+// إحصاءات الطلاب للمعلم: ملخّص كل الدروس (stats) وتفاصيل درس واحد (stats/<id>). أعداد ونسب مجمّعة بلا أسماء.
 export default function StatsView({ lessonId }) {
   const { v, go } = useContext(UiContext);
   const active = v === 'stats' || !!lessonId;
-  const [seg, setSeg] = useState('lessons'); // lessons | students (في الملخّص فقط)
   const [days, setDays] = useState(30);
   const [cat, setCat] = useState('');
   const [all, setAll] = useState(false); // إظهار الأسئلة التي أُجيبت أقل من 3 مرات
@@ -137,26 +135,13 @@ export default function StatsView({ lessonId }) {
     );
   }
 
-  const students = !lessonId && seg === 'students';
   return (
     <div id="stv" className="vw">
-      <Hero title={title} sig={key + seg}>
-        <HeroText badge="للمعلمين" title={title} sub={lessonId ? (d && d.lesson ? d.lesson.label : '') : students ? 'تقدّم كل طالب' : 'نتائج التمارين لكل الطلاب مجمّعة'} />
+      <Hero title={title} sig={key}>
+        <HeroText badge="للمعلمين" title={title} sub={lessonId ? (d && d.lesson ? d.lesson.label : '') : 'نتائج التمارين لكل الطلاب بلا أسماء'} />
       </Hero>
-      {!lessonId && (
-        <div className="stc-chips seg" role="group" aria-label="العرض">
-          <button type="button" className={seg === 'lessons' ? 'on' : ''} onClick={() => setSeg('lessons')}>الدروس والأسئلة</button>
-          <button type="button" className={seg === 'students' ? 'on' : ''} onClick={() => setSeg('students')}>الطلاب</button>
-        </div>
-      )}
-      {students ? (
-        <StudentsList active={active} />
-      ) : (
-        <>
-          {chips}
-          {body}
-        </>
-      )}
+      {chips}
+      {body}
     </div>
   );
 }

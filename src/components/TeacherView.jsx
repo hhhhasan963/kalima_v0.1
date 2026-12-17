@@ -214,7 +214,7 @@ function LessonManager({ onChanged }) {
   );
 }
 
-// صفحة «الدروس» في لوحة المعلم: زر رفع درس (صفحة فرعية) ثم الصفوف والكتب ثم الدروس الحالية
+// صفحة «إدارة الدروس» (تبويب المعلم في الشريط): زر رفع درس (صفحة فرعية) ثم الصفوف والكتب ثم الدروس الحالية
 export default function TeacherView() {
   const { go } = useContext(UiContext);
   return (
@@ -229,6 +229,14 @@ export default function TeacherView() {
           <small>ارفع ملفات الدروس (JSON). رفع درس موجود يستبدله.</small>
         </div>
         <button className="btn p" id="uploadgo" onClick={() => go('upload', { deep: true })}>⬆ رفع درس</button>
+      </div>
+
+      <div className="card acct">
+        <div>
+          <b style={{ direction: 'rtl', textAlign: 'right' }}>إحصاءات الطلاب</b>
+          <small>نتائج التمارين لكل الطلاب، وأكثر الأسئلة خطأً (بلا أسماء).</small>
+        </div>
+        <button className="btn p" id="statsgo" onClick={() => go('stats', { deep: true })}>📊 الإحصاءات</button>
       </div>
 
       <CatalogManager />
