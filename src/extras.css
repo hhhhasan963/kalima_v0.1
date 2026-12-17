@@ -37,10 +37,6 @@
 .un .n .ico{background:#fff}
 
 /* ── القراءة: تلميح، أزرار الفقرات، الترجمة ── */
-.read-hint{display:flex;align-items:flex-start;gap:10px;background:linear-gradient(135deg,#f2c94c2e,#f2c94c10);border:1px solid #f2c94c80;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px;color:var(--ink);animation:in .4s .3s both}
-.read-hint .ico{flex:none;font-size:20px;margin-top:2px}
-.read-hint p{margin:0;line-height:1.6}
-.read-hint b{display:block;margin-bottom:1px}
 #text .para{margin:0}
 #text .prow{display:flex;gap:8px;justify-content:flex-end;margin:0 0 6px}
 #text .pbtn,#text .tbtn{position:relative;display:flex;align-items:center;gap:6px;margin:0;padding:2px 12px 2px 10px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;font:600 13px/1.7 var(--font);direction:rtl;cursor:pointer;-webkit-tap-highlight-color:transparent}

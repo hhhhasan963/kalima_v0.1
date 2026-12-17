@@ -18,11 +18,15 @@ export function sanitizeRemote(row) {
   return { S: { xp: 0, st: 0, d: '', mute: false, ...S }, saved };
 }
 
-const PREFS = ['name', 'theme', 'fs', 'rate', 'pt', 'mute', 'slow', 'nb', 'ob', 'hap', 'g'];
+export const PREFS = ['name', 'theme', 'fs', 'rate', 'pt', 'mute', 'slow', 'nb', 'ob', 'hap', 'g'];
 
 // دمج تقدّم محلي (فيه تغييرات لم تُرفع) مع تقدّم الخادم، بدون خسارة أي إنجاز:
 // النقاط والنتائج: الأكبر — الكلمات: اتحاد — الإعدادات: الخادم ثم المحلي
 export function mergeProgress(local, remote) {
+  // «مسح كل التقدم» على أحد الجهازين: الأحدث مسحاً يلغي ما قبله
+  const ra = local.S.rs || 0;
+  const rb = remote.S.rs || 0;
+  if (ra !== rb) return ra > rb ? local : remote;
   const a = local.S;
   const b = remote.S;
   const out = { ...b };
@@ -31,6 +35,13 @@ export function mergeProgress(local, remote) {
     out[k] = b[k] !== undefined ? b[k] : a[k];
     if (out[k] === undefined) delete out[k];
   });
+  // إعدادات غُيّرت على هذا الجهاز بعد آخر تغيير في الخادم تبقى
+  if ((a.pa || 0) > (b.pa || 0)) {
+    PREFS.forEach((k) => {
+      if (a[k] !== undefined) out[k] = a[k];
+    });
+    out.pa = a.pa;
+  }
   out.xp = Math.max(a.xp || 0, b.xp || 0);
 
   // السلسلة: الأحدث يفوز، وعند التساوي الأكبر
@@ -63,10 +74,17 @@ export function mergeProgress(local, remote) {
   const bf = { ...(b.bf || {}), ...(a.bf || {}) };
   if (Object.keys(bf).length) out.bf = bf;
 
-  const saved = [...remote.saved];
-  local.saved.forEach((w) => {
-    if (!saved.includes(w)) saved.push(w);
-  });
+  // الكلمات: اتحاد، إلا ما حُذف (wd) بعد آخر إضافة (wa)
+  const latestOf = (x = {}, y = {}) => {
+    const o = { ...x };
+    Object.entries(y).forEach(([k, v]) => (o[k] = Math.max(o[k] || 0, v)));
+    return o;
+  };
+  const wa = latestOf(a.wa, b.wa);
+  const wd = latestOf(a.wd, b.wd);
+  if (Object.keys(wa).length) out.wa = wa;
+  if (Object.keys(wd).length) out.wd = wd;
+  const saved = [...new Set([...remote.saved, ...local.saved])].filter((w) => !(wd[w] > (wa[w] || 0)));
 
   const bx = {};
   const bxa = a.bx || {};
@@ -74,7 +92,9 @@ export function mergeProgress(local, remote) {
   saved.forEach((w) => {
     const x = bxa[w];
     const y = bxb[w];
-    const pick = x && y ? (x.d >= y.d ? x : y) : x || y;
+    // آخر مراجعة تفوز (t)، وللبيانات القديمة الموعد الأبعد
+    const newer = x && y && ((x.t || 0) !== (y.t || 0) ? (x.t || 0) > (y.t || 0) : x.d >= y.d);
+    const pick = x && y ? (newer ? x : y) : x || y;
     if (pick) bx[w] = pick;
   });
   out.bx = bx;

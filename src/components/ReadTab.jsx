@@ -27,41 +27,12 @@ function Word({ m, id, selId, saved, onWord, mean }) {
   );
 }
 
-// تلميح «كيف أستخدم النص؟»: يظهر مرة واحدة فقط ويختفي بعد 6 ثوانٍ
-function useOnceHint(active) {
-  const [seen, setSeen] = useState(() => {
-    try {
-      return !!localStorage.getItem('u_hint');
-    } catch {
-      return true;
-    }
-  });
-  const [show, setShow] = useState(false);
-  // ReadTab مُركّب دائماً (حتى في الرئيسية)، فنبدأ التلميح فقط عندما يفتح الطالب النص فعلاً
-  useEffect(() => {
-    if (!active || seen) return;
-    setShow(true);
-    setSeen(true);
-    try {
-      localStorage.setItem('u_hint', '1');
-    } catch {}
-  }, [active, seen]);
-  // المؤقّت في تأثير مستقل: لو وُضع في التأثير أعلاه لنُظّف عند تغيّر seen قبل أن ينتهي فيبقى التلميح ظاهراً للأبد
-  useEffect(() => {
-    if (!show) return;
-    const id = setTimeout(() => setShow(false), 6000);
-    return () => clearTimeout(id);
-  }, [show]);
-  return show;
-}
-
 export default function ReadTab({ L, selId, onWord, onBackground, active }) {
   const { S, patch, saved } = useStore();
   const sp = useSpeech();
   const { mean } = useLessons();
   const SS = L.SS;
   const fs = S.fs || 21;
-  const hint = useOnceHint(active);
   const [trOpen, setTrOpen] = useState({}); // الفقرات التي ترجمتها مفتوحة
   const texts = SS.map((s) => s[0]);
   const run = sp.rp;
@@ -79,15 +50,6 @@ export default function ReadTab({ L, selId, onWord, onBackground, active }) {
 
   return (
     <>
-      {hint && (
-        <div className="read-hint" role="note">
-          <Ico n="bulb" />
-          <p>
-            <b>كيف أستخدم النص؟</b>
-            اضغط أي كلمة لترى معناها، واضغط «استمع» لقراءة النص أو أي فقرة.
-          </p>
-        </div>
-      )}
       <p className="tip">اضغط على أي كلمة لترى معناها. الكلمات الملوّنة بالأصفر هي المحفوظة عندك.</p>
       <p>
         <button

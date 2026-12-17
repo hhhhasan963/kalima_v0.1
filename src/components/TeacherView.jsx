@@ -1,3 +1,4 @@
+import { saveTextFile } from '../lib/saveFile.js';
 import { useCallback, useContext, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { TYPE_NAMES, compareLessons, fileNameFor, lessonTypeOf, toDbPayload } from '../lib/lessonFile.js';
@@ -82,14 +83,11 @@ function LessonManager({ onChanged }) {
     setBusy('');
     if (error) return toast(uploadError(error));
     const file = toDbPayload(data); // الملف المحمَّل: unit عدد صحيح + type (القاعدة تصدّر لغير درس الوحدة unit بكسر)
-    const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = fileNameFor(file);
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    try {
+      await saveTextFile(fileNameFor(file), JSON.stringify(file, null, 2));
+    } catch (e) {
+      if (!/cancel/i.test(String(e?.message))) toast('تعذّر حفظ الملف.');
+    }
   };
 
   // التجميع: الصف ← الكتاب (مع بحث بالعنوان أو رقم الوحدة)

@@ -26,7 +26,7 @@ export default function ResetPasswordScreen() {
     if (code === 'same_password' || /different from the old/i.test(msg)) setError('اختر كلمة مرور مختلفة عن القديمة.');
     else if (code === 'weak_password' || /at least/i.test(msg)) setError('كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.');
     else if (/fetch|network/i.test(msg)) setError('تعذّر الاتصال بالإنترنت. حاول مرة أخرى.');
-    else setError('تعذّر تغيير كلمة المرور. اطلب رابطاً جديداً وحاول مرة أخرى.');
+    else setError('تعذّر تغيير كلمة المرور. اطلب رمزاً جديداً وحاول مرة أخرى.');
   };
 
   return (
@@ -41,7 +41,7 @@ export default function ResetPasswordScreen() {
           {user && user.email && <p dir="ltr" style={{ textAlign: 'center', margin: '0 0 12px' }}>{user.email}</p>}
           <label>
             كلمة المرور الجديدة
-            <input type="password" dir="ltr" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="6 أحرف على الأقل" />
+            <input type="password" dir={pw ? 'ltr' : 'rtl'} autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="6 أحرف على الأقل" />
           </label>
           <label>
             أعد كتابتها

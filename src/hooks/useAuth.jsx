@@ -97,6 +97,13 @@ export function AuthProvider({ children }) {
     (email) => supabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }),
     []
   );
+  // التحقق برمز البريد داخل التطبيق. type: 'signup' (تأكيد الحساب) أو 'recovery' (كلمة مرور جديدة)
+  const verifyCode = useCallback(async (email, token, type) => {
+    const r = await supabase.auth.verifyOtp({ email, token, type });
+    if (!r.error && type === 'recovery') setRecovery(true);
+    return r;
+  }, []);
+  const resendSignup = useCallback((email) => supabase.auth.resend({ type: 'signup', email }), []);
   const updatePassword = useCallback(async (password) => {
     const r = await supabase.auth.updateUser({ password });
     if (!r.error) setRecovery(false);
@@ -170,13 +177,15 @@ export function AuthProvider({ children }) {
       offline: authReady && !session && !!offlineUser,
       recovery,
       requestReset,
+      verifyCode,
+      resendSignup,
       updatePassword,
       cancelRecovery,
       signIn,
       signUp,
       signOut,
     }),
-    [session, authReady, user, isTeacher, teacherReady, guest, offlineUser, recovery, requestReset, updatePassword, cancelRecovery, signIn, signUp, signOut, setGuestMode]
+    [session, authReady, user, isTeacher, teacherReady, guest, offlineUser, recovery, requestReset, verifyCode, resendSignup, updatePassword, cancelRecovery, signIn, signUp, signOut, setGuestMode]
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

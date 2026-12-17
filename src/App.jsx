@@ -270,9 +270,9 @@ function Shell() {
 
   const finishReview = (xp) => {
     setOverlay(null);
-    addXP(xp);
+    if (xp) addXP(xp);
     patch((s) => addDaily(s, xp));
-    bigToast(<><Ico n="spark" /> تمت إضافة <bdi>+{xp} XP</bdi> · مجموعك <bdi>{S.xp + xp}</bdi></>);
+    if (xp) bigToast(<><Ico n="spark" /> تمت إضافة <bdi>+{xp} XP</bdi> · مجموعك <bdi>{S.xp + xp}</bdi></>);
     go('words');
   };
 

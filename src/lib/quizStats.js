@@ -69,7 +69,7 @@ export function migrateGuest(uid) {
 }
 
 // فشل مؤقت (شبكة أو خادم) ← نُبقي المحاولة ونعيد لاحقاً. غير ذلك (رفض الخادم للبيانات) ← نتخلى عنها حتى لا تعلق الطابور
-const isTransient = (e) => !e || e.status === 0 || e.status >= 500 || /fetch|network|timeout|Failed/i.test(String(e.message || ''));
+const isTransient = (e) => !e || e.status === 0 || e.status === 401 || e.status === 429 || /^PGRST30/.test(e.code || '') || /JWT/i.test(String(e.message || '')) || e.status >= 500 || /fetch|network|timeout|Failed/i.test(String(e.message || ''));
 
 let inflight = null;
 
@@ -83,14 +83,19 @@ export function syncQuiz(db, owner, lessonId = null) {
       const d = read(owner);
       const left = [];
       let stop = false;
+      // بلا جلسة صالحة لهذا الحساب يرفض الخادم الطلب: نُبقي الطابور إلى وقت لاحق
+      if (db.auth) {
+        const { data } = await db.auth.getSession();
+        if (data?.session?.user?.id !== owner) return false;
+      }
       for (const att of d.queue) {
         if (stop) {
           left.push(att);
           continue;
         }
-        const { error } = await db.rpc('record_quiz', { p: att });
+        const { error, status } = await db.rpc('record_quiz', { p: att });
         if (!error) continue;
-        if (isTransient(error)) {
+        if (isTransient({ status, code: error.code, message: error.message })) {
           stop = true;
           left.push(att);
         } else console.warn('[kalima] رُفضت محاولة اختبار وتم تجاهلها', error.message);

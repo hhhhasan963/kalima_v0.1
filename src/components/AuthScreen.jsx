@@ -16,7 +16,7 @@ function arabicError(err) {
     email_address_invalid: 'البريد الإلكتروني غير صالح.',
     validation_failed: 'تحقق من البريد وكلمة المرور.',
     over_email_send_rate_limit: 'تم إرسال عدد كبير من الرسائل. حاول بعد قليل.',
-    otp_expired: 'انتهت صلاحية الرابط. اطلب رابطاً جديداً.',
+    otp_expired: 'الرمز غير صحيح أو انتهت صلاحيته. تأكد منه أو اطلب رمزاً جديداً.',
     same_password: 'اختر كلمة مرور مختلفة عن القديمة.',
     over_request_rate_limit: 'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.',
     signup_disabled: 'إنشاء الحسابات الجديدة متوقف حالياً.',
@@ -32,13 +32,15 @@ function arabicError(err) {
 }
 
 export default function AuthScreen() {
-  const { signIn, signUp, enterGuest, requestReset } = useAuth();
+  const { signIn, signUp, enterGuest, requestReset, verifyCode, resendSignup } = useAuth();
   const [mode, setMode] = useState('login'); // login | signup | forgot
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(authUrlError ? arabicError({ code: authUrlError.code, message: authUrlError.message }) : '');
   const [sent, setSent] = useState(false); // تم إرسال رسالة (تأكيد البريد أو استعادة كلمة المرور)
+  const [code, setCode] = useState('');
+  const [note, setNote] = useState('');
 
   const isSignup = mode === 'signup';
   const isForgot = mode === 'forgot';
@@ -68,7 +70,13 @@ export default function AuthScreen() {
         // وإلا: دخل مباشرة، وستنتقل الشاشة تلقائياً
       } else {
         const { error: err } = await signIn(mail, password);
-        if (err) throw err;
+        if (err && err.code === 'email_not_confirmed') {
+          // حساب لم يُؤكَّد: نرسل رمزاً جديداً ونفتح شاشة إدخاله
+          const r = await resendSignup(mail);
+          if (r.error) throw r.error;
+          setMode('signup');
+          setSent(true);
+        } else if (err) throw err;
       }
     } catch (err) {
       setError(arabicError(err));
@@ -77,7 +85,40 @@ export default function AuthScreen() {
     }
   };
 
+  const verify = async (e) => {
+    e.preventDefault();
+    if (code.length < 6 || busy) return;
+    setBusy(true);
+    setError('');
+    setNote('');
+    try {
+      const { error: err } = await verifyCode(email.trim(), code, isForgot ? 'recovery' : 'signup');
+      if (err) throw err; // عند النجاح تنتقل الشاشة تلقائياً
+    } catch (err) {
+      setError(arabicError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resend = async () => {
+    setBusy(true);
+    setError('');
+    setNote('');
+    try {
+      const { error: err } = await (isForgot ? requestReset(email.trim()) : resendSignup(email.trim()));
+      if (err) throw err;
+      setNote('أرسلنا رسالة جديدة.');
+    } catch (err) {
+      setError(arabicError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const switchMode = (m) => {
+    setCode('');
+    setNote('');
     setMode(m);
     setError('');
     setSent(false);
@@ -93,28 +134,40 @@ export default function AuthScreen() {
         <p className="mu">تعلّم الإنكليزية كلمة بكلمة</p>
 
         {sent ? (
-          <div className="card auth-card">
-            <h2>تحقق من بريدك</h2>
-            {isForgot ? (
-              <p>
-                إن كان <b dir="ltr">{email.trim()}</b> مسجّلاً عندنا فقد أرسلنا إليه رابطاً لاختيار كلمة مرور جديدة. افتح الرسالة
-                واضغط الرابط (وإن لم تجدها فتفقّد البريد غير الهام).
-              </p>
-            ) : (
-              <p>
-                أرسلنا رسالة تأكيد إلى <b dir="ltr">{email.trim()}</b>. اضغط الرابط الذي فيها، ثم ارجع هنا وسجّل الدخول.
-              </p>
-            )}
-            <button className="cb" onClick={() => switchMode('login')}>
-              الذهاب لتسجيل الدخول
+          <form className="card auth-card" onSubmit={verify} noValidate>
+            <h2>أدخل رمز التحقق</h2>
+            <p>
+              {isForgot ? 'إن كان البريد مسجّلاً عندنا فقد أرسلنا رمزاً إلى ' : 'أرسلنا رمز التأكيد إلى '}
+              <b dir="ltr">{email.trim()}</b>. تفقّد أيضاً البريد غير الهام.
+            </p>
+            <label>
+              الرمز
+              <input
+                id="otp"
+                dir="ltr"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={10}
+                value={code}
+                onChange={(e) =>
+                  setCode(e.target.value.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, ''))
+                }
+              />
+            </label>
+            {error && <p className="auth-err" role="alert">{error}</p>}
+            {note && <p className="auth-note" role="status">{note}</p>}
+            <button className="cb" type="submit" disabled={code.length < 6 || busy}>
+              {busy ? 'لحظة…' : 'تحقق'}
             </button>
-          </div>
+            <button type="button" className="auth-link" disabled={busy} onClick={resend}>إعادة إرسال الرمز</button>
+            <button type="button" className="auth-link" onClick={() => switchMode('login')}>رجوع لتسجيل الدخول</button>
+          </form>
         ) : (
           <form className="card auth-card" onSubmit={submit} noValidate>
             {isForgot ? (
               <>
                 <h2>نسيت كلمة المرور؟</h2>
-                <p>اكتب بريدك الإلكتروني وسنرسل لك رابطاً لاختيار كلمة مرور جديدة.</p>
+                <p>اكتب بريدك الإلكتروني وسنرسل لك رمزاً لاختيار كلمة مرور جديدة.</p>
               </>
             ) : (
               <div className="auth-tabs" role="tablist">
@@ -144,7 +197,7 @@ export default function AuthScreen() {
                 كلمة المرور
                 <input
                   type="password"
-                  dir="ltr"
+                  dir={password ? 'ltr' : 'rtl'}
                   autoComplete={isSignup ? 'new-password' : 'current-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -156,7 +209,7 @@ export default function AuthScreen() {
             {error && <p className="auth-err" role="alert">{error}</p>}
 
             <button className="cb" type="submit" disabled={!valid || busy}>
-              {busy ? 'لحظة…' : isForgot ? 'أرسل رابط الاستعادة' : isSignup ? 'إنشاء الحساب' : 'تسجيل الدخول'}
+              {busy ? 'لحظة…' : isForgot ? 'أرسل رمز الاستعادة' : isSignup ? 'إنشاء الحساب' : 'تسجيل الدخول'}
             </button>
             {mode === 'login' && (
               <button type="button" className="auth-link" id="forgot" onClick={() => switchMode('forgot')}>

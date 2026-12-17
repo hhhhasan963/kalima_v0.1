@@ -4,6 +4,7 @@ import { readJSON, writeJSON } from '../lib/storage.js';
 import { PREVIEW_OWNER } from '../lib/sandbox.js';
 import {
   DEVICE_ONLY,
+  PREFS,
   fetchProgress,
   mergeProgress,
   rollStreak,
@@ -150,8 +151,19 @@ export function StoreProvider({ userId = null, sandbox = false, children }) {
         setSync('synced');
         return;
       }
-      const startSeq = seq.current;
       setSync('saving');
+      // ندمج ما في الخادم قبل الرفع حتى لا نكتب فوق تقدّم جهاز آخر
+      const row = await fetchProgress(userId);
+      if (row) {
+        const next = mergeProgress(latest.current, sanitizeRemote(row));
+        DEVICE_ONLY.forEach((key) => {
+          if (latest.current.S[key] !== undefined) next.S = { ...next.S, [key]: latest.current.S[key] };
+        });
+        latest.current = next;
+        setS(next.S);
+        setSaved(next.saved);
+      }
+      const startSeq = seq.current;
       await saveProgress(userId, latest.current.S, latest.current.saved);
       if (seq.current === startSeq) {
         dirty.current = false;
@@ -193,7 +205,11 @@ export function StoreProvider({ userId = null, sandbox = false, children }) {
 
   const patch = useCallback(
     (p) => {
-      setS((s) => ({ ...s, ...(typeof p === 'function' ? p(s) : p) }));
+      setS((s) => {
+        const change = typeof p === 'function' ? p(s) : p;
+        const pref = Object.keys(change).some((key) => PREFS.includes(key));
+        return { ...s, ...change, ...(pref ? { pa: Date.now() } : {}) };
+      });
       if (typeof p === 'function' || Object.keys(p).some((key) => !DEVICE_ONLY.includes(key))) mark();
     },
     [mark]
@@ -201,6 +217,7 @@ export function StoreProvider({ userId = null, sandbox = false, children }) {
   const addWord = useCallback(
     (w) => {
       setSaved((a) => (a.includes(w) ? a : [...a, w]));
+      setS((s) => ({ ...s, wa: { ...(s.wa || {}), [w]: Date.now() } }));
       mark();
     },
     [mark]
@@ -211,10 +228,11 @@ export function StoreProvider({ userId = null, sandbox = false, children }) {
       setS((s) => {
         // الكلمة المحذوفة لا تعطي نقاطاً إذا حُفظت من جديد
         const wx = { ...(s.wx || {}), [w]: 1 };
-        if (!s.bx) return { ...s, wx };
+        const wd = { ...(s.wd || {}), [w]: Date.now() };
+        if (!s.bx) return { ...s, wx, wd };
         const bx = { ...s.bx };
         delete bx[w];
-        return { ...s, bx, wx };
+        return { ...s, bx, wx, wd };
       });
       mark();
     },
@@ -222,11 +240,11 @@ export function StoreProvider({ userId = null, sandbox = false, children }) {
   );
   const clearWords = useCallback(() => {
     setSaved([]);
-    setS((s) => ({ ...s, bx: {}, wx: { ...(s.wx || {}), ...Object.fromEntries(latest.current.saved.map((w) => [w, 1])) } }));
+    setS((s) => ({ ...s, bx: {}, wd: { ...(s.wd || {}), ...Object.fromEntries(latest.current.saved.map((w) => [w, Date.now()])) }, wx: { ...(s.wx || {}), ...Object.fromEntries(latest.current.saved.map((w) => [w, 1])) } }));
     mark();
   }, [mark]);
   const resetAll = useCallback(() => {
-    setS((s) => ({ xp: 0, st: 0, d: '', g: s.g, mute: s.mute, slow: s.slow, ob: s.ob }));
+    setS((s) => ({ xp: 0, st: 0, d: '', rs: Date.now(), g: s.g, mute: s.mute, slow: s.slow, ob: s.ob }));
     setSaved([]);
     mark();
   }, [mark]);

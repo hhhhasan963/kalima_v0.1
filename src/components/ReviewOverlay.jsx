@@ -34,7 +34,8 @@ export default function ReviewOverlay({ backTick, onClose, onFinish }) {
     if (showMist) setShowMist(false);
     else {
       sp.stop();
-      onClose();
+      if (end) onFinish(retry ? baseXp : xp);
+      else onClose();
     }
   }, [backTick]);
 
@@ -46,7 +47,7 @@ export default function ReviewOverlay({ backTick, onClose, onFinish }) {
   const k = list[Math.min(i, n - 1)];
   const m = mean(k) || '';
   const s = sentenceOf(k);
-  const xp = retry ? 0 : n * 3;
+  const xp = retry ? 0 : okN * 3; // النقاط لما ضغط «عرفتها» فقط
 
   const grade = (r) => {
     sp.stop();
@@ -56,7 +57,7 @@ export default function ReviewOverlay({ backTick, onClose, onFinish }) {
         const bx = { ...(st.bx || {}) };
         let b = (bx[k] || { b: 0 }).b;
         b = r === 2 ? Math.min(4, b + 1) : r === 1 ? b : 0;
-        bx[k] = { b, d: Date.now() + DAYS[b] * 864e5 };
+        bx[k] = { b, d: Date.now() + DAYS[b] * 864e5, t: Date.now() };
         return { bx };
       });
     if (r === 2) setOkN((x) => x + 1);
