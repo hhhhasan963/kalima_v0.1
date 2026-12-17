@@ -4,7 +4,6 @@ import { bundledLessonsFor } from '../lib/bundledLessons.js';
 import {
   canEnterGrade,
   readCatalogCache,
-  readDictCache,
   readLessonsCache,
   syncContent,
   validateBundle,
@@ -15,7 +14,7 @@ import { useStore } from './useStore.jsx';
 const LessonsContext = createContext(null);
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
-// معنى الكلمة: من كلمات الدرس الحالي أولاً (W)، ثم من القاموس العام
+// معنى الكلمة: من كلمات الدرس الحالي أولاً (W)، ثم من كلمات كل الدروس المحمَّلة
 function makeMean(dict) {
   const look = (w, W) => {
     const k = w.toLowerCase().replace(/’/g, "'").replace(/'s$/, '');
@@ -31,10 +30,9 @@ function makeMean(dict) {
   return (w, W) => look(w, W) || (/['’]$/.test(w) ? look(w.replace(/['’]+$/, ''), W) : null);
 }
 
-// القاموس العام = القاموس الأساسي + كلمات كل الدروس (الأول يفوز)، لتفسير الكلمات المحفوظة خارج الدرس
-function mergedDict(base, lessons) {
+// كلمات كل الدروس المحمَّلة (الأول يفوز)، لتفسير الكلمات المحفوظة خارج الدرس ولمشتتات أسئلة المفردات
+function wordsOf(lessons) {
   const d = Object.create(null);
-  Object.assign(d, base);
   lessons.forEach((l) => {
     Object.entries(l.W || {}).forEach(([k, v]) => {
       if (!(k in d)) d[k] = v;
@@ -44,14 +42,13 @@ function mergedDict(base, lessons) {
 }
 
 function initial(audience, grade) {
-  const dict = (readDictCache() || {}).dict || BUNDLED.dict;
-  if (!grade) return { grade: null, lessons: [], dict, source: 'none' };
+  if (!grade) return { grade: null, lessons: [], source: 'none' };
   const c = readLessonsCache(grade, audience);
   if (c) {
     const b = validateBundle({ lessons: c.lessons });
-    if (b.lessons.some((l) => !l.locked)) return { grade, lessons: b.lessons, dict, source: 'cache' };
+    if (b.lessons.some((l) => !l.locked)) return { grade, lessons: b.lessons, source: 'cache' };
   }
-  return { grade, lessons: bundledLessonsFor(BUNDLED, audience, grade), dict, source: 'bundled' };
+  return { grade, lessons: bundledLessonsFor(BUNDLED, audience, grade), source: 'bundled' };
 }
 
 const initialCatalog = () => (readCatalogCache() || {}).data || BUNDLED_CATALOG;
@@ -78,19 +75,11 @@ export function LessonsProvider({ audience = 'user', children }) {
         grade,
         audience,
         catalogCache: readCatalogCache(),
-        dictCache: readDictCache(),
         lessonsCache: grade ? readLessonsCache(grade, audience) : null,
       });
       if (!alive()) return r;
       if (r.catalog) setCatalog(r.catalog);
-      if (r.lessons) {
-        setData((d) => ({
-          grade,
-          lessons: r.lessons,
-          dict: r.dict || (readDictCache() || {}).dict || d.dict,
-          source: 'server',
-        }));
-      } else if (r.dict) setData((d) => ({ ...d, dict: r.dict }));
+      if (r.lessons) setData({ grade, lessons: r.lessons, source: 'server' });
       return r;
     },
     [grade, audience]
@@ -111,7 +100,7 @@ export function LessonsProvider({ audience = 'user', children }) {
 
   const value = useMemo(() => {
     const lessons = data.grade === grade ? data.lessons : [];
-    const dict = mergedDict(data.dict, lessons);
+    const dict = wordsOf(lessons);
     const gradeInfo = catalog.grades.find((g) => g.id === grade) || null;
     const books = grade ? catalog.books.filter((b) => b.grade === grade) : [];
     return {

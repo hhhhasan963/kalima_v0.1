@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { readJSON, writeJSON } from '../lib/storage.js';
+import { PREVIEW_OWNER } from '../lib/sandbox.js';
 import {
   DEVICE_ONLY,
   fetchProgress,
@@ -13,14 +14,19 @@ import {
 // مفاتيح تقدّم الزائر (بلا حساب). عند أول تسجيل دخول يُنقل هذا التقدّم إلى الحساب مرة واحدة.
 const GUEST_S = 'u1s';
 const GUEST_W = 'u1w';
-const keysFor = (uid) =>
-  uid ? { S: 'u1s:' + uid, W: 'u1w:' + uid, D: 'u1d:' + uid } : { S: GUEST_S, W: GUEST_W, D: null };
+// معاينة المعلم (sandbox): مفاتيح منفصلة ولا مزامنة مع الخادم
+const keysFor = (uid, sandbox = false) =>
+  sandbox
+    ? { S: 'u1s:' + PREVIEW_OWNER, W: 'u1w:' + PREVIEW_OWNER, D: null }
+    : uid
+      ? { S: 'u1s:' + uid, W: 'u1w:' + uid, D: 'u1d:' + uid }
+      : { S: GUEST_S, W: GUEST_W, D: null };
 
 const DEFAULTS = { xp: 0, st: 0, d: '', mute: false };
 const PUSH_DELAY = 2500; // نجمّع التغييرات ونرسلها دفعة واحدة (يوفر حدود الكتابة المجانية)
 
-function loadLocal(uid) {
-  const k = keysFor(uid);
+function loadLocal(uid, sandbox) {
+  const k = keysFor(uid, sandbox);
   let S = { ...DEFAULTS, ...readJSON(k.S, {}) };
   let saved = readJSON(k.W, []);
   if (!Array.isArray(saved)) saved = [];
@@ -58,11 +64,12 @@ const StoreContext = createContext(null);
 
 // userId = null  → وضع محلي فقط (بدون حساب)
 // userId = "..." → التقدم يُحفظ محلياً ويُزامَن مع Supabase
-export function StoreProvider({ userId = null, children }) {
+// sandbox       → معاينة المعلم: محلي ومؤقت بمفاتيح خاصة (userId يجب أن يكون null)
+export function StoreProvider({ userId = null, sandbox = false, children }) {
   const cloud = !!(userId && supabase);
-  const k = keysFor(userId);
+  const k = keysFor(userId, sandbox);
 
-  const [init] = useState(() => loadLocal(userId));
+  const [init] = useState(() => loadLocal(userId, sandbox));
   const [S, setS] = useState(init.S);
   const [saved, setSaved] = useState(init.saved);
   const [sync, setSync] = useState(cloud ? 'loading' : 'off');

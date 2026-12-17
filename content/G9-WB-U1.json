@@ -9,6 +9,7 @@
  "label": "Unit 1",
  "title": "From Microsoft to Tomatoes",
  "titleAr": "من مايكروسوفت إلى البندورة",
+ "free": true,
  "sentences": [
   [
    "One day, an unemployed man went to apply for a job with Microsoft as a cleaner.",

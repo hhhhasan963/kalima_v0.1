@@ -5,7 +5,10 @@
 //
 // عميل Supabase يُمرَّر من الخارج (db) ليسهل اختبار هذا الملف بلا اتصال.
 // الزائر (guest): كل شيء محلي. عند إنشاء حساب أو تسجيل الدخول تُنقل محاولاته إلى الحساب وتُرفع.
+import { PREVIEW_OWNER } from './sandbox.js';
+
 const GUEST = 'guest';
+const isLocalOnly = (owner) => owner === GUEST || owner === PREVIEW_OWNER; // لا يُرفع إلى الخادم
 const keyOf = (owner) => 'kalima:v3:quiz:' + owner;
 const MAX_QUEUE = 100;
 
@@ -46,7 +49,7 @@ export function recordAttempt(owner, attempt) {
 
 // ينقل ما سجّله الزائر على هذا الجهاز إلى حساب (مرة واحدة)
 export function migrateGuest(uid) {
-  if (!uid || uid === GUEST) return;
+  if (!uid || isLocalOnly(uid)) return;
   const g = read(GUEST);
   if (!Object.keys(g.stats).length && !g.queue.length) return;
   const d = read(uid);
@@ -72,7 +75,7 @@ let inflight = null;
 
 // يرفع الطابور ثم (إن أُعطي lessonId) يجلب إحصاء الدرس من الخادم ويدمجه. يرجع true إن تغيّر الإحصاء المحلي
 export function syncQuiz(db, owner, lessonId = null) {
-  if (!db || !owner || owner === GUEST) return Promise.resolve(false);
+  if (!db || !owner || isLocalOnly(owner)) return Promise.resolve(false);
   if (inflight) return inflight.then(() => syncQuiz(db, owner, lessonId));
   inflight = (async () => {
     let changed = false;

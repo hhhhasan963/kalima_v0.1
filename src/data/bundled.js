@@ -1,11 +1,10 @@
 // النسخة المضمّنة في التطبيق: تُستعمل فقط عند أول تشغيل بلا إنترنت (قبل أن يُحفظ أي محتوى من Supabase).
-//   lessons = الدرس الأول من كل كتاب في كل الصفوف، كاملاً
-//   stubs   = عناوين بقية الدروس فقط، تظهر للزائر مقفلة (يسجّل الدخول ليفتحها)
-//   dict    = قاموس الكلمات
-// تُولَّد من content/ بالأمر npm run build:bundled (يُشغَّل تلقائياً قبل dev و build). والباقي يأتي من Supabase ويُحفظ على الجهاز.
-import { LESSONS, STUBS, DICT } from './lessons.generated.js';
+//   lessons = الدرس الأول المفتوح من كل كتاب في كل الصفوف، كاملاً (لا يُضمَّن غير المفتوح: نصه سيظهر لمن يفكّ الحزمة)
+//   stubs   = مكان الوحدتين 2 و3 في كل كتاب: صفّان مقفلان باسم الوحدة فقط (Unit 2)، يسجّل الزائر الدخول ليفتح الدروس
+// تُولَّد من content/ بالأمر npm run build:bundled (يُشغَّل تلقائياً قبل dev و build و test). والباقي يأتي من Supabase ويُحفظ على الجهاز.
+import { LESSONS, STUBS } from './lessons.generated.js';
 
-export const BUNDLED = { lessons: LESSONS, stubs: STUBS, dict: DICT };
+export const BUNDLED = { lessons: LESSONS, stubs: STUBS };
 
 // الصفوف والكتب (نسخة احتياطية تُستخدم عند أول تشغيل بدون إنترنت)
 export const BUNDLED_CATALOG = {

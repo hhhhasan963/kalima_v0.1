@@ -30,7 +30,7 @@
 | `teacher_delete_lesson(p_id)` · `teacher_list_structure()` | | |
 
 ## القراءة (للزائر وللمسجّل، بصلاحيات المستدعي فتنطبق عليها RLS)
-`get_catalog()` · `get_manifest(p_grade)` · `get_lessons_by_ids(p_ids)` (يعيد `unit` و`type` و`kind` و`label` و`short`) · `get_lessons(p_grade)` · `get_dictionary()`.
+`get_catalog()` · `get_manifest(p_grade)` · `get_lessons_by_ids(p_ids)` (يعيد `unit` و`type` و`kind` و`label` و`short`) · `get_lessons(p_grade)` · `get_dictionary()` (لم يعد التطبيق يستعملها: معاني الكلمات في حقل `words` داخل كل درس).
 `get_catalog()` يعيد لكل صف: `id` · `title` · `access` · `available` · `order`، ولا يعيد `subject` ولا `number` ولا `stream`.
 
 ## سياسات الحماية (RLS) المفعّلة على الجداول التسعة
@@ -59,3 +59,10 @@
 - **`teacher_quiz_lesson(p_lesson, p_days)`:** تفاصيل درس: نتيجة كل قسم، والأسئلة (المجموعات) مرتبة بنسبة الخطأ مع عدد الإجابات وعدد الطلاب (حتى 300 سؤال).
 - تُستثنى محاولات «إعادة المحاولة» (`retry = true`).
 
+## إدارة المستخدمين وتقدّم الطلاب (V0.34): `teacher-users.sql`
+أربع دوال للمعلمين فقط (`assert_teacher`)، تُشغَّل مرة واحدة في SQL Editor بعد الملفين السابقين:
+- **`teacher_list_users()`:** كل المستخدمين: البريد والاسم والدور ونقاطهم ودروسهم المنجزة ومحاولاتهم ومتوسطهم وآخر نشاط (حتى 2000).
+- **`teacher_set_teacher(p_user, p_on)`:** منح صلاحية معلم أو سحبها. لا تسحب صلاحية نفسك ولا آخر معلم.
+- **`teacher_delete_user(p_user)`:** حذف حساب وتقدّمه ومحاولاته وإحصاءاته نهائياً. لا يحذف نفسه ولا معلماً (اسحب صلاحيته أولاً).
+- **`teacher_student_overview(p_user)`:** تقدّم طالب: دروسه (محاولات ومتوسط وأفضل نتيجة وآخر محاولة) وآخر 15 محاولة.
+المعاينة (زائر/طالب) لا تستدعي أياً منها ولا تكتب إلى القاعدة.

@@ -5,17 +5,12 @@ import { LESSON_KINDS, compareLessons, defaultLabel, defaultShort, lessonKey, le
 // ذاكرة الجهاز: كل درس يُحفظ مع رقم تعديله (rev). نسخة الزائر والمسجّل منفصلتان
 // حتى لا يرى الزائر دروساً محفوظة لمستخدم مسجّل.
 const CAT_KEY = 'kalima:v2:catalog';
-const DICT_KEY = 'kalima:v2:dict';
 const lessonsKey = (g, audience) => 'kalima:v2:lessons:' + g + ':' + audience;
 const isStr = (x) => typeof x === 'string' && x.length > 0;
 
 export function readCatalogCache() {
   const c = readJSON(CAT_KEY);
   return c && c.data && Array.isArray(c.data.grades) && c.data.grades.length ? c : null;
-}
-export function readDictCache() {
-  const c = readJSON(DICT_KEY);
-  return c && c.dict && typeof c.dict === 'object' ? c : null;
 }
 export function readLessonsCache(grade, audience = 'user') {
   const c = readJSON(lessonsKey(grade, audience));
@@ -148,14 +143,13 @@ export function validateBundle(raw) {
     if (!l.short) l.short = defaultShort(l.type, l.book, l.unitNo, rn[l.book]);
   });
 
-  const dict = raw && raw.dict && typeof raw.dict === 'object' ? raw.dict : {};
-  return { lessons, dict, problems };
+  return { lessons, problems };
 }
 
 // التحديث التفاضلي: نسأل القاعدة عن «قائمة خفيفة» (رقم تعديل كل درس) ونقارنها بما عندنا،
 // ثم نحمّل الدروس التي تغيّرت أو لم تكن عندنا فقط (بدل كل دروس الصف).
-// الكتالوج (الصفوف والكتب) والقاموس العام لهما رقم تعديل خاص بكل منهما.
-export async function syncContent({ grade, audience, catalogCache, dictCache, lessonsCache }) {
+// الكتالوج (الصفوف والكتب) له رقم تعديل خاص به.
+export async function syncContent({ grade, audience, catalogCache, lessonsCache }) {
   // الكتالوج (الصفوف والكتب) صغير، وله رقم تعديل ترفعه مشغّلات القاعدة عند أي تغيير في الصفوف أو الكتب أو قفلها؛
   // لذلك نجلبه فقط عند تغيّر هذا الرقم (انظر الشرط أدناه).
   if (!supabase) return { ok: false };
@@ -177,15 +171,6 @@ export async function syncContent({ grade, audience, catalogCache, dictCache, le
     }
 
     if (grade) {
-      if (!dictCache || String(dictCache.rev) !== String(man.dictRev)) {
-        const r = await supabase.rpc('get_dictionary');
-        if (r.error) throw r.error;
-        if (r.data && typeof r.data === 'object') {
-          writeJSON(DICT_KEY, { rev: man.dictRev, dict: r.data });
-          out.dict = r.data;
-        }
-      }
-
       const items = Array.isArray(man.lessons) ? man.lessons : [];
       const have = new Map(((lessonsCache && lessonsCache.lessons) || []).map((l) => [l.id, l]));
       const need = items

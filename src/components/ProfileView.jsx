@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
+import { useMode } from '../hooks/useMode.jsx';
 import { useFx } from '../hooks/useFx.jsx';
 import { useSpeech } from '../hooks/useSpeech.jsx';
 import { Stats } from './Home.jsx';
@@ -17,9 +18,10 @@ const SYNC_TEXT = {
   off: '',
 };
 
-export default function ProfileView({ onTeach }) {
+export default function ProfileView() {
   const { S, patch, resetAll, saved, sync, cloud, flush } = useStore();
-  const { user, offline, signOut, guest, leaveGuest, isTeacher } = useAuth();
+  const { user, offline, signOut, guest, leaveGuest, preview } = useAuth();
+  const { exitPreview } = useMode();
   const [leaving, setLeaving] = useState(false);
   const fx = useFx();
   const sp = useSpeech();
@@ -47,7 +49,18 @@ export default function ProfileView({ onTeach }) {
           meta={[<><Ico n="star" /> {S.xp} XP</>, <><Ico n="fire" /> {S.st} يوم</>, <><Ico n="book" /> {saved.length} كلمة</>]}
         />
       </Hero>
-      {guest && (
+      {preview && (
+        <div className="card acct pvw-back">
+          <div>
+            <b style={{ direction: 'rtl', textAlign: 'right' }}>
+              <Ico n="eye" /> أنت تعاين التطبيق كـ{preview === 'guest' ? 'زائر بدون تسجيل' : 'طالب مسجّل'}
+            </b>
+            <small>ما تفعله هنا لا يُحفظ ولا يظهر في إحصاءات الطلاب.</small>
+          </div>
+          <button className="btn p" id="pvexit" onClick={exitPreview}>العودة لوضع المعلم</button>
+        </div>
+      )}
+      {guest && !preview && (
         <div className="card acct">
           <div>
             <b style={{ direction: 'rtl', textAlign: 'right' }}>أنت تتصفح كزائر</b>
@@ -74,15 +87,6 @@ export default function ProfileView({ onTeach }) {
           >
             {leaving ? 'لحظة…' : 'تسجيل الخروج'}
           </button>
-        </div>
-      )}
-      {isTeacher && (
-        <div className="card acct">
-          <div>
-            <b style={{ direction: 'rtl', textAlign: 'right' }}>👩‍🏫 حساب معلم</b>
-            <small>يمكنك رفع دروس جديدة أو تعديل الموجودة من ملفات JSON.</small>
-          </div>
-          <button className="btn p" id="teachgo" onClick={onTeach}>إدارة الدروس</button>
         </div>
       )}
       <div className="card pf">

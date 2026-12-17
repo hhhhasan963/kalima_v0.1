@@ -34,7 +34,6 @@ function walk(p) {
   if (statSync(p).isFile()) return p.endsWith('.json') ? [p] : [];
   return readdirSync(p).flatMap((n) => walk(join(p, n))).sort();
 }
-const isStr = (x) => typeof x === 'string' && x.trim().length > 0;
 
 async function call(path, body, extra = {}) {
   const r = await fetch(`${URL_}/rest/v1/${path}`, {
@@ -58,10 +57,6 @@ if (!files.length) {
 let bad = 0;
 const jobs = [];
 for (const f of files) {
-  if (basename(f) === 'dictionary.json') {
-    jobs.push({ f, dictionary: true });
-    continue;
-  }
   let o;
   try {
     o = JSON.parse(readFileSync(f, 'utf8'));
@@ -92,12 +87,7 @@ if (!URL_ || !KEY) {
 let failed = 0;
 for (const j of jobs) {
   try {
-    if (j.dictionary) {
-      const dict = JSON.parse(readFileSync(j.f, 'utf8'));
-      const rows = Object.entries(dict).filter(([k, v]) => isStr(k) && isStr(v)).map(([word, meaning]) => ({ word, meaning }));
-      await call('dictionary?on_conflict=word', rows, { Prefer: 'resolution=merge-duplicates,return=minimal' });
-      console.log(`✓ القاموس: ${rows.length} كلمة`);
-    } else console.log('✓ ' + (await call('rpc/import_lesson', { p: toDbPayload(j.o), p_book: null })));
+    console.log('✓ ' + (await call('rpc/import_lesson', { p: toDbPayload(j.o), p_book: null })));
   } catch (e) {
     failed++;
     console.error(`✗ ${j.f}: ${e.message}`);
