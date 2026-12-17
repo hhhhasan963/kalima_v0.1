@@ -1,3 +1,4 @@
+import WeekStreak from './WeekStreak.jsx';
 import { DEFAULT_GOAL, todayPoints } from '../lib/streak.js';
 import { useLessons } from '../hooks/useLessons.jsx';
 import { useStore } from '../hooks/useStore.jsx';
@@ -132,6 +133,7 @@ export default function Home({ onBook, onReview, onResume }) {
       <HomeHero />
       <Greeting />
       <Stats />
+      <WeekStreak />
       <GuestBar />
       {rl && (
         <button className="un on" id="rsm" style={{ '--i': 0 }} onClick={onResume}>

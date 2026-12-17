@@ -223,3 +223,13 @@ body.splash-on .hero2 .hl{visibility:hidden}
 .lf .qa{opacity:.9}
 .qsum{margin:0 0 14px;text-align:start}
 .qsum div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:16px}
+
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;padding:10px 6px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--ink)}
+.week small{font-size:10px}
+.week b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid #8886}
+.week .done b{background:#1f8a5b;border-color:#1f8a5b;color:#fff}
+.week .today b{outline:2px solid #f2c94c;outline-offset:2px}
+.notify{display:flex;flex-direction:column;gap:10px}
+.notify input:not([type]),.notify textarea{font:inherit;padding:10px;border-radius:10px;border:1px solid #8886;background:transparent;color:var(--ink)}
+.notify-list{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:6px}

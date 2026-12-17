@@ -1,3 +1,4 @@
+import { registerPush, scheduleReminders } from './lib/notify.js';
 import { addDaily, dayKey } from './lib/streak.js';
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -61,7 +62,7 @@ function ProgressBar() {
 function Shell() {
   const { S, patch, dueList, saved, sync } = useStore();
   const { lessons, books, grade, ready } = useLessons();
-  const { leaveGuest } = useAuth();
+  const { leaveGuest, preview, user } = useAuth();
   const [lockOpen, setLockOpen] = useState(false);
   const [soonOpen, setSoonOpen] = useState(false);
   const { addXP, bigToast, toast } = useFx();
@@ -258,6 +259,19 @@ function Shell() {
   const bookLessons = lessons.filter((l) => l.book === L.book);
   const following = bookLessons[bookLessons.findIndex((l) => l.id === L.id) + 1];
   const nextLesson = following && !following.locked ? following : null;
+
+  // التذكير اليومي: يُعاد جدولته عند تغيّر الإعداد أو تحقق الهدف
+  useEffect(() => {
+    if (preview) return;
+    const run = () => scheduleReminders({ on: S.rm, time: S.rh, doneToday: S.d === dayKey() }).catch(() => {});
+    run();
+    const onVis = () => document.visibilityState === 'visible' && run();
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [S.rm, S.rh, S.d, preview]);
+  useEffect(() => {
+    if (!preview && user?.id) registerPush().catch(() => {});
+  }, [user?.id, preview]);
 
   // تنبيه لحظة بلوغ الهدف اليومي
   const reached = useRef({ d: S.d, st: S.st });

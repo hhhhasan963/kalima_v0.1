@@ -23,7 +23,24 @@ export function addDaily(S, points, now) {
   const out = { td, tp };
   if (tp >= (S.g || DEFAULT_GOAL) && S.d !== td) {
     out.d = td;
+    out.days = [...new Set([...(S.days || []), td])].slice(-60);
     out.st = S.d === prevDay(td) ? (S.st || 0) + 1 : 1;
   }
   return out;
+}
+
+const NAMES = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+
+export function weekDays(S, now) {
+  const today = dayKey(now);
+  const noon = Date.parse(today + 'T12:00:00Z');
+  const fromSat = (new Date(noon).getUTCDay() + 1) % 7;
+  // السلسلة الحالية تغطي أياماً قبل بدء تسجيل الأيام
+  const first = S.st && S.d ? new Date(Date.parse(S.d + 'T12:00:00Z') - (S.st - 1) * 864e5).toISOString().slice(0, 10) : null;
+  return Array.from({ length: 7 }, (_, i) => {
+    const t = noon + (i - fromSat) * 864e5;
+    const key = new Date(t).toISOString().slice(0, 10);
+    const done = (S.days || []).includes(key) || (!!first && key >= first && key <= S.d);
+    return { key, name: NAMES[new Date(t).getUTCDay()], today: key === today, done };
+  });
 }

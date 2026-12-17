@@ -1,3 +1,4 @@
+import NotifyCard from './NotifyCard.jsx';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../hooks/useAuth.jsx';
 import Hero, { HeroText, UiContext } from '../components/Hero.jsx';
@@ -59,6 +60,7 @@ export default function UsersView() {
       {!err && !list && <div className="card">جارٍ التحميل…</div>}
       {list && (
         <>
+          <NotifyCard users={list.filter((u) => !u.isTeacher)} />
           <input className="usr-q" type="search" placeholder="ابحث بالاسم أو البريد…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="بحث" />
           <div className="stc-chips" role="group" aria-label="الدور">
             {ROLES.map(([k, t]) => (

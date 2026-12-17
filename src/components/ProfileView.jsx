@@ -1,3 +1,4 @@
+import { askReminderPermission, isNativeApp } from '../lib/notify.js';
 import { DEFAULT_GOAL, GOALS } from '../lib/streak.js';
 import { useEffect, useState } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
@@ -137,6 +138,23 @@ export default function ProfileView() {
           <span>الهدف اليومي: <b>{S.g || DEFAULT_GOAL} نقطة</b></span>
           <input type="range" id="gr" min="0" max={GOALS.length - 1} step="1" value={Math.max(0, GOALS.indexOf(S.g || DEFAULT_GOAL))} onChange={(e) => patch({ g: GOALS[+e.target.value] })} />
         </div>
+        {isNativeApp && !preview && (
+          <div className="sw col">
+            <label>
+              <input
+                type="checkbox"
+                checked={!!S.rm}
+                onChange={async (e) => {
+                  if (!e.target.checked) return patch({ rm: false });
+                  if (await askReminderPermission()) patch({ rm: true });
+                  else fx.toast('فعّل الإشعارات للتطبيق من إعدادات الجهاز');
+                }}
+              />{' '}
+              تذكير يومي إن لم أحقق هدفي
+            </label>
+            {S.rm && <input type="time" value={S.rh || '19:00'} onChange={(e) => e.target.value && patch({ rh: e.target.value })} aria-label="وقت التذكير" />}
+          </div>
+        )}
         <div className="sw col">
           <span>سرعة النطق: <b>×{+rate.toFixed(2)}</b></span>
           <input

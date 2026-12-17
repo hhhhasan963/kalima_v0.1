@@ -244,7 +244,7 @@ export function StoreProvider({ userId = null, sandbox = false, children }) {
     mark();
   }, [mark]);
   const resetAll = useCallback(() => {
-    setS((s) => ({ xp: 0, st: 0, d: '', rs: Date.now(), g: s.g, mute: s.mute, slow: s.slow, ob: s.ob }));
+    setS((s) => ({ xp: 0, st: 0, d: '', days: [], rs: Date.now(), g: s.g, rm: s.rm, rh: s.rh, mute: s.mute, slow: s.slow, ob: s.ob }));
     setSaved([]);
     mark();
   }, [mark]);

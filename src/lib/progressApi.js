@@ -2,7 +2,7 @@ import { supabase } from './supabase.js';
 import { rollStreak } from './streak.js';
 
 // إعدادات خاصة بالجهاز لا تُرسل للخادم (عرض الشريط الجانبي)
-export const DEVICE_ONLY = ['sbw', 'sbl'];
+export const DEVICE_ONLY = ['sbw', 'sbl', 'rm', 'rh'];
 
 export { rollStreak };
 
@@ -64,6 +64,9 @@ export function mergeProgress(local, remote) {
   }
   const wx = { ...(b.wx || {}), ...(a.wx || {}) };
   if (Object.keys(wx).length) out.wx = wx;
+
+  const days = [...new Set([...(b.days || []), ...(a.days || [])])].sort().slice(-60);
+  if (days.length) out.days = days;
 
   // أفضل نسبة مئوية لكل درس (bp): الأكبر — وعلامات «النتيجة الكاملة» (bf): اتحاد
   const bp = { ...(b.bp || {}) };

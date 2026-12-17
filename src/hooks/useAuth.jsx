@@ -1,3 +1,4 @@
+import { unregisterPush } from '../lib/notify.js';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { authStorageKey, startedAsRecovery, supabase } from '../lib/supabase.js';
 import { PREVIEW_OWNER } from '../lib/sandbox.js';
@@ -124,6 +125,7 @@ export function AuthProvider({ children }) {
   }, []);
   const signOut = useCallback(async () => {
     setOfflineUser(null);
+    await unregisterPush().catch(() => {});
     await supabase.auth.signOut();
     clearContentCache();
   }, []);
