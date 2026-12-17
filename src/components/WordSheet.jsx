@@ -1,3 +1,4 @@
+import { addDaily } from '../lib/streak.js';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLessons } from '../hooks/useLessons.jsx';
 import { useStore } from '../hooks/useStore.jsx';
@@ -7,7 +8,7 @@ import { Ico } from './Icons.jsx';
 
 // نافذة صغيرة تظهر بجانب الكلمة المضغوطة
 export default function WordSheet({ sheet, open, onClose, words }) {
-  const { S, saved, addWord } = useStore();
+  const { S, saved, addWord, patch } = useStore();
   const { addXP } = useFx();
   const sp = useSpeech();
   const { mean } = useLessons();
@@ -94,8 +95,11 @@ export default function WordSheet({ sheet, open, onClose, words }) {
                 id="sv"
                 onClick={() => {
                   if (isSaved) return;
-                  addWord(w.toLowerCase());
+                  const key = w.toLowerCase();
+                  addWord(key);
+                  if (S.wx?.[key]) return; // أخذ نقاطها من قبل
                   addXP(5);
+                  patch((s) => ({ ...addDaily(s, 5), wx: { ...(s.wx || {}), [key]: 1 } }));
                 }}
               >
                 {isSaved ? <><Ico n="ok" /> محفوظة</> : <><Ico n="star0" /> احفظ الكلمة</>}

@@ -8,7 +8,7 @@ import { FULL_MARK_MIN_Q } from '../lib/score.js';
 import { Ico } from './Icons.jsx';
 
 // شاشة التمرين الكاملة (سؤال ← تحقق ← متابعة). الأسئلة تأتي من بنك الدرس (lib/quizBank.js)
-export default function QuizOverlay({ L: L0, cfg, backTick, onClose, onFinish }) {
+export default function QuizOverlay({ L: L0, cfg, backTick, onClose, onComplete, onLesson, onNext, onHome }) {
   const { patch } = useStore();
   const { dict } = useLessons();
   const L = useMemo(() => withDict(L0, dict), [L0, dict]); // القاموس العام مصدر مشتتات الكلمات المفتاحية
@@ -43,6 +43,7 @@ export default function QuizOverlay({ L: L0, cfg, backTick, onClose, onFinish })
   useEffect(() => {
     if (backTick === firstTick.current) return;
     if (showMist) setShowMist(false); // الرجوع من صفحة الأخطاء ← الملخص
+    else if (phase === 'end') onLesson(); // النقاط أُضيفت عند انتهاء التمرين
     else setExit(true);
   }, [backTick]);
 
@@ -93,6 +94,7 @@ export default function QuizOverlay({ L: L0, cfg, backTick, onClose, onFinish })
   const next = () => {
     if (i + 1 >= n) {
       setPhase('end');
+      onComplete(xp, sc); // النقاط والهدف اليومي يُسجَّلان فوراً فلا يضيعان بالخروج
       qs.record(makeAttempt(L.id, items, oks, (Date.now() - t0) / 1000, retry));
       if (!retry)
         patch((s) => {
@@ -167,7 +169,9 @@ export default function QuizOverlay({ L: L0, cfg, backTick, onClose, onFinish })
   } else {
     footer = (
       <div className="lf" id="lf">
-        <button className="cb" id="cl" onClick={() => onFinish(retry ? baseXp : xp)}>استلم النقاط</button>
+        {onNext && <button className="cb" id="nl" onClick={onNext}>الدرس التالي</button>}
+        <button className={onNext ? 'gh' : 'cb'} id="cl" onClick={onLesson}>العودة للدرس</button>
+        <button className="gh" id="hm" onClick={onHome}>الرئيسية</button>
         {wrong.length > 0 && (
           <button className="gh" id="mist" onClick={() => setShowMist(true)}>راجع أخطاءك ({wrong.length})</button>
         )}
@@ -178,7 +182,7 @@ export default function QuizOverlay({ L: L0, cfg, backTick, onClose, onFinish })
   return (
     <div id="lp">
       <div className="lt">
-        <button className="x" id="lx" aria-label="خروج" onClick={() => setExit(true)}><Ico n="x" /></button>
+        <button className="x" id="lx" aria-label="خروج" onClick={() => (phase === 'end' ? onLesson() : setExit(true))}><Ico n="x" /></button>
         <div className="bar"><i id="lbi" style={{ width: barW + '%' }} /></div>
         <span id="lc">{Math.min(i + 1, n)}/{n}</span>
       </div>
@@ -201,7 +205,7 @@ export default function QuizOverlay({ L: L0, cfg, backTick, onClose, onFinish })
             <h2>
               {retry
                 ? sc === n ? 'أصلحت كل أخطائك!' : 'أصلحت ' + sc + ' من ' + n
-                : pc >= 80 ? 'ممتاز!' : pc >= 50 ? 'جيد!' : 'حاول مرة ثانية'}
+                : pc >= 80 ? 'ممتاز!' : pc >= 50 ? 'جيد!' : 'تابع التدرّب'}
             </h2>
             {retry ? (
               <>
@@ -221,7 +225,7 @@ export default function QuizOverlay({ L: L0, cfg, backTick, onClose, onFinish })
                 </div>
                 <p className="tip xpsum">
                   {newN === 0
-                    ? 'كل أسئلة هذا الاختبار سبق أن أتقنتها، فلا نقاط هذه المرة.'
+                    ? 'أجبت ' + sc + ' من ' + n + ' صحيحاً. هذه أسئلة أتقنتها سابقاً فلا XP جديدة، لكنها تُحسب لهدفك اليومي.'
                     : newOk + ' من ' + newN + ' سؤالاً جديداً أجبت عنها صحيحاً.'}
                 </p>
                 {secRows.length > 1 && (

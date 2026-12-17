@@ -209,10 +209,12 @@ export function StoreProvider({ userId = null, sandbox = false, children }) {
     (w) => {
       setSaved((a) => a.filter((x) => x !== w));
       setS((s) => {
-        if (!s.bx) return s;
+        // الكلمة المحذوفة لا تعطي نقاطاً إذا حُفظت من جديد
+        const wx = { ...(s.wx || {}), [w]: 1 };
+        if (!s.bx) return { ...s, wx };
         const bx = { ...s.bx };
         delete bx[w];
-        return { ...s, bx };
+        return { ...s, bx, wx };
       });
       mark();
     },
@@ -220,11 +222,11 @@ export function StoreProvider({ userId = null, sandbox = false, children }) {
   );
   const clearWords = useCallback(() => {
     setSaved([]);
-    setS((s) => ({ ...s, bx: {} }));
+    setS((s) => ({ ...s, bx: {}, wx: { ...(s.wx || {}), ...Object.fromEntries(latest.current.saved.map((w) => [w, 1])) } }));
     mark();
   }, [mark]);
   const resetAll = useCallback(() => {
-    setS((s) => ({ xp: 0, st: 1, d: rollStreak({}).d, mute: s.mute, slow: s.slow, ob: s.ob }));
+    setS((s) => ({ xp: 0, st: 0, d: '', g: s.g, mute: s.mute, slow: s.slow, ob: s.ob }));
     setSaved([]);
     mark();
   }, [mark]);

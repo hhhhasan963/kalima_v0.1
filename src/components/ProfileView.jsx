@@ -1,3 +1,4 @@
+import { DEFAULT_GOAL, GOALS } from '../lib/streak.js';
 import { useEffect, useState } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
@@ -131,6 +132,10 @@ export default function ProfileView() {
         <div className="sw col">
           <span>إغلاق نافذة الكلمة تلقائياً: <b>{pt ? pt + ' ث' : 'بدون'}</b></span>
           <input type="range" id="pr" min="0" max="15" step="1" value={pt} onChange={(e) => patch({ pt: +e.target.value })} />
+        </div>
+        <div className="sw col">
+          <span>الهدف اليومي: <b>{S.g || DEFAULT_GOAL} نقطة</b></span>
+          <input type="range" id="gr" min="0" max={GOALS.length - 1} step="1" value={Math.max(0, GOALS.indexOf(S.g || DEFAULT_GOAL))} onChange={(e) => patch({ g: GOALS[+e.target.value] })} />
         </div>
         <div className="sw col">
           <span>سرعة النطق: <b>×{+rate.toFixed(2)}</b></span>

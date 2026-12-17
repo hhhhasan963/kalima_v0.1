@@ -1,17 +1,10 @@
 import { supabase } from './supabase.js';
+import { rollStreak } from './streak.js';
 
 // إعدادات خاصة بالجهاز لا تُرسل للخادم (عرض الشريط الجانبي)
 export const DEVICE_ONLY = ['sbw', 'sbl'];
 
-const today = () => new Date().toISOString().slice(0, 10);
-
-// حساب سلسلة الأيام المتتالية عند فتح التطبيق
-export function rollStreak(S) {
-  const td = today();
-  if (S.d === td) return S;
-  const yd = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-  return { ...S, st: S.d === yd ? (S.st || 0) + 1 : 1, d: td };
-}
+export { rollStreak };
 
 function toServer(S) {
   const o = { ...S };
@@ -25,7 +18,7 @@ export function sanitizeRemote(row) {
   return { S: { xp: 0, st: 0, d: '', mute: false, ...S }, saved };
 }
 
-const PREFS = ['name', 'theme', 'fs', 'rate', 'pt', 'mute', 'slow', 'nb', 'ob', 'hap'];
+const PREFS = ['name', 'theme', 'fs', 'rate', 'pt', 'mute', 'slow', 'nb', 'ob', 'hap', 'g'];
 
 // دمج تقدّم محلي (فيه تغييرات لم تُرفع) مع تقدّم الخادم، بدون خسارة أي إنجاز:
 // النقاط والنتائج: الأكبر — الكلمات: اتحاد — الإعدادات: الخادم ثم المحلي
@@ -51,6 +44,15 @@ export function mergeProgress(local, remote) {
     out.st = b.st || 0;
     out.d = b.d || '';
   }
+
+  // نقاط اليوم: الأحدث، وعند التساوي الأكبر — والكلمات التي أُخذت نقاطها: اتحاد
+  const td = (a.td || '') > (b.td || '') ? a.td : b.td;
+  if (td) {
+    out.td = td;
+    out.tp = Math.max(a.td === td ? a.tp || 0 : 0, b.td === td ? b.tp || 0 : 0);
+  }
+  const wx = { ...(b.wx || {}), ...(a.wx || {}) };
+  if (Object.keys(wx).length) out.wx = wx;
 
   // أفضل نسبة مئوية لكل درس (bp): الأكبر — وعلامات «النتيجة الكاملة» (bf): اتحاد
   const bp = { ...(b.bp || {}) };

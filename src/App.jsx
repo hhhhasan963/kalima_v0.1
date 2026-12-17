@@ -1,3 +1,4 @@
+import { addDaily, dayKey } from './lib/streak.js';
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { StoreProvider, useStore } from './hooks/useStore.jsx';
@@ -244,15 +245,33 @@ function Shell() {
     setOverlay('rv');
   };
 
-  const finishQuiz = (xp) => {
-    setOverlay(null);
+  // الإجابة الصحيحة (ولو على سؤال قديم) تُحسب 10 للهدف اليومي
+  const completeQuiz = (xp, correct) => {
     if (xp) addXP(xp);
-    bigToast(xp ? <><Ico n="spark" /> تمت إضافة <bdi>+{xp} XP</bdi> · مجموعك <bdi>{S.xp + xp}</bdi></> : 'حاول مرة ثانية لتجمع نقاطاً');
-    go('home');
+    patch((s) => addDaily(s, correct * 10));
   };
+  const leaveQuiz = (target) => {
+    setOverlay(null);
+    if (target) go(target);
+  };
+  // الدرس التالي المفتوح في الكتاب نفسه
+  const bookLessons = lessons.filter((l) => l.book === L.book);
+  const following = bookLessons[bookLessons.findIndex((l) => l.id === L.id) + 1];
+  const nextLesson = following && !following.locked ? following : null;
+
+  // تنبيه لحظة بلوغ الهدف اليومي
+  const reached = useRef({ d: S.d, st: S.st });
+  useEffect(() => {
+    const prev = reached.current;
+    reached.current = { d: S.d, st: S.st };
+    if (S.d === prev.d || S.d !== dayKey()) return;
+    toast('🔥 حققت هدف اليوم! سلسلتك: ' + S.st, 3000);
+  }, [S.d]);
+
   const finishReview = (xp) => {
     setOverlay(null);
     addXP(xp);
+    patch((s) => addDaily(s, xp));
     bigToast(<><Ico n="spark" /> تمت إضافة <bdi>+{xp} XP</bdi> · مجموعك <bdi>{S.xp + xp}</bdi></>);
     go('words');
   };
@@ -392,7 +411,7 @@ function Shell() {
       />
 
       {overlay === 'quiz' && (
-        <QuizOverlay key={L.id} L={L} cfg={quizCfg} backTick={backTick} onClose={() => setOverlay(null)} onFinish={finishQuiz} />
+        <QuizOverlay key={L.id} L={L} cfg={quizCfg} backTick={backTick} onClose={() => setOverlay(null)} onComplete={completeQuiz} onLesson={() => leaveQuiz()} onHome={() => leaveQuiz('home')} onNext={nextLesson ? () => leaveQuiz('lesson/' + nextLesson.id) : null} />
       )}
       {soonOpen && <SoonPrompt onClose={() => setSoonOpen(false)} />}
       {lockOpen && (
