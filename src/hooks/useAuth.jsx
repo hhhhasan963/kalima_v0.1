@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { authStorageKey, startedAsRecovery, supabase } from '../lib/supabase.js';
+import { PREVIEW_OWNER } from '../lib/sandbox.js';
 
 const AuthContext = createContext(null);
 const GUEST_KEY = 'kalima:guest';
@@ -181,3 +182,25 @@ export function AuthProvider({ children }) {
 }
 
 export const useAuth = () => useContext(AuthContext);
+
+// معاينة المعلم لتطبيق الطالب: يرى من بداخله حالة «زائر» أو «طالب مسجّل» لا معلماً، ولا يستطيع تعديل الحساب الحقيقي.
+// kind = 'guest' | 'student'. تسجيل الخروج يعني هنا الخروج من المعاينة.
+export function PreviewAuth({ kind, onExit, children }) {
+  const real = useContext(AuthContext);
+  const value = useMemo(
+    () => ({
+      ...real,
+      preview: kind,
+      isTeacher: false,
+      teacherReady: true,
+      user: kind === 'student' ? { id: PREVIEW_OWNER, email: 'معاينة طالب' } : null,
+      guest: kind === 'guest',
+      offline: false,
+      enterGuest() {},
+      leaveGuest() {},
+      signOut: async () => onExit(),
+    }),
+    [real, kind, onExit]
+  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}

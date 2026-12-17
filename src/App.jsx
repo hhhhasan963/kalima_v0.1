@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { StoreProvider, useStore } from './hooks/useStore.jsx';
-import { AuthProvider, useAuth } from './hooks/useAuth.jsx';
+import { AuthProvider, PreviewAuth, useAuth } from './hooks/useAuth.jsx';
+import { ModeProvider, useMode } from './hooks/useMode.jsx';
+import { useAppearance } from './hooks/useAppearance.js';
 import { LessonsProvider, useLessons } from './hooks/useLessons.jsx';
 import AuthScreen from './components/AuthScreen.jsx';
 import ResetPasswordScreen from './components/ResetPasswordScreen.jsx';
@@ -29,11 +31,10 @@ import ReviewOverlay from './components/ReviewOverlay.jsx';
 import WordsView from './components/WordsView.jsx';
 import AchievementsView from './components/AchievementsView.jsx';
 import ProfileView from './components/ProfileView.jsx';
-import TeacherView from './components/TeacherView.jsx';
-import UploadLessonView from './components/UploadLessonView.jsx';
-import StatsView from './components/StatsView.jsx';
-import LessonEditor from './components/LessonEditor.jsx';
 import { Icon, Ico } from './components/Icons.jsx';
+
+// لوحة المعلم تُحمَّل بالطلب: لا تُقرأ ولا تُحلَّل على جهاز الطالب أبداً
+const TeacherApp = lazy(() => import('./teacher/TeacherApp.jsx'));
 
 const TABS = [
   ['read', 'النص'],
@@ -59,7 +60,7 @@ function ProgressBar() {
 function Shell() {
   const { S, patch, dueList, saved, sync } = useStore();
   const { lessons, books, grade, ready } = useLessons();
-  const { leaveGuest, isTeacher, teacherReady } = useAuth();
+  const { leaveGuest } = useAuth();
   const [lockOpen, setLockOpen] = useState(false);
   const [soonOpen, setSoonOpen] = useState(false);
   const { addXP, bigToast, toast } = useFx();
@@ -69,12 +70,10 @@ function Shell() {
   toastRef.current = toast;
   const { v, go, back, nav } = useRoute({ guardRef, toastRef });
 
-  // v = home | words | ach | me | teach | upload | stats | edit/<id> | stats/<id> | book/<id> | lesson/<id>
-  const m = /^(lesson|book|edit|stats)\/(.+)$/.exec(v);
+  // v = home | words | ach | me | book/<id> | lesson/<id>
+  const m = /^(lesson|book)\/(.+)$/.exec(v);
   const lessonId = m && m[1] === 'lesson' ? m[2] : null;
   const bookRouteId = m && m[1] === 'book' ? m[2] : null;
-  const editId = m && m[1] === 'edit' ? m[2] : null;
-  const statsId = m && m[1] === 'stats' ? m[2] : null;
   const isLesson = !!lessonId;
   const isBook = !!bookRouteId;
 
@@ -87,15 +86,10 @@ function Shell() {
   const bid = bookRouteId ?? lastB ?? (lessonBook ? lessonBook.id : null);
   const book = books.find((b) => b.id === bid) || books[0] || null;
 
-  // صفحات المعلم (إدارة الدروس، رفع درس، تعديل درس) لغير المعلمين ← الرئيسية
+  // صفحات المعلم لا وجود لها في تطبيق الطالب (وفي معاينته أيضاً) ← الرئيسية
   useEffect(() => {
-    if ((v === 'teach' || v === 'upload' || v === 'stats' || editId || statsId) && teacherReady && !isTeacher) go('home');
-  }, [v, editId, statsId, isTeacher, teacherReady]);
-
-  // المعلم تحلّ «إدارة الدروس» عنده مكان «الإنجازات»
-  useEffect(() => {
-    if (v === 'ach' && teacherReady && isTeacher) go('teach');
-  }, [v, isTeacher, teacherReady]);
+    if (/^(teach|upload|stats|users)$|^(edit|stats|student)\//.test(v)) go('home');
+  }, [v]);
 
   // رابط لدرس/كتاب غير موجود ← الرئيسية. ورابط لدرس مقفل (للزائر) ← الرئيسية مع رسالة التسجيل
   useEffect(() => {
@@ -144,32 +138,15 @@ function Shell() {
   useEffect(() => {
     document.body.classList.toggle('home', !isLesson);
     const code = isBook ? (books.find((b) => b.id === bookRouteId) || {}).code || 'sb' : null;
-    document.body.dataset.v = isLesson ? 'lesson' : editId ? 'edit' : statsId ? 'stats' : code || v;
-  }, [isLesson, isBook, editId, statsId, v, books]);
+    document.body.dataset.v = isLesson ? 'lesson' : code || v;
+  }, [isLesson, isBook, v, books]);
 
   useEffect(() => {
     document.body.style.overflow = overlay ? 'hidden' : '';
   }, [overlay]);
 
-  // الوضع المظلم
-  const prefersDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
-  const dark = S.theme === 'dark' || (S.theme !== 'light' && prefersDark());
-  useEffect(() => {
-    const r = document.documentElement;
-    if (S.theme === 'dark' || S.theme === 'light') r.setAttribute('data-theme', S.theme);
-    else r.removeAttribute('data-theme');
-    const m = document.querySelector('meta[name=theme-color]');
-    if (m) m.content = dark ? '#0d2420' : '#1f4d45';
-    // يقرؤه سكربت index.html عند الإقلاع القادم ليظهر #boot بالثيم الصحيح قبل تحميل JavaScript
-    try {
-      localStorage.setItem('kalima:theme', S.theme === 'dark' || S.theme === 'light' ? S.theme : 'system');
-    } catch {}
-  }, [S.theme, dark]);
-
-  // حجم الخط
-  useEffect(() => {
-    document.documentElement.style.setProperty('--fs', (S.fs || 21) + 'px');
-  }, [S.fs]);
+  // الوضع المظلم وحجم الخط
+  const dark = useAppearance(S);
 
   // إغلاق النافذة: إن كانت القراءة أُوقفت مؤقتاً تلقائياً بسبب نقر كلمة نستأنفها (بعد 250ms)
   const closeSheet = useCallback(() => {
@@ -361,11 +338,7 @@ function Shell() {
         />
         <WordsView onReview={openReview} onStart={resume} />
         <AchievementsView />
-        <ProfileView onTeach={() => go('teach')} />
-        {isTeacher && <TeacherView />}
-        {isTeacher && <UploadLessonView />}
-        {isTeacher && <StatsView lessonId={statsId} />}
-        {isTeacher && editId && <LessonEditor key={editId} id={editId} />}
+        <ProfileView />
 
         <Hero tag="header" title={shortT(L.t, L.label)} sig={L.id}>
           <HeroText
@@ -410,8 +383,7 @@ function Shell() {
       <ProgressBar />
 
       <BottomNav
-        teacher={isTeacher}
-        selected={isLesson ? 'lesson' : isBook ? 'home' : v === 'upload' || v === 'stats' || editId || statsId ? 'teach' : v}
+        selected={isLesson ? 'lesson' : isBook ? 'home' : v}
         onGo={(k) => {
           if (!canLeave()) return;
           if (k === 'lesson') resume();
@@ -439,8 +411,10 @@ function Shell() {
 }
 
 // تسجيل الدخول أولاً، ثم التطبيق. كل مستخدم له نسخة منفصلة من التقدم.
+// المعلم يدخل لوحة المعلم مباشرة، ويستطيع معاينة تطبيق الطالب (زائراً أو مسجّلاً) بتقدّم مؤقت معزول لا يصل إلى الخادم.
 function Gate() {
-  const { configured, loading, user, guest, recovery } = useAuth();
+  const { configured, loading, user, guest, recovery, teacherReady } = useAuth();
+  const { teacherMode, preview, exitPreview } = useMode();
   if (loading) return <div className="splash">جارٍ التحميل…</div>;
   // بدون إعداد Supabase لا يعمل التطبيق (حتى لا يُفتح بكل الدروس بلا دخول)
   if (!configured)
@@ -451,11 +425,33 @@ function Gate() {
     );
   if (configured && recovery) return <ResetPasswordScreen />; // بعد رابط «نسيت كلمة المرور»
   if (configured && !user && !guest) return <AuthScreen />;
+  // لا نرسم شيئاً قبل أن نعرف هل الحساب معلم، حتى لا يظهر تطبيق الطالب لحظة ثم يتبدّل
+  if (user && !teacherReady) return <div className="splash">جارٍ التحميل…</div>;
+
+  if (teacherMode)
+    return (
+      <StoreProvider key={'teacher:' + user.id} userId={user.id}>
+        <LessonsProvider key="user" audience="user">
+          <FxProvider>
+            <SpeechProvider>
+              <Suspense fallback={<div className="splash">جارٍ التحميل…</div>}>
+                <TeacherApp />
+              </Suspense>
+            </SpeechProvider>
+          </FxProvider>
+        </LessonsProvider>
+      </StoreProvider>
+    );
+
   // الزائر: الدروس المفتوحة فقط، وتقدّمه على الجهاز بدون مزامنة
-  const audience = configured && !user ? 'guest' : 'user';
-  return (
-    <StoreProvider key={user ? user.id : 'local'} userId={user ? user.id : null}>
-      <LessonsProvider key={audience} audience={audience}>
+  const audience = preview ? (preview === 'guest' ? 'guest' : 'user') : configured && !user ? 'guest' : 'user';
+  const app = (
+    <StoreProvider
+      key={preview ? 'preview:' + preview : user ? user.id : 'local'}
+      userId={preview || !user ? null : user.id}
+      sandbox={!!preview}
+    >
+      <LessonsProvider key={audience + (preview || '')} audience={audience}>
         <FxProvider>
           <SpeechProvider>
             <Shell />
@@ -464,12 +460,21 @@ function Gate() {
       </LessonsProvider>
     </StoreProvider>
   );
+  return preview ? (
+    <PreviewAuth kind={preview} onExit={exitPreview}>
+      {app}
+    </PreviewAuth>
+  ) : (
+    app
+  );
 }
 
 export default function App() {
   return (
     <AuthProvider>
-      <Gate />
+      <ModeProvider>
+        <Gate />
+      </ModeProvider>
     </AuthProvider>
   );
 }
