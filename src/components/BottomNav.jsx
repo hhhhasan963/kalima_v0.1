@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
 import { useFx } from '../hooks/useFx.jsx';
-import { Icon } from './Icons.jsx';
+import { useContext } from 'react';
+import { Icon, Ico } from './Icons.jsx';
+import { UiContext } from './Hero.jsx';
+import { useHeroState } from '../lib/heroBus.js';
 
 const ITEMS = [
   ['home', 'الرئيسية'],
@@ -20,6 +23,27 @@ function sbSet(w) {
   return w;
 }
 const sbCur = () => parseInt(document.body.style.getPropertyValue('--sbw')) || 260;
+
+// رأس الشريط الجانبي (الشاشة العريضة فقط): رجوع + الوضع المظلم + عنوان الصفحة عندما يخرج الهيرو من الشاشة
+function SideHeader() {
+  const { goBack, dark, toggleTheme } = useContext(UiContext);
+  const hero = useHeroState();
+  return (
+    <div id="sbh">
+      <div className="sbr2">
+        {hero?.back && (
+          <button type="button" className="sbc" aria-label="رجوع" onClick={goBack}>
+            <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
+        )}
+        <button type="button" className="sbc" aria-label="الوضع المظلم" onClick={toggleTheme}>
+          <Ico n={dark ? 'sun' : 'moon'} />
+        </button>
+      </div>
+      <b className="sbtt" style={{ opacity: hero ? hero.p : 0 }} aria-hidden={!hero || hero.p < 0.5}>{hero?.title}</b>
+    </div>
+  );
+}
 
 export default function BottomNav({ selected, onGo, items = ITEMS }) {
   const { S, patch, dueList } = useStore();
@@ -51,6 +75,7 @@ export default function BottomNav({ selected, onGo, items = ITEMS }) {
 
   return (
     <div id="bn">
+      <SideHeader />
       {items.map(([k, label]) => {
         const badge = k === 'words';
         return (

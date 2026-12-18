@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef } from 'react';
 import { Ico } from './Icons.jsx';
 import logo from '../assets/logo.svg';
+import { isWideLayout, setHeroState } from '../lib/heroBus.js';
 
 // يوفّر لبطاقات العنوان: زر الرجوع والوضع المظلم والمسار الحالي
 export const UiContext = createContext({ goBack() {}, go() {}, leaveGuard: null, dark: false, toggleTheme() {}, v: 'home', nav: 0 });
@@ -50,6 +51,12 @@ export default function Hero({ tag: Tag = 'div', back = true, title, sig = '', c
   const FT = useRef(0);
   const HL = useRef(null); // هندسة الشعار: من مكانه الكبير إلى خانته في الشريط
   const { goBack, dark, toggleTheme, v, nav } = useContext(UiContext);
+  const titleRef = useRef(title);
+  const backRef = useRef(back);
+  titleRef.current = title;
+  backRef.current = back;
+  // الهيرو يغادر الصفحة: نفرّغ حالة الشريط الجانبي
+  useEffect(() => () => setHeroState(null), []);
 
   // q = مقدار «الطفو»: 12px عند الأعلى ثم 0 عند التصاقها بالحافة. top يضيف شريط الحالة (--sat)
   const geo = (h, p) => {
@@ -69,6 +76,14 @@ export default function Hero({ tag: Tag = 'div', back = true, title, sig = '', c
 
   const upd = useCallback(() => {
     const h = ref.current;
+    if (h && isWideLayout()) {
+      // الشاشة العريضة: الهيرو يبقى بطاقة عادية تخرج مع التمرير، وما يصغّر منه (الرجوع والعنوان والوضع المظلم) في الشريط الجانبي
+      if (!h.offsetParent) return;
+      const r = h.getBoundingClientRect();
+      const out = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
+      setHeroState({ title: titleRef.current, back: backRef.current, p: Math.min(1, out * 2.5) });
+      return;
+    }
     if (!h || HH.current < 80 || !h.offsetParent) return;
     const y = Math.max(0, window.scrollY);
     const cur = Math.max(52, HH.current - y);
@@ -118,6 +133,19 @@ export default function Hero({ tag: Tag = 'div', back = true, title, sig = '', c
     if (!h || !h.offsetParent) return;
     const hd = h.tagName === 'HEADER';
     h.style.cssText = '';
+    if (isWideLayout()) {
+      h.querySelectorAll('.hbody .badge,.hbody p,.hbody .meta,.hbody .logo').forEach((x) => (x.style.opacity = ''));
+      const t0 = h.querySelector('.hbody h1');
+      if (t0) t0.style.visibility = '';
+      const l0 = h.querySelector('.hbody .logo');
+      if (l0) l0.style.visibility = '';
+      const hl0 = h.querySelector('.hl');
+      if (hl0) hl0.style.display = 'none';
+      HH.current = 0;
+      h.dataset.hh = 0; // بلا تصغير: App لا يحتاج تعويض التمرير
+      upd();
+      return;
+    }
     const cs = getComputedStyle(h);
     HM.current = { t: parseFloat(cs.marginTop) || 0, l: parseFloat(cs.marginLeft) || 0, r: parseFloat(cs.marginRight) || 0 };
     const t = h.querySelector('.hbody h1');
@@ -163,6 +191,10 @@ export default function Hero({ tag: Tag = 'div', back = true, title, sig = '', c
     upd();
   }, [upd]);
 
+  useEffect(() => {
+    if (ref.current && isWideLayout()) upd();
+  }, [title, back, upd]);
+
   // إعادة القياس عند تغيّر الصفحة أو المحتوى
   useEffect(() => {
     const t1 = setTimeout(measure, 0);
@@ -176,9 +208,11 @@ export default function Hero({ tag: Tag = 'div', back = true, title, sig = '', c
   useEffect(() => {
     window.addEventListener('scroll', upd, { passive: true });
     window.addEventListener('resize', measure);
+    window.addEventListener('orientationchange', measure);
     return () => {
       window.removeEventListener('scroll', upd);
       window.removeEventListener('resize', measure);
+      window.removeEventListener('orientationchange', measure);
     };
   }, [upd, measure]);
 
