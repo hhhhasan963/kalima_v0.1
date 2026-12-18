@@ -235,7 +235,7 @@ export function SpeechProvider({ children }) {
       if (!el) return;
       const r = el.getBoundingClientRect();
       const nav = document.querySelector('nav[role=tablist]');
-      const top = (nav ? nav.getBoundingClientRect().bottom : 60) + 10;
+      const top = (nav && !nav.closest('#bn') ? nav.getBoundingClientRect().bottom : 60) + 10; // التبويبات في الشريط الجانبي لا تحجب المحتوى
       const pl = document.getElementById('rpl');
       const bottom = (pl && pl.classList.contains('on') ? pl.getBoundingClientRect().top : innerHeight - 80) - 10;
       if (r.top < top || r.bottom > bottom) window.scrollBy({ top: r.top - top - 30, behavior: 'smooth' });

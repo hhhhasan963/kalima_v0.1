@@ -23,3 +23,35 @@ export const useHeroState = () =>
 // نفس شرط تخطيط الشاشة العريضة في CSS (شريط جانبي بدل الشريط السفلي)
 export const isWideLayout = () =>
   typeof matchMedia === 'function' && matchMedia('(min-width:900px), (orientation:landscape) and (min-width:560px)').matches;
+
+// خانة في الشريط الجانبي تُنقل إليها تبويبات الدرس (النص/الترجمة/الأسئلة) في الشاشة العريضة
+let slot = null;
+export const setTabsSlot = (el) => {
+  if (slot === el) return;
+  slot = el;
+  subs.forEach((f) => f());
+};
+export const useTabsSlot = () =>
+  useSyncExternalStore(
+    (f) => {
+      subs.add(f);
+      return () => subs.delete(f);
+    },
+    () => slot
+  );
+
+// يتبع تغيّر الشرط (تدوير الجهاز أو تغيير حجم النافذة)
+export const useWideLayout = () =>
+  useSyncExternalStore(
+    (f) => {
+      const a = matchMedia('(min-width:900px)');
+      const b = matchMedia('(orientation:landscape) and (min-width:560px)');
+      a.addEventListener('change', f);
+      b.addEventListener('change', f);
+      return () => {
+        a.removeEventListener('change', f);
+        b.removeEventListener('change', f);
+      };
+    },
+    isWideLayout
+  );

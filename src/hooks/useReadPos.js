@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 // نحفظ الجملة وليس البكسل فقط، لأن البكسل ينجرف عند تغيّر القياسات (الخط/الهيرو) بين مرة وأخرى.
 const tabsBottom = () => {
   const nav = document.querySelector('nav[role=tablist]');
-  return nav ? nav.getBoundingClientRect().bottom : 0;
+  return nav && !nav.closest('#bn') ? nav.getBoundingClientRect().bottom : 0; // في الشريط الجانبي لا تحجب المحتوى
 };
 
 export function useReadPos({ lessonId, tab, S, patch, toast }) {

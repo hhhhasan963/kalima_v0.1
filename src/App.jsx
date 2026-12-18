@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom';
+import { useTabsSlot, useWideLayout } from './lib/heroBus.js';
 import { registerPush, scheduleReminders } from './lib/notify.js';
 import { addDaily, dayKey } from './lib/streak.js';
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -359,6 +361,19 @@ function Shell() {
   const needsOb =
     !S.ob && !S.name && !S.xp && !saved.length && !Object.keys(S.bp || {}).length && sync !== 'loading';
 
+  const wide = useWideLayout();
+  const tabsSlot = useTabsSlot();
+  const tabsNav = (
+    <nav role="tablist">
+      {TABS.map(([id, label]) => (
+        <button key={id} role="tab" data-t={id} aria-selected={tab === id} onClick={() => changeTab(id)}>
+          <Icon name={id} />
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
+
   return (
     <UiContext.Provider value={ui}>
       <div id="app">
@@ -382,14 +397,10 @@ function Shell() {
           />
         </Hero>
 
-        <nav role="tablist">
-          {TABS.map(([id, label]) => (
-            <button key={id} role="tab" data-t={id} aria-selected={tab === id} onClick={() => changeTab(id)}>
-              <Icon name={id} />
-              {label}
-            </button>
-          ))}
-        </nav>
+        {/* الشاشة العريضة: التبويبات تنتقل إلى الشريط الجانبي */}
+        {wide && tabsSlot
+          ? createPortal(tabsNav, tabsSlot)
+          : tabsNav}
 
         <main>
           <section id="read" className={tab === 'read' ? 'on' : ''}>

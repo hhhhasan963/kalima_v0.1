@@ -4,7 +4,7 @@ import { useFx } from '../hooks/useFx.jsx';
 import { useContext } from 'react';
 import { Icon, Ico } from './Icons.jsx';
 import { UiContext } from './Hero.jsx';
-import { useHeroState } from '../lib/heroBus.js';
+import { setTabsSlot, useHeroState } from '../lib/heroBus.js';
 
 const ITEMS = [
   ['home', 'الرئيسية'],
@@ -76,6 +76,7 @@ export default function BottomNav({ selected, onGo, items = ITEMS }) {
   return (
     <div id="bn">
       <SideHeader />
+      <div id="sbtabs" ref={setTabsSlot} />
       {items.map(([k, label]) => {
         const badge = k === 'words';
         return (
