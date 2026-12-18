@@ -5,6 +5,6 @@ const lockedCopy = (l) => ({ ...l, SS: [], Q: [], QB: [], K: [], W: {}, locked: 
 
 export function bundledLessonsFor(bundled, audience, grade) {
   const full = bundled.lessons.filter((l) => l.grade === grade);
-  if (audience === 'user') return full;
+  if (audience === 'user' || audience === 'all') return full;
   return full.map((l) => (l.free ? l : lockedCopy(l))).concat((bundled.stubs || []).filter((l) => l.grade === grade));
 }

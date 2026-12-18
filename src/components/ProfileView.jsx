@@ -55,7 +55,7 @@ export default function ProfileView() {
         <div className="card acct pvw-back">
           <div>
             <b style={{ direction: 'rtl', textAlign: 'right' }}>
-              <Ico n="eye" /> أنت تعاين التطبيق كـ{preview === 'guest' ? 'زائر بدون تسجيل' : 'طالب مسجّل'}
+              <Ico n="eye" /> أنت تعاين التطبيق كـ{preview === 'guest' ? 'زائر بدون تسجيل' : preview === 'all' ? 'طالب يرى كل الدروس' : 'طالب مسجّل'}
             </b>
             <small>ما تفعله هنا لا يُحفظ ولا يظهر في إحصاءات الطلاب.</small>
           </div>

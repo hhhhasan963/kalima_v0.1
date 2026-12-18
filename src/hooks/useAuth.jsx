@@ -195,7 +195,7 @@ export function AuthProvider({ children }) {
 export const useAuth = () => useContext(AuthContext);
 
 // معاينة المعلم لتطبيق الطالب: يرى من بداخله حالة «زائر» أو «طالب مسجّل» لا معلماً، ولا يستطيع تعديل الحساب الحقيقي.
-// kind = 'guest' | 'student'. تسجيل الخروج يعني هنا الخروج من المعاينة.
+// kind = 'guest' | 'student' | 'all'. تسجيل الخروج يعني هنا الخروج من المعاينة.
 export function PreviewAuth({ kind, onExit, children }) {
   const real = useContext(AuthContext);
   const value = useMemo(
@@ -204,7 +204,7 @@ export function PreviewAuth({ kind, onExit, children }) {
       preview: kind,
       isTeacher: false,
       teacherReady: true,
-      user: kind === 'student' ? { id: PREVIEW_OWNER, email: 'معاينة طالب' } : null,
+      user: kind !== 'guest' ? { id: PREVIEW_OWNER, email: 'معاينة طالب' } : null,
       guest: kind === 'guest',
       offline: false,
       enterGuest() {},

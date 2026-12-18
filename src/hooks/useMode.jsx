@@ -2,10 +2,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useAuth } from './useAuth.jsx';
 import { clearPreviewData } from '../lib/sandbox.js';
 
-// وضع التطبيق للمعلم: 'teacher' (لوحة المعلم، الافتراضي بعد تسجيل الدخول) أو معاينة تطبيق الطالب: 'guest' (بدون تسجيل) · 'student' (مسجّل).
+// وضع التطبيق للمعلم: 'teacher' (لوحة المعلم، الافتراضي بعد تسجيل الدخول) أو معاينة تطبيق الطالب: 'guest' (بدون تسجيل) · 'student' (مسجّل) · 'all' (طالب مسجّل يرى كل الدروس حتى المخفية والمقفلة).
 // يُحفظ على الجهاز فيبقى كما هو بعد إغلاق التطبيق. لغير المعلم لا أثر له.
 const KEY = 'kalima:mode';
-const MODES = ['teacher', 'guest', 'student'];
+const MODES = ['teacher', 'guest', 'student', 'all'];
 const ModeContext = createContext(null);
 
 const readMode = () => {
@@ -41,7 +41,7 @@ export function ModeProvider({ children }) {
     const preview = isTeacher && mode !== 'teacher' ? mode : null;
     return {
       teacherMode: isTeacher && !preview,
-      preview, // null | 'guest' | 'student'
+      preview, // null | 'guest' | 'student' | 'all'
       startPreview: (kind) => {
         clearPreviewData(); // كل معاينة تبدأ من الصفر
         setMode(kind);

@@ -16,6 +16,8 @@
 
 معرّف الصف تبنيه الدالة `teacher_save_grade`: `g9` للإنكليزية بلا فرع، وغير ذلك `english-g11-science`. معرّف الكتاب: `<معرّف الصف>-<الرمز>` مثل `g9-sb`.
 
+**معاينة كل الدروس:** `teacher-preview.sql` يضيف `teacher_preview_manifest(p_grade)` و`teacher_preview_lessons(p_ids)` (للمعلمين فقط، تشمل غير المنشور).
+
 ## دوال المعلم (كلها `security definer`، تستدعي `assert_teacher()`، ولا يستطيع تنفيذها الزائر)
 | الدالة | المعاملات (`p` كائن JSON) | ملاحظة |
 |---|---|---|

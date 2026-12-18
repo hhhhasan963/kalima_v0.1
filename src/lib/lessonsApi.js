@@ -35,7 +35,7 @@ function validateCatalog(raw) {
 }
 
 // هل يستطيع هذا الجمهور دخول الصف؟ audience: 'user' (مسجّل) أو 'guest' (زائر)
-export const canEnterGrade = (g, audience) => !!g && (g.access === 'open' || (g.access === 'members' && audience === 'user'));
+export const canEnterGrade = (g, audience) => !!g && (audience === 'all' || g.access === 'open' || (g.access === 'members' && audience === 'user'));
 
 // صيغة سؤال واحدة صالحة؟ (نفس شروط الأسئلة المسطّحة + ترجمة اختيارية qa و oa)
 function validVariant(q) {
@@ -171,7 +171,15 @@ export async function syncContent({ grade, audience, catalogCache, lessonsCache 
     }
 
     if (grade) {
-      const items = Array.isArray(man.lessons) ? man.lessons : [];
+      // معاينة «كل الدروس» (للمعلم): قائمة ودروس تشمل المخفية والمقفلة
+      const all = audience === 'all';
+      let list = man;
+      if (all) {
+        const t = await supabase.rpc('teacher_preview_manifest', { p_grade: grade });
+        if (t.error) throw t.error;
+        list = t.data || {};
+      }
+      const items = Array.isArray(list.lessons) ? list.lessons : [];
       const have = new Map(((lessonsCache && lessonsCache.lessons) || []).map((l) => [l.id, l]));
       const need = items
         .filter((x) => {
@@ -182,7 +190,7 @@ export async function syncContent({ grade, audience, catalogCache, lessonsCache 
 
       const fresh = new Map();
       if (need.length) {
-        const r = await supabase.rpc('get_lessons_by_ids', { p_ids: need });
+        const r = await supabase.rpc(all ? 'teacher_preview_lessons' : 'get_lessons_by_ids', { p_ids: need });
         if (r.error) throw r.error;
         validateBundle({ lessons: r.data }).lessons.forEach((l) => fresh.set(l.id, l));
         out.downloaded = fresh.size;

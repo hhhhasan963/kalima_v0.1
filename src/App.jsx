@@ -477,7 +477,7 @@ function Gate() {
     );
 
   // الزائر: الدروس المفتوحة فقط، وتقدّمه على الجهاز بدون مزامنة
-  const audience = preview ? (preview === 'guest' ? 'guest' : 'user') : configured && !user ? 'guest' : 'user';
+  const audience = preview ? (preview === 'guest' ? 'guest' : preview === 'all' ? 'all' : 'user') : configured && !user ? 'guest' : 'user';
   const app = (
     <StoreProvider
       key={preview ? 'preview:' + preview : user ? user.id : 'local'}
