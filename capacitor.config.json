@@ -1,29 +1,19 @@
 {
-  "appId": "com.kalima.app",
-  "appName": "كلمة",
+  "appId": "com.alamati_lite.app",
+  "appName": "علاماتي لايت",
   "webDir": "dist",
   "android": {
-    "allowMixedContent": false,
-    "backgroundColor": "#1f4d45"
+    "allowMixedContent": false
   },
   "plugins": {
     "SplashScreen": {
-      "launchShowDuration": 3000,
-      "launchAutoHide": true,
-      "launchFadeOutDuration": 200,
-      "backgroundColor": "#1f4d45"
+      "launchShowDuration": 0,
+      "backgroundColor": "#F4F9FF"
     },
     "SystemBars": {
       "insetsHandling": "native",
-      "style": "DARK",
+      "style": "LIGHT",
       "initialViewportFitValueHint": "cover"
-    },
-    "PushNotifications": {
-      "presentationOptions": [
-        "badge",
-        "sound",
-        "alert"
-      ]
     }
   }
 }

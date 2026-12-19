@@ -1,15 +1,35 @@
-// قراءة/كتابة JSON في localStorage. تفشل بصمت (وضع خاص، أو امتلاء الحصة، أو JSON تالف) وترجع القيمة الاحتياطية
-export function readJSON(key, fallback = null) {
+// حفظ اختيارات الطالب على الجهاز (localStorage داخل التطبيق والمتصفح)
+// ليفتح التطبيق مباشرة على صفحة العلامات في المرة القادمة.
+import { FACULTIES } from '../data/faculties.js';
+
+const KEY = 'alamati-lite.selection.v2';
+
+export function saveSelection({ facultyId, departmentId, studentId }) {
   try {
-    const v = JSON.parse(localStorage.getItem(key));
-    return v ?? fallback;
-  } catch {
-    return fallback;
-  }
+    localStorage.setItem(KEY, JSON.stringify({ facultyId, departmentId, studentId }));
+  } catch {}
 }
 
-export function writeJSON(key, v) {
+export function clearSelection() {
   try {
-    localStorage.setItem(key, JSON.stringify(v));
+    localStorage.removeItem(KEY);
   } catch {}
+}
+
+// يرجع { faculty, department, studentId } أو null إذا لا يوجد محفوظ صالح
+export function loadSelection() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const { facultyId, departmentId, studentId } = JSON.parse(raw);
+    const faculty = FACULTIES.find((f) => f.id === facultyId);
+    const department = faculty?.departments.find((d) => faculty.deptIds[d] === departmentId);
+    if (!department || !/^\d+$/.test(String(studentId))) {
+      clearSelection(); // بيانات قديمة أو تالفة
+      return null;
+    }
+    return { faculty, department, studentId: String(studentId) };
+  } catch {
+    return null;
+  }
 }

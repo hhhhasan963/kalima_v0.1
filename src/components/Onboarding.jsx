@@ -1,60 +1,75 @@
-import { useState } from 'react';
-import { useStore } from '../hooks/useStore.jsx';
-import { Ico } from './Icons.jsx';
-import logo from '../assets/logo.svg';
+import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { pushBack } from '../lib/backStack.js';
+import { useModal } from '../hooks/useModal.js';
+import Icon from './Icon.jsx';
+import logo from '../assets/logo.png';
 
-// شاشات الترحيب للطالب الجديد: ترحيب ← الاسم ← جاهز
-export default function Onboarding() {
-  const { patch } = useStore();
-  const [step, setStep] = useState(0);
-  const [name, setName] = useState('');
+// شرح قصير يظهر عند أول فتح فقط (ويمكن إعادته من الإعدادات): شاشتان.
+const SLIDES = [
+  {
+    key: 'how',
+    title: 'أهلاً بك في علاماتي لايت',
+    text: 'اعرض علاماتك الجامعية بسهولة: اختر كليتك وقسمك، ثم أدخل رقمك الجامعي.',
+  },
+  {
+    key: 'rule',
+    title: 'كل جهاز لطالب واحد',
+    text: 'يعرض هذا الجهاز علامات طالب واحد مجاناً. للبحث عن أكثر من طالب على الجهاز نفسه يلزم اشتراك، ويمكنك طلبه لاحقاً من الإعدادات.',
+  },
+];
 
-  const finish = (withName) => patch({ ob: 1, ...(withName && name.trim() ? { name: name.trim() } : {}) });
+export default function Onboarding({ open, onDone }) {
+  const [i, setI] = useState(0);
+  const box = useRef(null);
+  const titleRef = useRef(null);
+  const titleId = useId();
+  const done = useRef(onDone);
+  done.current = onDone;
+  const idx = useRef(0);
+  idx.current = i;
+  useModal(open, box);
 
-  return (
-    <div className="ob" role="dialog" aria-modal="true">
-      <div className="ob-box" key={step}>
-        {step === 0 && (
-          <>
-            <div className="logo">
-          <img src={logo} alt="كلمة" />
-        </div>
-            <h1>أهلاً بك في «كلمة»</h1>
-            <p>تعلّم الإنكليزية كلمة بكلمة: اقرأ، استمع، احفظ الكلمات، وجرّب نفسك.</p>
-            <button className="cb" onClick={() => setStep(1)}>هيا نبدأ</button>
-          </>
-        )}
-        {step === 1 && (
-          <>
-            <div className="ob-ic"><Ico n="user" /></div>
-            <h1>ما اسمك؟</h1>
-            <p>سنناديك به داخل التطبيق. يمكنك تغييره لاحقاً من الملف الشخصي.</p>
-            <input
-              className="ob-in"
-              maxLength={20}
-              autoFocus
-              placeholder="اكتب اسمك"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && setStep(2)}
-            />
-            <button className="cb" onClick={() => setStep(2)}>{name.trim() ? 'التالي' : 'تخطّي'}</button>
-          </>
-        )}
-        {step === 2 && (
-          <>
-            <div className="ob-ic"><Ico n="spark" /></div>
-            <h1>{name.trim() ? 'جاهز يا ' + name.trim() + '!' : 'كل شيء جاهز!'}</h1>
-            <p>اختر صفّك، وافتح أول درس. اضغط أي كلمة في النص لترى معناها وتحفظها.</p>
-            <button className="cb" onClick={() => finish(true)}>ابدأ</button>
-          </>
-        )}
-        <div className="ob-dots" aria-hidden="true">
-          {[0, 1, 2].map((i) => (
-            <i key={i} className={i === step ? 'on' : ''} />
-          ))}
-        </div>
+  useEffect(() => {
+    if (open) setI(0);
+  }, [open]);
+
+  // زر الرجوع في أندرويد: يرجع شريحة، وفي الأولى يتخطى الشرح
+  useEffect(() => {
+    if (!open) return undefined;
+    // كل ضغطة رجوع تستهلك المدخل من المكدّس، فنسجّل من جديد عند تغيّر الشريحة
+    return pushBack(() => (idx.current > 0 ? setI(idx.current - 1) : done.current()));
+  }, [open, i]);
+
+  // عند تغيّر الشريحة نركّز عنوانها ليقرأه قارئ الشاشة
+  useEffect(() => {
+    if (open && i > 0) titleRef.current?.focus();
+  }, [i, open]);
+
+  if (!open) return null;
+  const s = SLIDES[i];
+  const last = i === SLIDES.length - 1;
+  // في body كي لا تُعطَّل مع بقية الصفحة (#root) أثناء فتحها
+  return createPortal(
+    <div className="onb" ref={box} role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <div className="onb-top">
+        <button className="onb-skip" onClick={onDone}>تخطي</button>
       </div>
-    </div>
+      <div className="onb-body" key={s.key}>
+        <div className="onb-art" aria-hidden="true">
+          {i === 0 ? <img src={logo} alt="" draggable="false" /> : <Icon name="user" size={64} stroke={1.6} />}
+        </div>
+        <h2 id={titleId} ref={titleRef} tabIndex={-1} data-autofocus>{s.title}</h2>
+        <p>{s.text}</p>
+      </div>
+      <div className="onb-dots" role="group" aria-label={`الشريحة ${i + 1} من ${SLIDES.length}`}>
+        {SLIDES.map((x, k) => <span key={x.key} className={k === i ? 'on' : ''} aria-hidden="true" />)}
+      </div>
+      <div className="onb-actions">
+        {i > 0 && <button className="ghost" onClick={() => setI(i - 1)}>السابق</button>}
+        <button className="primary" onClick={() => (last ? onDone() : setI(i + 1))}>{last ? 'ابدأ' : 'التالي'}</button>
+      </div>
+    </div>,
+    document.body
   );
 }

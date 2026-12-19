@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="kalima_green">#1F4D45</color>
+    <color name="splash_bg">#F4F9FF</color>
+    <color name="colorPrimary">#17407F</color>
+    <color name="colorPrimaryDark">#0F2D5C</color>
+    <color name="colorAccent">#0AA0E0</color>
+    <color name="ic_launcher_background">#F4F9FF</color>
 </resources>

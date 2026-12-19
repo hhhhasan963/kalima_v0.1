@@ -1,524 +1,540 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useTabsSlot, useWideLayout } from './lib/heroBus.js';
-import { registerPush, scheduleReminders } from './lib/notify.js';
-import { addDaily, dayKey } from './lib/streak.js';
-import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
-import { StoreProvider, useStore } from './hooks/useStore.jsx';
-import { AuthProvider, PreviewAuth, useAuth } from './hooks/useAuth.jsx';
-import { ModeProvider, useMode } from './hooks/useMode.jsx';
-import { useAppearance } from './hooks/useAppearance.js';
-import { LessonsProvider, useLessons } from './hooks/useLessons.jsx';
-import AuthScreen from './components/AuthScreen.jsx';
-import ResetPasswordScreen from './components/ResetPasswordScreen.jsx';
-import LockPrompt from './components/LockPrompt.jsx';
-import SoonPrompt from './components/SoonPrompt.jsx';
-import { FxProvider, useFx } from './hooks/useFx.jsx';
-import { SpeechProvider, useSpeech } from './hooks/useSpeech.jsx';
-import { useRoute } from './hooks/useRoute.js';
-import { useTabSwipe } from './hooks/useTabSwipe.js';
-import { useEdgeBack } from './hooks/useEdgeBack.js';
-import { useReadPos } from './hooks/useReadPos.js';
-import ReadPlayer from './components/ReadPlayer.jsx';
+import Splash from './components/Splash.jsx';
+import Stepper from './components/Stepper.jsx';
+import { SideNav, TabBar } from './components/Nav.jsx';
+import Home from './pages/Home.jsx';
+import Faculty from './pages/Faculty.jsx';
+import Department from './pages/Department.jsx';
+import StudentId from './pages/StudentId.jsx';
+import Searching from './pages/Searching.jsx';
+import Result from './pages/Result.jsx';
+import NotFound from './pages/NotFound.jsx';
+import Profile from './pages/Profile.jsx';
+import Settings from './pages/Settings.jsx';
+import Privacy from './pages/Privacy.jsx';
 import Onboarding from './components/Onboarding.jsx';
-import { listenBack } from './lib/native.js';
-import BottomNav from './components/BottomNav.jsx';
-import Home from './components/Home.jsx';
-import BookView from './components/BookView.jsx';
-import Hero, { HeroText, UiContext, shortT } from './components/Hero.jsx';
-import ReadTab from './components/ReadTab.jsx';
-import CompareTab from './components/CompareTab.jsx';
-import QuizTab from './components/QuizTab.jsx';
-import WordSheet from './components/WordSheet.jsx';
-import QuizOverlay from './components/QuizOverlay.jsx';
-import ReviewOverlay from './components/ReviewOverlay.jsx';
-import WordsView from './components/WordsView.jsx';
-import AchievementsView from './components/AchievementsView.jsx';
-import ProfileView from './components/ProfileView.jsx';
-import { Icon, Ico } from './components/Icons.jsx';
+import ClaimSheet from './components/ClaimSheet.jsx';
+import LicenseSheet from './components/LicenseSheet.jsx';
+import logo from './assets/logo.png';
+import { FACULTIES, findDepartment, loadCatalog } from './data/faculties.js';
+import { BoundNotice, SwitchPrompt } from './components/BoundSheets.jsx';
+import UpdateGate from './components/UpdateGate.jsx';
+import NoticeSheet from './components/NoticeSheet.jsx';
+import CaptchaSheet from './components/CaptchaSheet.jsx';
+import { APP_VERSION } from './version.js';
+import { useAndroidBack } from './hooks/useAndroidBack.js';
+import { useOnline } from './hooks/useOnline.js';
+import { useToast } from './hooks/useToast.js';
+import { BoundError, LimitError, OfflineError, claimStudent, fetchStudent, getBinding, lookupStudent, releaseDevice } from './lib/api.js';
+import { clearCache, loadCache, saveCache } from './lib/cache.js';
+import { handleBack } from './lib/backStack.js';
+import { useSettings } from './lib/SettingsContext.jsx';
+import { clearSelection, loadSelection, saveSelection } from './lib/storage.js';
+import { useLock } from './lib/LockContext.jsx';
+import { isFirstLaunch, markLaunched, markOnboarded, needsOnboarding } from './lib/firstRun.js';
+import { decide, studentKey } from './lib/lock.js';
 
-// لوحة المعلم تُحمَّل بالطلب: لا تُقرأ ولا تُحلَّل على جهاز الطالب أبداً
-const TeacherApp = lazy(() => import('./teacher/TeacherApp.jsx'));
+const SEARCH_MS = 3000; // مدة «جاري البحث» عند أول بحث
 
-const TABS = [
-  ['read', 'النص'],
-  ['cmp', 'الترجمة'],
-  ['quiz', 'الأسئلة'],
-];
-const TAB_IDS = TABS.map((t) => t[0]);
-const EMPTY_L = { id: '', book: '', unit: 0, kind: 'unit', label: '', short: '', t: '', a: '', SS: [], Q: [], W: {}, locked: false };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function ProgressBar() {
-  const [w, setW] = useState(0);
-  useEffect(() => {
-    const f = () => {
-      const h = document.documentElement.scrollHeight - innerHeight;
-      setW(h > 0 ? Math.min(100, (scrollY / h) * 100) : 0);
-    };
-    window.addEventListener('scroll', f, { passive: true });
-    return () => window.removeEventListener('scroll', f);
-  }, []);
-  return <div id="pgb" style={{ width: w + '%' }} />;
+// اختيار محفوظ + نسخة محفوظة من النتيجة؟ نبدأ من صفحة النتيجة مباشرة (تحت شاشة البداية)
+function initial() {
+  const saved = loadSelection();
+  if (!saved) return { saved: null, data: null };
+  const cache = loadCache(saved.studentId);
+  return { saved, data: cache ? { student: cache.student, fetchedAt: cache.fetchedAt } : null };
 }
 
-function Shell() {
-  const { S, patch, dueList, saved, sync } = useStore();
-  const { lessons, books, grade, ready } = useLessons();
-  const { leaveGuest, preview, user } = useAuth();
-  const [lockOpen, setLockOpen] = useState(false);
-  const [soonOpen, setSoonOpen] = useState(false);
-  const { addXP, bigToast, toast } = useFx();
-  const sp = useSpeech();
-  const guardRef = useRef({ open: false, back: () => {} });
-  const toastRef = useRef(toast);
-  toastRef.current = toast;
-  const { v, go, back, nav } = useRoute({ guardRef, toastRef });
-
-  // v = home | words | ach | me | book/<id> | lesson/<id>
-  const m = /^(lesson|book)\/(.+)$/.exec(v);
-  const lessonId = m && m[1] === 'lesson' ? m[2] : null;
-  const bookRouteId = m && m[1] === 'book' ? m[2] : null;
-  const isLesson = !!lessonId;
-  const isBook = !!bookRouteId;
-
-  const [lastL, setLastL] = useState(null);
-  const [lastB, setLastB] = useState(null);
-  const firstOpen = lessons.find((l) => !l.locked) || null;
-  const lid = lessonId ?? lastL ?? (firstOpen ? firstOpen.id : null);
-  const L = lessons.find((l) => l.id === lid && !l.locked) || firstOpen || EMPTY_L;
-  const lessonBook = books.find((b) => b.id === L.book) || null;
-  const bid = bookRouteId ?? lastB ?? (lessonBook ? lessonBook.id : null);
-  const book = books.find((b) => b.id === bid) || books[0] || null;
-
-  // صفحات المعلم لا وجود لها في تطبيق الطالب (وفي معاينته أيضاً) ← الرئيسية
-  useEffect(() => {
-    if (/^(teach|upload|stats|users)$|^(edit|stats|student)\//.test(v)) go('home');
-  }, [v]);
-
-  // رابط لدرس/كتاب غير موجود ← الرئيسية. ورابط لدرس مقفل (للزائر) ← الرئيسية مع رسالة التسجيل
-  useEffect(() => {
-    if (!ready) return;
-    if (lessonId) {
-      const l = lessons.find((x) => x.id === lessonId);
-      if (!l) go('home');
-      else if (l.locked) {
-        go('home');
-        if (l.access === 'closed') setSoonOpen(true);
-        else setLockOpen(true);
-      }
-    } else if (bookRouteId && !books.some((b) => b.id === bookRouteId)) go('home');
-  }, [lessonId, bookRouteId, lessons, books, ready]);
-
-  const [tab, setTab] = useState('read');
-  const keepTab = useRef(false); // عند «تابع من حيث توقفت» لا نرجع للتبويب الأول
-  const [overlay, setOverlay] = useState(null); // null | 'quiz' | 'rv'
-  const [quizCfg, setQuizCfg] = useState(null); // أقسام التمرين وأعدادها كما اختارها الطالب
-  const [sheet, setSheet] = useState(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [backTick, setBackTick] = useState(0);
-
-  // الانتقال بين الدروس
-  useEffect(() => {
-    if (lessonId) {
-      if (lessonId !== lastL) {
-        setLastL(lessonId);
-        if (!keepTab.current) setTab('read');
-      }
-      keepTab.current = false;
-      patch({ last: v });
-    }
-    if (bookRouteId) setLastB(bookRouteId);
-  }, [v]);
-
-  // عند كل تنقّل: أوقف النطق وأغلق النوافذ وارجع للأعلى
-  useEffect(() => {
-    sp.stop();
-    setOverlay(null);
-    setSheetOpen(false);
-    window.scrollTo(0, 0);
-  }, [v, nav]);
-
-  // الصفوف على body التي يعتمد عليها التنسيق (home / data-v)
-  useEffect(() => {
-    document.body.classList.toggle('home', !isLesson);
-    const code = isBook ? (books.find((b) => b.id === bookRouteId) || {}).code || 'sb' : null;
-    document.body.dataset.v = isLesson ? 'lesson' : code || v;
-  }, [isLesson, isBook, v, books]);
-
-  useEffect(() => {
-    document.body.style.overflow = overlay ? 'hidden' : '';
-  }, [overlay]);
-
-  // الوضع المظلم وحجم الخط
-  const dark = useAppearance(S);
-
-  // إغلاق النافذة: إن كانت القراءة أُوقفت مؤقتاً تلقائياً بسبب نقر كلمة نستأنفها (بعد 250ms)
-  const closeSheet = useCallback(() => {
-    setSheetOpen(false);
-    sp.stopIf('sheet');
-    setTimeout(sp.resumeAuto, 250);
-  }, [sp.stopIf, sp.resumeAuto]);
-
-  const openWord = (w, id, rect) => {
-    setSheet((s) => ({ w, id, rect, nonce: (s?.nonce || 0) + 1 }));
-    setSheetOpen(true);
-    sp.softPause(); // نقر كلمة أثناء القراءة ← إيقاف مؤقت (يُستأنف عند إغلاق النافذة)
-    sp.say(w, 'sheet');
-  };
-
-  // ثبات الهيرو عند التنقل بين التبويبات: حجم الهيرو دالة في scrollY، والقسم الأقصر يجعل المتصفح يقصّ scrollY إلى 0 فيقفز الهيرو.
-  // لذلك نحفظ المكان قبل التبديل، ونضمن ارتفاعاً كافياً للصفحة، ثم نثبّت التمرير (تحت الهيرو المصغّر إن كان مصغّراً).
-  const tabFix = useRef(null);
-  const changeTab = (t) => {
-    sp.stop();
-    closeSheet();
-    if (t !== tab) {
-      const hero = document.querySelector('header.hero2');
-      tabFix.current = { y: window.scrollY, hh: hero ? +hero.dataset.hh || 0 : 0 };
-    }
-    setTab(t);
-    patch({ lt: t }); // آخر تبويب فتحته (لزر «تابع من حيث توقفت»)
-  };
-  useLayoutEffect(() => {
-    const f = tabFix.current;
-    if (!f) return;
-    tabFix.current = null;
-    const collapsed = Math.max(0, f.hh - 52);
-    const target = f.hh && f.y > collapsed ? collapsed : f.y;
-    const mn = document.querySelector('main');
-    if (mn) {
-      mn.style.minHeight = '0px';
-      const rest = document.documentElement.scrollHeight - mn.offsetHeight;
-      mn.style.minHeight = Math.max(0, target + innerHeight - rest) + 'px';
-    }
-    window.scrollTo(0, target);
-    // إن بقي فرق بسيط (بكسلات) لأن ارتفاع الصفحة يتأثر بحالة الهيرو، نزيد الحد الأدنى بمقدار الفرق ونعيد التمرير
-    const miss = target - window.scrollY;
-    if (mn && miss > 0.5) {
-      mn.style.minHeight = (parseFloat(mn.style.minHeight) || 0) + miss + 1 + 'px';
-      window.scrollTo(0, target);
-    }
-  }, [tab]);
-  // مغادرة الدرس: نزيل الحد الأدنى للارتفاع
-  useEffect(() => {
-    if (isLesson) return;
-    const mn = document.querySelector('main');
-    if (mn) mn.style.minHeight = '';
-  }, [isLesson]);
-
-  // تذكّر مكان القراءة لكل درس
-  useReadPos({ lessonId, tab, S, patch, toast });
-
-  // يفتح آخر درس وعلى نفس التبويب
-  const resume = () => {
-    if (!grade || !firstOpen) {
-      go('home');
-      return;
-    }
-    const target =
-      S.last && lessons.some((l) => 'lesson/' + l.id === S.last && !l.locked) ? S.last : 'lesson/' + firstOpen.id;
-    keepTab.current = target !== v;
-    go(target);
-    if (S.lt) setTab(S.lt);
-  };
-
-  // السحب الأفقي بين التبويبات مع المعاينة
-  useTabSwipe(TAB_IDS, (id) => flushSync(() => changeTab(id)));
-
-  // زر الرجوع أثناء التمرين يسأل «تريد الخروج؟»، وأثناء المراجعة يغلقها
-  guardRef.current = {
-    open: !!overlay,
-    back: () => {
-      if (overlay === 'quiz' || overlay === 'rv') setBackTick((t) => t + 1);
-      else {
-        sp.stop();
-        setOverlay(null);
-      }
-    },
-  };
-
-  const openQuiz = (cfg) => {
-    sp.stop();
-    setQuizCfg(cfg || null);
-    setOverlay('quiz');
-  };
-  const openReview = () => {
-    if (!dueList.length) return;
-    sp.stop();
-    setOverlay('rv');
-  };
-
-  // الإجابة الصحيحة (ولو على سؤال قديم) تُحسب 10 للهدف اليومي
-  const completeQuiz = (xp, correct) => {
-    if (xp) addXP(xp);
-    patch((s) => addDaily(s, correct * 10));
-  };
-  const leaveQuiz = (target) => {
-    setOverlay(null);
-    if (target) go(target);
-  };
-  // الدرس التالي المفتوح في الكتاب نفسه
-  const bookLessons = lessons.filter((l) => l.book === L.book);
-  const following = bookLessons[bookLessons.findIndex((l) => l.id === L.id) + 1];
-  const nextLesson = following && !following.locked ? following : null;
-
-  // التذكير اليومي: يُعاد جدولته عند تغيّر الإعداد أو تحقق الهدف
-  useEffect(() => {
-    if (preview) return;
-    const run = () => scheduleReminders({ on: S.rm, time: S.rh, doneToday: S.d === dayKey() }).catch(() => {});
-    run();
-    const onVis = () => document.visibilityState === 'visible' && run();
-    document.addEventListener('visibilitychange', onVis);
-    return () => document.removeEventListener('visibilitychange', onVis);
-  }, [S.rm, S.rh, S.d, preview]);
-  useEffect(() => {
-    if (!preview && user?.id) registerPush().catch(() => {});
-  }, [user?.id, preview]);
-
-  // تنبيه لحظة بلوغ الهدف اليومي
-  const reached = useRef({ d: S.d, st: S.st });
-  useEffect(() => {
-    const prev = reached.current;
-    reached.current = { d: S.d, st: S.st };
-    if (S.d === prev.d || S.d !== dayKey()) return;
-    toast('🔥 حققت هدف اليوم! سلسلتك: ' + S.st, 3000);
-  }, [S.d]);
-
-  const finishReview = (xp) => {
-    setOverlay(null);
-    if (xp) addXP(xp);
-    patch((s) => addDaily(s, xp));
-    if (xp) bigToast(<><Ico n="spark" /> تمت إضافة <bdi>+{xp} XP</bdi> · مجموعك <bdi>{S.xp + xp}</bdi></>);
-    go('words');
-  };
-
-  const paraCount = new Set(L.SS.map((s) => s[2])).size;
-
-  // حارس المغادرة: صفحة التعديل تسأل قبل ترك تعديلات غير محفوظة
-  const leaveGuard = useRef(null);
-  const canLeave = () => !leaveGuard.current || leaveGuard.current();
-  const safeGo = (target, opts) => {
-    if (canLeave()) go(target, opts);
-  };
-
-  const ui = {
-    goBack: () => {
-      if (canLeave()) back();
-    },
-    go: safeGo,
-    leaveGuard,
-    dark,
-    toggleTheme: () => patch({ theme: dark ? 'light' : 'dark' }),
-    v,
-    nav,
-  };
-
-  // فشل النطق على الجوال: نعرض السبب مرة واحدة (غالباً محرّك Text-to-Speech أو بيانات اللغة الإنكليزية غير مثبّتة)
-  const ttsErrShown = useRef(false);
-  useEffect(() => {
-    const f = (e) => {
-      if (ttsErrShown.current) return;
-      ttsErrShown.current = true;
-      toastRef.current('تعذّر النطق: ' + String(e.detail || '').slice(0, 90), 7000);
-      console.warn('TTS error:', e.detail);
-    };
-    window.addEventListener('kalima-tts-error', f);
-    return () => window.removeEventListener('kalima-tts-error', f);
-  }, []);
-
-  // السحب من الحافة اليمنى = رجوع (داخل التمرين/المراجعة يمرّ عبر حارس الرجوع نفسه)
-  const handleBack = () => {
-    const g = guardRef.current;
-    if (g && g.open) {
-      g.back();
-      return true;
-    }
-    if (v !== 'home') {
-      ui.goBack();
-      return true;
-    }
-    return false;
-  };
-  useEdgeBack(handleBack);
-
-  // زر الرجوع في أندرويد (Capacitor): يتحكم به التطبيق بدل خروج المتصفح
-  const backRef = useRef(handleBack);
-  backRef.current = handleBack;
-  useEffect(() => {
-    let off = () => {};
-    let dead = false;
-    listenBack(
-      () => backRef.current(),
-      () => toastRef.current('اضغط رجوع مرة أخرى للإغلاق')
-    ).then((f) => (dead ? f() : (off = f)));
-    return () => {
-      dead = true;
-      off();
-    };
-  }, []);
-
-  // طالب جديد تماماً (لا اسم ولا تقدّم) ← شاشات الترحيب. ننتظر انتهاء جلب تقدّم الحساب حتى لا تظهر لمن عنده تقدّم على جهاز آخر.
-  const needsOb =
-    !S.ob && !S.name && !S.xp && !saved.length && !Object.keys(S.bp || {}).length && sync !== 'loading';
-
-  const wide = useWideLayout();
-  const tabsSlot = useTabsSlot();
-  const tabsNav = (
-    <nav role="tablist">
-      {TABS.map(([id, label]) => (
-        <button key={id} role="tab" data-t={id} aria-selected={tab === id} onClick={() => changeTab(id)}>
-          <Icon name={id} />
-          {label}
-        </button>
-      ))}
-    </nav>
-  );
-
-  return (
-    <UiContext.Provider value={ui}>
-      <div id="app">
-        <Home onBook={(id) => go('book/' + id)} onReview={openReview} onResume={resume} />
-        <BookView
-          book={book}
-          onOpen={(id) => go('lesson/' + id, { deep: true })}
-          onLocked={() => setLockOpen(true)}
-          onSoon={() => setSoonOpen(true)}
-        />
-        <WordsView onReview={openReview} onStart={resume} />
-        <AchievementsView />
-        <ProfileView />
-
-        <Hero tag="header" title={shortT(L.t, L.label)} sig={L.id}>
-          <HeroText
-            badge={`${L.label} · ${lessonBook ? lessonBook.titleAr : ''}`}
-            title={L.t}
-            sub={L.a}
-            meta={[`${paraCount} فقرات`, 'نطق صوتي']}
-          />
-        </Hero>
-
-        {/* الشاشة العريضة: التبويبات تنتقل إلى الشريط الجانبي */}
-        {wide && tabsSlot
-          ? createPortal(tabsNav, tabsSlot)
-          : tabsNav}
-
-        <main>
-          <section id="read" className={tab === 'read' ? 'on' : ''}>
-            <ReadTab
-              key={L.id}
-              L={L}
-              selId={sheetOpen ? sheet?.id : null}
-              onWord={openWord}
-              onBackground={closeSheet}
-              active={isLesson && tab === 'read'}
-            />
-          </section>
-          <section id="cmp" className={tab === 'cmp' ? 'on' : ''}>
-            <CompareTab key={L.id} L={L} />
-          </section>
-          <section id="quiz" className={tab === 'quiz' ? 'on' : ''}>
-            <QuizTab L={L} onStart={openQuiz} />
-          </section>
-        </main>
-      </div>
-
-      <WordSheet sheet={sheet} open={sheetOpen} onClose={closeSheet} words={L.W} />
-      <ReadPlayer />
-      <ProgressBar />
-
-      <BottomNav
-        selected={isLesson ? 'lesson' : isBook ? 'home' : v}
-        onGo={(k) => {
-          if (!canLeave()) return;
-          if (k === 'lesson') resume();
-          else go(k);
-        }}
-      />
-
-      {overlay === 'quiz' && (
-        <QuizOverlay key={L.id} L={L} cfg={quizCfg} backTick={backTick} onClose={() => setOverlay(null)} onComplete={completeQuiz} onLesson={() => leaveQuiz()} onHome={() => leaveQuiz('home')} onNext={nextLesson ? () => leaveQuiz('lesson/' + nextLesson.id) : null} />
-      )}
-      {soonOpen && <SoonPrompt onClose={() => setSoonOpen(false)} />}
-      {lockOpen && (
-        <LockPrompt
-          onClose={() => setLockOpen(false)}
-          onSignup={() => {
-            setLockOpen(false);
-            leaveGuest();
-          }}
-        />
-      )}
-      {overlay === 'rv' && <ReviewOverlay backTick={backTick} onClose={() => setOverlay(null)} onFinish={finishReview} />}
-      {needsOb && <Onboarding />}
-    </UiContext.Provider>
-  );
-}
-
-// تسجيل الدخول أولاً، ثم التطبيق. كل مستخدم له نسخة منفصلة من التقدم.
-// المعلم يدخل لوحة المعلم مباشرة، ويستطيع معاينة تطبيق الطالب (زائراً أو مسجّلاً) بتقدّم مؤقت معزول لا يصل إلى الخادم.
-function Gate() {
-  const { configured, loading, user, guest, recovery, teacherReady } = useAuth();
-  const { teacherMode, preview, exitPreview } = useMode();
-  if (loading) return <div className="splash">جارٍ التحميل…</div>;
-  // بدون إعداد Supabase لا يعمل التطبيق (حتى لا يُفتح بكل الدروس بلا دخول)
-  if (!configured)
-    return (
-      <div className="splash" role="alert" style={{ padding: 24, textAlign: 'center' }}>
-        خطأ في إعداد التطبيق: لا يوجد اتصال بالخادم. تواصل مع المطوّر.
-      </div>
-    );
-  if (configured && recovery) return <ResetPasswordScreen />; // بعد رابط «نسيت كلمة المرور»
-  if (configured && !user && !guest) return <AuthScreen />;
-  // لا نرسم شيئاً قبل أن نعرف هل الحساب معلم، حتى لا يظهر تطبيق الطالب لحظة ثم يتبدّل
-  if (user && !teacherReady) return <div className="splash">جارٍ التحميل…</div>;
-
-  if (teacherMode)
-    return (
-      <StoreProvider key={'teacher:' + user.id} userId={user.id}>
-        <LessonsProvider key="user" audience="user">
-          <FxProvider>
-            <SpeechProvider>
-              <Suspense fallback={<div className="splash">جارٍ التحميل…</div>}>
-                <TeacherApp />
-              </Suspense>
-            </SpeechProvider>
-          </FxProvider>
-        </LessonsProvider>
-      </StoreProvider>
-    );
-
-  // الزائر: الدروس المفتوحة فقط، وتقدّمه على الجهاز بدون مزامنة
-  const audience = preview ? (preview === 'guest' ? 'guest' : preview === 'all' ? 'all' : 'user') : configured && !user ? 'guest' : 'user';
-  const app = (
-    <StoreProvider
-      key={preview ? 'preview:' + preview : user ? user.id : 'local'}
-      userId={preview || !user ? null : user.id}
-      sandbox={!!preview}
-    >
-      <LessonsProvider key={audience + (preview || '')} audience={audience}>
-        <FxProvider>
-          <SpeechProvider>
-            <Shell />
-          </SpeechProvider>
-        </FxProvider>
-      </LessonsProvider>
-    </StoreProvider>
-  );
-  return preview ? (
-    <PreviewAuth kind={preview} onExit={exitPreview}>
-      {app}
-    </PreviewAuth>
-  ) : (
-    app
-  );
-}
+const fmtWait = (s) => (s < 60 ? `${Math.max(1, s)} ثانية` : s < 3600 ? `${Math.ceil(s / 60)} دقيقة` : `${Math.ceil(s / 3600)} ساعة`);
+const limitText = (e) => (e.status === 'blocked_version' ? 'يلزم تحديث التطبيق للمتابعة' : e.status === 'wait' ? `حاول بعد ${fmtWait(e.retryAfter)}` : 'تعذّر إكمال الطلب');
 
 export default function App() {
+  const { settings } = useSettings();
+  const [init] = useState(initial);
+  const saved = init.saved;
+
+  const [booting, setBooting] = useState(true);
+  const [tab, setTab] = useState('home'); // home | grades | profile | settings
+  const [step, setStep] = useState(saved ? (init.data ? 'result' : 'searching') : 'faculty'); // faculty → department → id → searching → result
+  const [faculty, setFaculty] = useState(saved?.faculty ?? null);
+  const [department, setDepartment] = useState(saved?.department ?? '');
+  const [studentId, setStudentId] = useState(saved?.studentId ?? '');
+  const [registered, setRegistered] = useState(!!saved);
+  const [data, setData] = useState(init.data); // { student|null, fetchedAt } أو { error:'offline' }
+  const [refreshing, setRefreshing] = useState(false);
+  const [toast, showToast] = useToast();
+  const online = useOnline();
+  const lock = useLock();
+  const [pending, setPending] = useState(null); // نتيجة بانتظار تأكيد ربط الجهاز بالطالب
+  const [licenseSheet, setLicenseSheet] = useState(null); // { reason }
+  const [boundNotice, setBoundNotice] = useState(null); // الرقم المرتبط بالجهاز بعد محاولة بحث عن رقم آخر
+  const [switchPrompt, setSwitchPrompt] = useState(null); // عرض الانتقال إلى الرقم المرتبط عند فتح التطبيق
+  const [tick, setTick] = useState(0);
+  const [notice, setNotice] = useState(null); // { title, message }
+  const [captcha, setCaptcha] = useState(false);
+
+  const student = data?.student ?? null;
+  // الكليات والأقسام: طلب واحد عند الإقلاع، ويُعاد عند عودة الاتصال
+  useEffect(() => {
+    loadCatalog();
+  }, [online]);
+  // صفحتا «علاماتي» والملف الشخصي للطالب المسجَّل فقط
+  const needsStudent = (t) => t === 'grades' || t === 'profile';
+  const go = (t) => {
+    if (needsStudent(t) && !student) {
+      setTab('home');
+      showToast('سجّل أولاً لتفتح هذه الصفحة');
+    } else setTab(t);
+  };
+  useEffect(() => {
+    if (!student && needsStudent(tab)) setTab('home');
+  }, [student, tab]);
+  // ---- الرجوع (السهم وزر الهاتف) يذهب إلى الرئيسية دائماً، ولا يعود إلى خطوات اختيار الطالب
+  const goHome = () => {
+    if (student) setTab('home');
+    else restart();
+  };
+  // أول تشغيل: 3 ثوانٍ ثم شرح قصير؛ بعده ثانية واحدة فقط
+  const [firstLaunch] = useState(isFirstLaunch);
+  const [intro, setIntro] = useState(needsOnboarding); // يظهر بعد شاشة البداية
+  const onSplashDone = useCallback(() => {
+    markLaunched();
+    setBooting(false);
+  }, []);
+  const closeIntro = useCallback(() => {
+    markOnboarded();
+    setIntro(false);
+  }, []);
+
+  // ---- بحث جديد: ننسى الاختيارات والنسخة المحفوظة ونبدأ من اختيار الكلية
+  const restart = useCallback(() => {
+    clearSelection();
+    clearCache();
+    setFaculty(null);
+    setDepartment('');
+    setStudentId('');
+    setRegistered(false);
+    setData(null);
+    setStep('faculty');
+    setTab('home');
+  }, []);
+
+  // إلغاء اختيار لم يكتمل (طالب غير مؤكَّد أو ممنوع): نرجع لخطوة الرقم الجامعي ونحتفظ بما كُتب
+  const revertSelection = useCallback(() => {
+    clearSelection();
+    clearCache();
+    setRegistered(false);
+    setData(null);
+    setStep('id');
+  }, []);
+
+  // ---- العودة إلى الرقم المرتبط بالجهاز على السيرفر (يُعاد البحث به تلقائياً)
+  const restoreBound = async (b) => {
+    const found = await findDepartment(b.departmentId);
+    if (!found) {
+      restart();
+      showToast('تعذّر تحميل الكليات، حاول مرة أخرى');
+      return;
+    }
+    setFaculty(found.faculty);
+    setDepartment(found.department);
+    setStudentId(b.universityId);
+    saveSelection({ facultyId: found.faculty.id, departmentId: b.departmentId, studentId: b.universityId });
+    setRegistered(true);
+    setData(null);
+    setStep('searching');
+    setTab('home');
+    setTick((t) => t + 1);
+  };
+  // بحث عن رقم والجهاز مرتبط بغيره: نخبر المستخدم ثم نعيده للرقم المرتبط
+  const handleBound = async () => {
+    try {
+      const b = await getBinding();
+      if (b) {
+        setBoundNotice(b);
+        return;
+      }
+    } catch {}
+    revertSelection();
+    setNotice({ title: 'تعذّر التحقق', message: 'تعذّر التحقق من ارتباط هذا الجهاز. حاول لاحقاً.' });
+  };
+
+  // عند فتح التطبيق دون طالب محفوظ: إن كان الجهاز مرتبطاً برقم نعرض الانتقال إليه
+  const promptedBound = useRef(false);
+  useEffect(() => {
+    if (booting || intro || promptedBound.current || saved || !online) return;
+    promptedBound.current = true;
+    // عند الفشل (دون اتصال مثلاً) نسمح بإعادة المحاولة عند عودة الاتصال
+    getBinding().then(
+      (b) => b && setSwitchPrompt(b),
+      () => {
+        promptedBound.current = false;
+      },
+    );
+  }, [booting, intro, saved, online]);
+
+  // ---- أول بحث: ننتظر 3 ثوانٍ على الأقل. السيرفر يعطي الاسم فقط ثم يُربط الجهاز بعد التأكيد
+  const lockRef = useRef(lock);
+  lockRef.current = lock;
+  const keyOf = () => studentKey(`${faculty.id}:${faculty.deptIds[department]}`, studentId);
+
+  // ربط الجهاز على السيرفر وجلب العلامات وعرضها
+  // سجل القفل المحلي لا يُكتب إلا بعد نجاح الربط على السيرفر
+  const lockRec = useRef(null);
+  const finishClaim = async (captchaToken) => {
+    try {
+      const r = await claimStudent(studentId, faculty.name, department, faculty.deptIds[department], captchaToken);
+      if (!r) {
+        setData({ student: null, fetchedAt: Date.now() });
+        setStep('result');
+        return;
+      }
+      if (lockRec.current) {
+        await lockRef.current.claim(lockRec.current);
+        lockRec.current = null;
+      }
+      const d = { student: r, fetchedAt: Date.now() };
+      setData(d);
+      saveCache({ studentId, student: r, fetchedAt: d.fetchedAt });
+      setStep('result');
+      setTab('grades');
+    } catch (e) {
+      if (e instanceof LimitError && e.status === 'captcha_required') {
+        setCaptcha(true);
+      } else if (e instanceof LimitError) {
+        revertSelection();
+        showToast(limitText(e));
+      } else if (e instanceof BoundError) {
+        await handleBound();
+      } else {
+        setData({ error: e instanceof OfflineError ? 'offline' : 'error' });
+        setStep('result');
+      }
+    }
+  };
+  const onCaptchaToken = useRef(null);
+  onCaptchaToken.current = (t) => {
+    setCaptcha(false);
+    finishClaim(t);
+  };
+  const captchaCb = useCallback((t) => onCaptchaToken.current(t), []);
+
+  useEffect(() => {
+    if (step !== 'searching') return undefined;
+    let dead = false;
+    (async () => {
+      const [r] = await Promise.all([lookupStudent(studentId, faculty.deptIds[department]).catch((e) => e), sleep(SEARCH_MS)]);
+      if (dead) return;
+      if (r instanceof LimitError) {
+        revertSelection();
+        if (r.status === 'wait') setNotice({ title: 'محاولات كثيرة', message: `لقد جرّبت عدة أرقام. حاول مرة أخرى بعد ${fmtWait(r.retryAfter)}.` });
+        else showToast(limitText(r));
+        return;
+      }
+      if (r instanceof Error) {
+        setData({ error: r instanceof OfflineError ? 'offline' : 'error' });
+        setStep('result');
+        return;
+      }
+      if (r.status === 'not_found') {
+        setData({ student: null, fetchedAt: Date.now() }); // لا علامات: لا يُربط الجهاز
+        setStep('result');
+        return;
+      }
+      if (r.status === 'bound_other') {
+        await handleBound();
+        return;
+      }
+      const ls = await lockRef.current.whenReady();
+      if (dead) return;
+      const key = keyOf();
+      const verdict = decide(ls.lock, key, ls.plan.limit);
+      if (verdict === 'allowed') {
+        await finishClaim();
+      } else if (verdict === 'new' && r.bound) {
+        // الجهاز مرتبط بهذا الطالب أصلاً على السيرفر (مثلاً بعد مسح بيانات التطبيق)
+        lockRec.current = { k: key, id: studentId, f: faculty.id };
+        await finishClaim();
+      } else if (verdict === 'new') {
+        setPending({ key, preview: { id: studentId, name: r.name, faculty: faculty.name, department } }); // نافذة تأكيد الربط
+      } else {
+        revertSelection();
+        setLicenseSheet({ reason: ls.plan.plan === 'expired' ? 'expired' : 'limit' });
+      }
+    })();
+    return () => {
+      dead = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, tick]);
+
+  const confirmClaim = async () => {
+    const p = pending;
+    if (!p) return;
+    setPending(null);
+    lockRec.current = { k: p.key, id: studentId, f: faculty.id };
+    await finishClaim();
+  };
+  const cancelClaim = () => {
+    lockRec.current = null;
+    setPending(null);
+    restart();
+  };
+
+  // عند الإقلاع: مستخدم قديم لديه طالب محفوظ ولم يُربط بعد → نربطه تلقائياً؛ وإن كان ممنوعاً (انتهى اشتراكه) نعيده للبداية مع نافذة الاشتراك
+  const lockChecked = useRef(false);
+  useEffect(() => {
+    if (!lock.ready || lockChecked.current) return;
+    lockChecked.current = true;
+    if (!saved) return;
+    const key = studentKey(`${saved.faculty.id}:${saved.faculty.deptIds[saved.department]}`, saved.studentId);
+    const v = decide(lock.lock, key, lock.plan.limit);
+    if (v === 'new') lock.claim({ k: key, id: saved.studentId, f: saved.faculty.id });
+    else if (v === 'blocked') {
+      restart();
+      setLicenseSheet({ reason: lock.plan.plan === 'expired' ? 'expired' : 'limit' });
+    }
+  }, [lock, saved, restart]);
+
+  // ---- تحديث النتيجة (زر التحديث، السحب للأسفل، أو تلقائياً عند الفتح)
+  const sel = useRef({});
+  sel.current = { faculty, department, studentId };
+  const busy = useRef(false);
+  const refresh = useCallback(
+    async ({ silent = false } = {}) => {
+      const s = sel.current;
+      if (busy.current || !s.faculty || !s.studentId) return;
+      busy.current = true;
+      setRefreshing(true);
+      try {
+        const r = await fetchStudent(s.studentId, s.faculty.name, s.department, s.faculty.deptIds[s.department]);
+        const d = { student: r, fetchedAt: Date.now() };
+        setData(d);
+        if (r) saveCache({ studentId: s.studentId, student: r, fetchedAt: d.fetchedAt });
+        else clearCache();
+        if (!silent) showToast('تم التحديث');
+      } catch (e) {
+        if (e instanceof BoundError) {
+          restart();
+          showToast('هذا الجهاز لم يعد مرتبطاً بالطالب');
+        } else if (e instanceof LimitError) showToast(limitText(e));
+        else showToast(e instanceof OfflineError ? 'لا يوجد اتصال — يعرض آخر نسخة محفوظة' : 'تعذّر التحديث');
+      } finally {
+        busy.current = false;
+        setRefreshing(false);
+      }
+    },
+    [showToast]
+  );
+
+  // تحديث تلقائي مرة واحدة بعد شاشة البداية (إن كان مفعّلاً وكان الإنترنت متوفراً)
+  const started = useRef(false);
+  useEffect(() => {
+    if (booting || started.current) return;
+    started.current = true;
+    if (saved && init.data && settings.autoRefresh && navigator.onLine !== false) refresh({ silent: true });
+  }, [booting, saved, init.data, settings.autoRefresh, refresh]);
+
+  // كل صفحة أو تبويب جديد يبدأ من الأعلى (فيعود الهيرو كبيراً)
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab, step]);
+
+  // ---- زر رجوع أندرويد: يتجاهل أثناء شاشة البداية، يغلق النوافذ أولاً، ثم يعود للعلامات، ثم يرجع خطوة
+  const state = useRef({});
+  state.current = { booting, step, tab, goHome, setTab, student };
+  useAndroidBack(
+    () => {
+      const s = state.current;
+      if (s.booting) return true;
+      if (handleBack()) return true;
+      if (s.tab === 'privacy') {
+        s.setTab('settings');
+        return true;
+      }
+      if (s.tab === 'home' && (s.step === 'faculty' || (s.step === 'result' && s.student))) return false;
+      s.goHome();
+      return true;
+    },
+    () => showToast('اضغط مرة أخرى للخروج')
+  );
+
+  const homeOn = tab === 'home';
+  const selection = registered && faculty && studentId ? { faculty, department, studentId } : null;
+
   return (
-    <AuthProvider>
-      <ModeProvider>
-        <Gate />
-      </ModeProvider>
-    </AuthProvider>
+    <>
+      <div className="shell">
+        <aside className="brand">
+          <img src={logo} alt="" draggable="false" />
+          <h1>علاماتي لايت</h1>
+          <SideNav tab={tab === 'privacy' ? 'settings' : tab} onTab={go} />
+          {(tab === 'home' || tab === 'grades') && <Stepper step={step} faculty={faculty} department={department} studentId={studentId} />}
+          <small className="brand-ver">الإصدار <bdi dir="ltr">{APP_VERSION}</bdi></small>
+        </aside>
+
+        <div className="content">
+          <div className="pane" hidden={tab !== 'home'}>
+            {step === 'faculty' && (
+              <Faculty
+                active={homeOn}
+                onPick={(name) => {
+                  setFaculty(FACULTIES.find((f) => f.name === name));
+                  setStep('department');
+                }}
+              />
+            )}
+            {step === 'department' && (
+              <Department
+                active={homeOn}
+                faculty={faculty}
+                onBack={goHome}
+                onPick={(d) => {
+                  setDepartment(d);
+                  setStep('id');
+                }}
+              />
+            )}
+            {step === 'id' && (
+              <StudentId
+                active={homeOn}
+                faculty={faculty}
+                department={department}
+                initial={studentId}
+                onBack={goHome}
+                onSubmit={(id) => {
+                  setStudentId(id);
+                  saveSelection({ facultyId: faculty.id, departmentId: faculty.deptIds[department], studentId: id });
+                  setRegistered(true);
+                  setData(null);
+                  setStep('searching');
+                }}
+              />
+            )}
+            {step === 'searching' && <Searching onBack={goHome} active={homeOn} faculty={faculty} department={department} />}
+            {step === 'result' &&
+              (student ? (
+                <Home student={student} active={homeOn} onOpenGrades={() => go('grades')} />
+              ) : (
+                <NotFound
+                  active={homeOn}
+                  kind={data?.error}
+                  faculty={faculty}
+                  department={department}
+                  studentId={studentId}
+                  onBack={goHome}
+                  onEditId={() => setStep('id')}
+                  onRetry={() => setStep('searching')}
+                  onRestart={restart}
+                />
+              ))}
+          </div>
+
+          <div className="pane" hidden={tab !== 'grades'}>
+            {step === 'result' && student && (
+              <Result
+                key={student.id}
+                student={student}
+                fetchedAt={data.fetchedAt}
+                refreshing={refreshing}
+                online={online}
+                active={tab === 'grades' && !booting}
+                onRefresh={() => refresh()}
+                onBack={goHome}
+                onNewSearch={restart}
+                onToast={showToast}
+              />
+            )}
+          </div>
+
+          <div className="pane" hidden={tab !== 'profile'}>
+            <Profile
+              onBack={goHome}
+              active={tab === 'profile'}
+              selection={selection}
+              student={student}
+              fetchedAt={data?.fetchedAt}
+              onOpenGrades={() => go('grades')}
+              onSignOut={() => {
+                restart();
+                showToast('تم تغيير الطالب');
+              }}
+              onToast={showToast}
+            />
+          </div>
+
+          <div className="pane" hidden={tab !== 'settings'}>
+            <Settings
+              onDeleteAccount={async () => {
+                try {
+                  await releaseDevice();
+                } catch {
+                  showToast('تعذّر فك الربط، تأكد من الاتصال');
+                  return;
+                }
+                await lock.reset();
+                restart();
+                showToast('تم حذف الحساب');
+              }}
+              onBack={goHome}
+              active={tab === 'settings'}
+              onOpenLicense={() => setLicenseSheet({ reason: 'settings' })}
+              onOpenPrivacy={() => setTab('privacy')}
+              onShowIntro={() => setIntro(true)}
+              onToast={showToast}
+              fetchedAt={data?.fetchedAt}
+              hasSaved={registered}
+              onClearData={() => {
+                restart();
+                showToast('تم مسح البيانات المحفوظة');
+              }}
+            />
+          </div>
+
+          <div className="pane" hidden={tab !== 'privacy'}>
+            <Privacy active={tab === 'privacy'} onBack={() => setTab('settings')} />
+          </div>
+        </div>
+      </div>
+
+      <ClaimSheet open={!!pending} student={pending?.preview} limit={lock.plan.limit} count={lock.lock.students.length} onConfirm={confirmClaim} onCancel={cancelClaim} />
+      <UpdateGate ready={!booting} />
+      <NoticeSheet open={!!notice} title={notice?.title} message={notice?.message} onClose={() => setNotice(null)} />
+      <CaptchaSheet
+        open={captcha}
+        onToken={captchaCb}
+        onClose={() => {
+          lockRec.current = null;
+          setCaptcha(false);
+          restart();
+        }}
+      />
+      <SwitchPrompt
+        open={!!switchPrompt}
+        binding={switchPrompt}
+        onSwitch={() => {
+          const b = switchPrompt;
+          setSwitchPrompt(null);
+          restoreBound(b);
+        }}
+        onClose={() => setSwitchPrompt(null)}
+      />
+      <BoundNotice
+        open={!!boundNotice}
+        binding={boundNotice}
+        onContinue={() => {
+          const b = boundNotice;
+          setBoundNotice(null);
+          restoreBound(b);
+        }}
+      />
+      <LicenseSheet open={!!licenseSheet} reason={licenseSheet?.reason} onClose={() => setLicenseSheet(null)} onToast={showToast} />
+      <TabBar tab={tab === 'privacy' ? 'settings' : tab} onTab={go} />
+      <Onboarding open={intro && !booting} onDone={closeIntro} />
+      {booting && <Splash onDone={onSplashDone} duration={firstLaunch ? 2000 : 1000} />}
+      {toast && createPortal(<div className="toast" role="status">{toast}</div>, document.body)}
+    </>
   );
 }
