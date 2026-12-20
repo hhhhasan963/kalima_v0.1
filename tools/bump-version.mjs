@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// يزيد رقم الإصدار: V0.01 ← V0.02 ... (و V0.99 ← V1.00)
-// ويحدّث src/version.js و package.json (V1.05 ↔ 1.0.5)
+// يزيد رقم الإصدار: V0.30 ← V0.31 ... (و V0.99 ← V1.00)
+// ويحدّث src/version.js و package.json (V0.31 ↔ 0.0.31)
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const file = 'src/version.js';
@@ -19,4 +19,4 @@ writeFileSync(file, src.replace(m[0], next));
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 pkg.version = `${major}.0.${minor}`;
 writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
-console.log(`${m[0]} → ${next}`);
+console.log(`${m[0]} → ${next}  (أضف سطراً في CHANGELOG.md)`);

@@ -1,0 +1,75 @@
+// التذكير اليومي (إشعار محلي) وإشعارات المعلم (Firebase). كلاهما داخل تطبيق أندرويد فقط.
+import { Capacitor } from '@capacitor/core';
+import { supabase } from './supabase.js';
+import { dayKey } from './streak.js';
+
+export const isNativeApp = Capacitor.isNativePlatform();
+// لا يُفعَّل إلا بعد إضافة google-services.json: استدعاء register بدونه يُغلق التطبيق
+const pushEnabled = isNativeApp && import.meta.env.VITE_PUSH_ENABLED === '1';
+
+const IDS = [1, 2, 3, 4, 5, 6, 7];
+
+export async function askReminderPermission() {
+  const { LocalNotifications } = await import('@capacitor/local-notifications');
+  return (await LocalNotifications.requestPermissions()).display === 'granted';
+}
+
+// يجدول تذكيرات الأيام السبعة القادمة، ويتخطى اليوم إن تحقق هدفه. يُعاد عند كل تغيير
+export async function scheduleReminders({ on, time, doneToday }) {
+  if (!isNativeApp) return;
+  const { LocalNotifications } = await import('@capacitor/local-notifications');
+  await LocalNotifications.cancel({ notifications: IDS.map((id) => ({ id })) });
+  if (!on || (await LocalNotifications.checkPermissions()).display !== 'granted') return;
+  const [h, m] = (time || '19:00').split(':').map(Number);
+  const notifications = [];
+  for (let i = 0; i < IDS.length; i++) {
+    const at = new Date();
+    at.setDate(at.getDate() + i);
+    at.setHours(h, m, 0, 0);
+    if (at <= new Date() || (doneToday && dayKey(at.getTime()) === dayKey())) continue;
+    notifications.push({ id: IDS[i], title: 'كلمة 🔥', body: 'لم تحقق هدف اليوم بعد. دقائق قليلة تحافظ على سلسلتك!', schedule: { at, allowWhileIdle: true } });
+  }
+  if (notifications.length) await LocalNotifications.schedule({ notifications });
+}
+
+let token = null;
+
+export async function registerPush() {
+  if (!pushEnabled || !supabase) return;
+  const { PushNotifications } = await import('@capacitor/push-notifications');
+  if ((await PushNotifications.requestPermissions()).receive !== 'granted') return;
+  await PushNotifications.removeAllListeners();
+  await PushNotifications.addListener('registration', async (t) => {
+    token = t.value;
+    const { error } = await supabase.rpc('register_push_token', { p_token: token });
+    if (error) console.warn('[kalima] تعذّر تسجيل الإشعارات', error.message);
+  });
+  await PushNotifications.register();
+}
+
+// قبل تسجيل الخروج: حتى لا تصل إشعارات الحساب إلى من يستخدم الجهاز بعده
+export async function unregisterPush() {
+  if (!token || !supabase) return;
+  await supabase.from('push_tokens').delete().eq('token', token);
+  token = null;
+}
+
+const call = async (body) => {
+  const { data, error } = await supabase.functions.invoke('send-push', { body });
+  if (error) throw error;
+  return data;
+};
+
+// userIds = null ← جميع الطلاب. scheduledFor (ISO) ← جدولة بدل الإرسال الفوري
+export const sendPush = ({ title, body, userIds, scheduledFor }) =>
+  call({ action: scheduledFor ? 'schedule' : 'send', title, body, userIds, scheduledFor });
+export const cancelPush = (id) => call({ action: 'cancel', id });
+
+async function rpc(name, args) {
+  const { data, error } = await supabase.rpc(name, args);
+  if (error) throw error;
+  return data;
+}
+// { devices, users, students }: كم جهازاً سيصله الإشعار (ids = null ← كل الطلاب)
+export const pushStats = (ids) => rpc('teacher_push_stats', { p_user_ids: ids });
+export const pushLog = () => rpc('teacher_push_log', { p_limit: 50 });

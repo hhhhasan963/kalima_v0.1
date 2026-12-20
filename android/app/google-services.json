@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "211728984982",
+    "project_id": "kalima-rtg",
+    "storage_bucket": "kalima-rtg.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:211728984982:android:f6060abdf663c8c3100bb7",
+        "android_client_info": {
+          "package_name": "com.kalima.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDa-SPhex0IeCgwZqvaJGl052vAmg8H1O0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
