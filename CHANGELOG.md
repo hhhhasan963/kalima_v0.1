@@ -3,9 +3,9 @@
 الصيغة: `V1.00` ثم `V1.01` ثم `V1.02` ... (الأمر `npm run bump` يزيد الرقم ويحدّث `src/version.js` و`package.json`).
 الرقم يظهر في شاشة الدخول وأسفل «الملف الشخصي».
 
-## V0.44 — بناء GitHub يفعّل الإشعارات تلقائياً
-- ملفا `android-debug.yml` و`android-release.yml` يضبطان `VITE_PUSH_ENABLED=1` عند وجود `android/app/google-services.json` في المستودع، و`0` عند غيابه.
-- إضافة `android/app/google-services.json` (مشروع Firebase للتطبيق `com.kalima.app`)، فتُفعَّل الإشعارات في بناء GitHub.
+## V0.44 — تفعيل الإشعارات تلقائياً عند البناء
+- `vite.config.js` يفعّل الإشعارات الفورية إذا وُجد `android/app/google-services.json` وقت البناء، فلا يعتمد على متغير في ملفات GitHub.
+- إضافة `android/app/google-services.json` (مشروع Firebase للتطبيق `com.kalima.app`).
 
 ## V0.43 — تبويب «الإشعارات»
 **يتطلب:** تشغيل `supabase/push-v2.sql` ثم إعادة نشر `supabase functions deploy send-push`. للجدولة: `supabase secrets set CRON_SECRET=...` وتفعيل `pg_cron` و`pg_net` ثم الجزء المعلّق في آخر `push-v2.sql`.
