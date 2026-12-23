@@ -36,6 +36,12 @@ function SideHeader() {
             <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
           </button>
         )}
+        {hero?.bell && (
+          <button type="button" className="sbc sbb" aria-label="الإشعارات" onClick={hero.bell.onClick}>
+            <svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 19a2 2 0 0 0 4 0" /></svg>
+            {hero.bell.count > 0 && <i className="bdg">{hero.bell.count > 9 ? '9+' : hero.bell.count}</i>}
+          </button>
+        )}
         <button type="button" className="sbc" aria-label="الوضع المظلم" onClick={toggleTheme}>
           <Ico n={dark ? 'sun' : 'moon'} />
         </button>

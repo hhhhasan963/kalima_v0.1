@@ -22,12 +22,11 @@ const ITEMS = [
   ['home', 'الرئيسية'],
   ['teach', 'الدروس'],
   ['users', 'المستخدمون'],
-  ['notify', 'الإشعارات'],
   ['stats', 'الإحصاءات'],
   ['me', 'المزيد'],
 ];
 
-// لوحة المعلم (تُحمَّل بالطلب): شريط سفلي بست صفحات. تعيد استعمال شاشات الدروس والرفع والتعديل والإحصاءات الموجودة.
+// لوحة المعلم (تُحمَّل بالطلب): شريط سفلي بخمس صفحات (الإشعارات تُفتح من الجرس في الرئيسية). تعيد استعمال شاشات الدروس والرفع والتعديل والإحصاءات الموجودة.
 //   v = home · teach · users · notify · stats · me · upload · edit/<id> · stats/<id> (درس) · student/<id>
 export default function TeacherApp() {
   const { S, patch } = useStore();
@@ -92,7 +91,7 @@ export default function TeacherApp() {
   useBackButton(handleBack, () => toastRef.current('اضغط رجوع مرة أخرى للإغلاق'));
 
   const selected =
-    v === 'teach' || v === 'upload' || editId ? 'teach' : v === 'users' || studentId ? 'users' : v === 'notify' ? 'notify' : v === 'stats' || statsId ? 'stats' : v === 'me' ? 'me' : 'home';
+    v === 'teach' || v === 'upload' || editId ? 'teach' : v === 'users' || studentId ? 'users' : v === 'notify' ? 'home' : v === 'stats' || statsId ? 'stats' : v === 'me' ? 'me' : 'home';
 
   return (
     <UiContext.Provider value={ui}>

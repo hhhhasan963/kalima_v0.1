@@ -68,3 +68,5 @@ body[data-v=notify] #nfv,body[data-v=thome] #thm,body[data-v=users] #usv,body[da
 .nf-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--mut)}
 .nf-st{padding:2px 8px;border-radius:999px;background:#1f8a5b22;color:#1f8a5b;font-weight:600}
 .nf-st.scheduled{background:#f2c94c33;color:#8a6d00}.nf-st.failed{background:#b3261e22;color:#b3261e}.nf-st.cancelled,.nf-st.sending{background:#8882;color:var(--mut)}
+
+.stc-wk{white-space:normal;overflow-wrap:anywhere;text-align:start}

@@ -3,6 +3,7 @@ import Hero, { HeroText, UiContext } from '../components/Hero.jsx';
 import { cancelPush, pushLog, pushStats, sendPush } from '../lib/notify.js';
 import { listUsers } from '../lib/usersApi.js';
 import { userName } from '../lib/usersView.js';
+import { CATS, catOf } from '../lib/pushCats.js';
 
 const fmt = (iso) => new Date(iso).toLocaleString('ar-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' });
 // قيمة حقل datetime-local بتوقيت الجهاز
@@ -21,6 +22,8 @@ export default function NotifyView({ preset, onUsed }) {
   const [users, setUsers] = useState([]);
   const [log, setLog] = useState(null);
   const [logErr, setLogErr] = useState('');
+  const [cat, setCat] = useState('announce');
+  const [logCat, setLogCat] = useState('all');
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [all, setAll] = useState(true);
@@ -69,15 +72,15 @@ export default function NotifyView({ preset, onUsed }) {
     if (!all && !picked.length) return setStats({ devices: 0, users: 0, students: 0 });
     let dead = false;
     const t = setTimeout(() => {
-      pushStats(all ? null : picked)
-        .then((s) => !dead && setStats(s))
+      pushStats(all ? null : picked, cat)
+        .then((s) => !dead && setStats(s && typeof s.devices === 'number' ? s : null))
         .catch(() => !dead && setStats(null));
     }, 400);
     return () => {
       dead = true;
       clearTimeout(t);
     };
-  }, [active, key]);
+  }, [active, key, cat]);
 
   const when = later ? new Date(at) : null;
   const badTime = later && !(when.getTime() > Date.now() + 60_000);
@@ -90,7 +93,7 @@ export default function NotifyView({ preset, onUsed }) {
     setBusy(true);
     setMsg('');
     try {
-      const r = await sendPush({ title: title.trim(), body: body.trim(), userIds: all ? null : picked, scheduledFor: when ? when.toISOString() : undefined });
+      const r = await sendPush({ title: title.trim(), body: body.trim(), userIds: all ? null : picked, category: cat, scheduledFor: when ? when.toISOString() : undefined });
       if (r.scheduled) setMsg('تمت الجدولة. يُرسل في الموعد تلقائياً.');
       else setMsg(r.total ? `أُرسل إلى ${r.sent} من ${r.total} جهازاً.` : 'لا يوجد جهاز مسجّل للإشعارات بين المستلمين.');
       setTitle('');
@@ -118,6 +121,14 @@ export default function NotifyView({ preset, onUsed }) {
       </Hero>
 
       <div className="card nf-form">
+        <div className="nbx-chips" role="radiogroup" aria-label="تصنيف الإشعار">
+          {CATS.map((c) => (
+            <button key={c.id} type="button" role="radio" aria-checked={cat === c.id} aria-selected={cat === c.id} onClick={() => setCat(c.id)}>
+              {c.emoji} {c.label}
+            </button>
+          ))}
+        </div>
+        <small className="nbx-h">{catOf(cat).hint}{cat === 'urgent' ? '' : '. من كتم هذا التصنيف من الطلاب لا يصله.'}</small>
         <input placeholder="العنوان" maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)} aria-label="العنوان" />
         <textarea placeholder="نص الإشعار" rows={3} maxLength={200} value={body} onChange={(e) => setBody(e.target.value)} aria-label="نص الإشعار" />
         <label><input type="radio" checked={all} onChange={() => setAll(true)} /> جميع الطلاب</label>
@@ -152,15 +163,22 @@ export default function NotifyView({ preset, onUsed }) {
       </div>
 
       <h3 className="stc-h">سجل الإشعارات</h3>
+      <div className="nbx-chips" role="tablist" aria-label="فلترة السجل">
+        <button type="button" role="tab" aria-selected={logCat === 'all'} onClick={() => setLogCat('all')}>الكل</button>
+        {CATS.map((c) => (
+          <button key={c.id} type="button" role="tab" aria-selected={logCat === c.id} onClick={() => setLogCat(c.id)}>{c.emoji} {c.label}</button>
+        ))}
+      </div>
       {logErr && <div className="card stc-err">{logErr}</div>}
       {!logErr && !log && <div className="card">جارٍ التحميل…</div>}
       {log && log.length === 0 && <div className="card">لا يوجد إشعارات مُرسلة بعد.</div>}
       <div className="nf-log">
-        {(log || []).map((n) => (
+        {(log || []).filter((n) => logCat === 'all' || n.category === logCat).map((n) => (
           <div key={n.id} className="card nf-item">
             <b>{n.title}</b>
             <p>{n.body}</p>
             <div className="nf-meta">
+              <span>{catOf(n.category).emoji} {catOf(n.category).label}</span>
               <span className={'nf-st ' + n.status}>{STATUS[n.status] || n.status}</span>
               <span>{n.status === 'scheduled' ? 'يُرسل ' + fmt(n.scheduled_for) : fmt(n.sent_at || n.created_at)}</span>
               {n.status === 'sent' && <span>وصل إلى {n.sent} من {n.total} جهازاً</span>}

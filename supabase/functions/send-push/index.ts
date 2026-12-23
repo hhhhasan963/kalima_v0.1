@@ -35,18 +35,26 @@ async function accessToken(sa: { client_email: string; private_key: string }) {
 }
 
 type Db = ReturnType<typeof createClient>;
-type Msg = { id: string; title: string; body: string; user_ids: string[] | null };
+type Msg = { id: string; title: string; body: string; category: string; user_ids: string[] | null };
+const CATS = ['announce', 'reminder', 'lessons', 'cheer', 'urgent'];
 
 // يرسل إلى أجهزة المستلمين ويُرجع {sent,total}. المستلمون يُحسبون لحظة الإرسال (لا لحظة الجدولة).
 async function deliver(db: Db, m: Msg) {
   const { data: staff } = await db.from('teachers').select('user_id');
   const skip = new Set((staff || []).map((t: { user_id: string }) => t.user_id));
   const wanted = m.user_ids ? new Set(m.user_ids) : null;
+  // من كتم هذا التصنيف لا يصله (العاجل لا يُكتم)
+  const muted = new Set<string>();
+  if (m.category !== 'urgent') {
+    const { data: mu } = await db.from('push_prefs').select('user_id').contains('muted', [m.category]);
+    (mu || []).forEach((r: { user_id: string }) => muted.add(r.user_id));
+  }
   const tokens: string[] = [];
   for (let from = 0; ; from += 1000) {
     const { data, error } = await db.from('push_tokens').select('token,user_id').order('token').range(from, from + 999);
     if (error) throw error;
     data.forEach((r: { token: string; user_id: string }) => {
+      if (muted.has(r.user_id)) return;
       if (wanted ? wanted.has(r.user_id) : !skip.has(r.user_id)) tokens.push(r.token);
     });
     if (data.length < 1000) break;
@@ -62,7 +70,15 @@ async function deliver(db: Db, m: Msg) {
         const res = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
           method: 'POST',
           headers: { Authorization: `Bearer ${bearer}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: { token, notification: { title: m.title, body: m.body }, android: { priority: 'high' } } }),
+          body: JSON.stringify({
+            message: {
+              token,
+              notification: { title: m.title, body: m.body },
+              data: { category: m.category, id: m.id },
+              // قناة أندرويد لكل تصنيف (تُنشأ في التطبيق؛ إن لم توجد يستعمل النظام القناة الافتراضية)
+              android: { priority: 'high', notification: { channel_id: 'kalima_' + m.category } },
+            },
+          }),
         });
         if (res.ok) sent++;
         else if (res.status === 404) await db.from('push_tokens').delete().eq('token', token); // تطبيق محذوف
@@ -118,6 +134,8 @@ Deno.serve(async (req) => {
     }
 
     const { title, body, userIds, scheduledFor } = input;
+    const category = input.category ?? 'announce';
+    if (!CATS.includes(category)) return reply({ error: 'bad category' }, 400);
     if (typeof title !== 'string' || typeof body !== 'string' || !title || !body || title.length > 60 || body.length > 200)
       return reply({ error: 'bad request' }, 400);
     if (userIds !== null && !(Array.isArray(userIds) && userIds.length && userIds.length <= 5000)) return reply({ error: 'bad request' }, 400);
@@ -128,7 +146,7 @@ Deno.serve(async (req) => {
       if (!(at > now + 30_000) || at > now + 90 * 864e5) return reply({ error: 'bad time' }, 400);
       const { data, error } = await db
         .from('push_log')
-        .insert({ title, body, user_ids: userIds, status: 'scheduled', scheduled_for: new Date(at).toISOString(), created_by: auth.user.id })
+        .insert({ title, body, category, user_ids: userIds, status: 'scheduled', scheduled_for: new Date(at).toISOString(), created_by: auth.user.id })
         .select('id')
         .single();
       if (error) throw error;
@@ -138,11 +156,11 @@ Deno.serve(async (req) => {
     // إرسال فوري
     const { data: row, error } = await db
       .from('push_log')
-      .insert({ title, body, user_ids: userIds, status: 'sending', created_by: auth.user.id })
+      .insert({ title, body, category, user_ids: userIds, status: 'sending', created_by: auth.user.id })
       .select('id')
       .single();
     if (error) throw error;
-    return reply(await run(db, { id: row.id, title, body, user_ids: userIds }));
+    return reply(await run(db, { id: row.id, title, body, category, user_ids: userIds }));
   } catch (e) {
     console.error(e);
     return reply({ error: 'server error' }, 500);

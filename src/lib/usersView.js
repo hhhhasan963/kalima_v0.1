@@ -127,6 +127,26 @@ const LESSON_COLUMNS = [
 export const usersCsv = (list) => toCsv(USER_COLUMNS, list);
 export const studentCsv = (lessons) => toCsv(LESSON_COLUMNS, lessons);
 
+// أضعف الأسئلة والكلمات لطالب (teacher_student_weak): لا يظهر إلا ما رآه الطالب مرتين فأكثر وأخطأ فيه
+const WEAK_COLUMNS = [
+  { title: 'النوع', get: (w) => (w.kind === 'word' ? 'كلمة' : 'سؤال') },
+  { title: 'الدرس', get: (w) => w.label },
+  { title: 'النص', get: (w) => w.text },
+  { title: 'المعنى', get: (w) => w.meaning },
+  { title: 'مرات الظهور', get: (w) => w.seen },
+  { title: 'الأخطاء', get: (w) => w.wrong },
+  { title: 'نسبة الخطأ %', get: (w) => w.pct },
+  { title: 'آخر ظهور', get: (w) => day(w.lastAt) },
+];
+export const weakCsv = (rows) => toCsv(WEAK_COLUMNS, rows);
+
+export function weakError(e) {
+  const msg = (e && e.message) || '';
+  if (e && (e.code === '42883' || e.code === 'PGRST202' || /could not find the function/i.test(msg)))
+    return 'تقرير الأضعف غير موجود في القاعدة بعد. شغّل ملف supabase/teacher-weak.sql مرة واحدة.';
+  return usersError(e);
+}
+
 // اسم ملف التصدير: kalima-<الاسم>-2026-12-20.csv (بدون الرموز غير المسموحة في أسماء الملفات)
 export const csvName = (label, date = new Date()) =>
   `kalima-${String(label).replace(/[\\/:*?"<>|\s]+/g, '-').replace(/^-+|-+$/g, '') || 'export'}-${date.toISOString().slice(0, 10)}.csv`;

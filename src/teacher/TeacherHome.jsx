@@ -47,7 +47,7 @@ export default function TeacherHome() {
 
   return (
     <div id="thm" className="vw">
-      <Hero title="لوحة المعلم" sig="thome">
+      <Hero title="لوحة المعلم" sig="thome" bell={{ count: 0, onClick: () => go('notify') }}>
         <HeroText badge="وضع المعلم" title={name ? 'مرحباً، ' + name : 'مرحباً، معلّمنا'} sub="الدروس والطلاب والإحصاءات" />
       </Hero>
 

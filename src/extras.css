@@ -290,3 +290,31 @@ body.sbm #sbh .sbtt{display:none}
 #sbh{margin-bottom:2px}
 #sbtabs:not(:empty){padding-bottom:3px;margin-bottom:1px}
 }
+
+/* ===== جرس الإشعارات وصندوق الطالب ===== */
+body[data-v=inbox] #inb{display:block}
+.hero2 .hr{display:flex;align-items:center;gap:6px;flex:none}
+.chip.bel{position:relative}
+.bdg{position:absolute;top:-3px;inset-inline-start:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#d93025;color:#fff;font:700 11px/18px var(--font,inherit);text-align:center;font-style:normal;box-sizing:border-box}
+#bn #sbh .sbb{position:relative}
+.pfn{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0;text-align:start;cursor:pointer;position:relative}
+.pfn b{flex:1}
+.pfn .bdg{position:static}
+.nbx-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.nbx-chips::-webkit-scrollbar{display:none}
+.nbx-chips button{flex:none;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px/1.3 inherit;font-family:inherit;cursor:pointer}
+.nbx-chips button[aria-selected=true],.nbx-chips button[aria-checked=true]{background:var(--board);border-color:var(--board);color:#fff}
+.nbx-list{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.nbx-item,.nbx-last{display:flex;gap:12px;align-items:flex-start;border-inline-start:4px solid var(--c,#1c8fd6)}
+.nbx-item.new{background:color-mix(in srgb,var(--c) 8%,var(--card))}
+.nbx-last{align-items:center}
+.nbx-e{font-size:24px;line-height:1;flex:none}
+.nbx-t{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.nbx-t b{font-size:15px}
+.nbx-t span{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.nbx-last .nbx-t span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.nbx-t small{color:var(--mut);font-size:12px;display:flex;gap:4px;align-items:center}
+.nbx-cat{color:var(--c);font-weight:700}
+.nbx-dot{width:8px;height:8px;border-radius:50%;background:#d93025;display:inline-block;margin-inline-start:4px}
+.nbx-h{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.nbx-last .btn{flex:none}

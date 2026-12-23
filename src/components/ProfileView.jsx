@@ -8,7 +8,9 @@ import { useFx } from '../hooks/useFx.jsx';
 import { useSpeech } from '../hooks/useSpeech.jsx';
 import { Stats } from './Home.jsx';
 import { APP_VERSION } from '../version.js';
-import Hero, { HeroText } from './Hero.jsx';
+import { useContext } from 'react';
+import Hero, { HeroText, UiContext } from './Hero.jsx';
+import { useInbox } from '../lib/inbox.js';
 import { Ico } from './Icons.jsx';
 
 const SYNC_TEXT = {
@@ -23,6 +25,8 @@ const SYNC_TEXT = {
 export default function ProfileView() {
   const { S, patch, resetAll, saved, sync, cloud, flush } = useStore();
   const { user, offline, signOut, guest, leaveGuest, preview } = useAuth();
+  const { go } = useContext(UiContext);
+  const { unread } = useInbox();
   const { exitPreview } = useMode();
   const [leaving, setLeaving] = useState(false);
   const fx = useFx();
@@ -108,6 +112,14 @@ export default function ProfileView() {
         </div>
       </div>
       <Stats />
+      {user && !guest && !preview && (
+        <button type="button" className="card pfn" id="pfn" onClick={() => go('inbox')}>
+          <span aria-hidden="true">🔔</span>
+          <b>الإشعارات</b>
+          {unread > 0 && <i className="bdg">{unread > 9 ? '9+' : unread}</i>}
+          <span className="go">عرض ›</span>
+        </button>
+      )}
       <p className="sec">الإعدادات</p>
       <div className="card">
         <label className="sw">

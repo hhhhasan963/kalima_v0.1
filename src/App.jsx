@@ -1,3 +1,6 @@
+import InboxView from './components/InboxView.jsx';
+import { startInbox, stopInbox } from './lib/inbox.js';
+import { ensureChannels } from './lib/notify.js';
 import { createPortal } from 'react-dom';
 import { useTabsSlot, useWideLayout } from './lib/heroBus.js';
 import { registerPush, scheduleReminders } from './lib/notify.js';
@@ -64,7 +67,7 @@ function ProgressBar() {
 function Shell() {
   const { S, patch, dueList, saved, sync } = useStore();
   const { lessons, books, grade, ready } = useLessons();
-  const { leaveGuest, preview, user } = useAuth();
+  const { leaveGuest, preview, user, guest } = useAuth();
   const [lockOpen, setLockOpen] = useState(false);
   const [soonOpen, setSoonOpen] = useState(false);
   const { addXP, bigToast, toast } = useFx();
@@ -275,6 +278,20 @@ function Shell() {
     if (!preview && user?.id) registerPush().catch(() => {});
   }, [user?.id, preview]);
 
+  // صندوق الإشعارات: يبدأ لمن له حساب، وقنوات أندرويد، وفتح الصندوق عند الضغط على إشعار
+  useEffect(() => {
+    ensureChannels().catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (user?.id && !guest && !preview) startInbox(user.id);
+    else stopInbox();
+  }, [user?.id, guest, preview]);
+  useEffect(() => {
+    const open = () => user?.id && !guest && !preview && go('inbox');
+    window.addEventListener('kalima:open-inbox', open);
+    return () => window.removeEventListener('kalima:open-inbox', open);
+  });
+
   // تنبيه لحظة بلوغ الهدف اليومي
   const reached = useRef({ d: S.d, st: S.st });
   useEffect(() => {
@@ -373,6 +390,7 @@ function Shell() {
         <WordsView onReview={openReview} onStart={resume} />
         <AchievementsView />
         <ProfileView />
+        <InboxView />
 
         <Hero tag="header" title={shortT(L.t, L.label)} sig={L.id}>
           <HeroText
@@ -412,7 +430,7 @@ function Shell() {
       <ProgressBar />
 
       <BottomNav
-        selected={isLesson ? 'lesson' : isBook ? 'home' : v}
+        selected={isLesson ? 'lesson' : isBook || v === 'inbox' ? 'home' : v}
         onGo={(k) => {
           if (!canLeave()) return;
           if (k === 'lesson') resume();

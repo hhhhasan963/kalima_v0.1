@@ -1,9 +1,9 @@
 import { useContext, useEffect, useState } from 'react';
 import Hero, { HeroText, UiContext } from '../components/Hero.jsx';
-import { studentOverview } from '../lib/usersApi.js';
+import { studentOverview, studentWeak } from '../lib/usersApi.js';
 import { levelOf } from '../lib/statsView.js';
 import { saveTextFile } from '../lib/saveFile.js';
-import { ago, csvName, studentCsv, userName, usersError } from '../lib/usersView.js';
+import { ago, csvName, studentCsv, userName, usersError, weakCsv, weakError } from '../lib/usersView.js';
 
 const Box = ({ label, value, c }) => (
   <div className="stc-box" style={{ '--c': c }}>
@@ -17,6 +17,7 @@ export default function StudentView({ id }) {
   const { v } = useContext(UiContext);
   const active = v === 'student/' + id;
   const [st, setSt] = useState({ id: '', data: null, error: '' });
+  const [wk, setWk] = useState({ id: '', rows: null, error: '' });
 
   useEffect(() => {
     if (!active) return;
@@ -24,6 +25,10 @@ export default function StudentView({ id }) {
     studentOverview(id)
       .then((data) => alive && setSt({ id, data, error: '' }))
       .catch((e) => alive && setSt({ id, data: null, error: usersError(e) }));
+    // تقرير الأضعف مستقل: إن لم تُشغَّل دالته بعد يبقى باقي التقرير يعمل
+    studentWeak(id, 15)
+      .then((rows) => alive && setWk({ id, rows, error: '' }))
+      .catch((e) => alive && setWk({ id, rows: null, error: weakError(e) }));
     return () => {
       alive = false;
     };
@@ -33,6 +38,7 @@ export default function StudentView({ id }) {
   const d = ready ? st.data : null;
   const u = d && d.user;
   const title = u ? userName(u) : '…';
+  const weak = wk.id === id ? wk : null;
   const attempts = d ? d.lessons.reduce((a, l) => a + l.attempts, 0) : 0;
 
   return (
@@ -66,6 +72,31 @@ export default function StudentView({ id }) {
               <span className={'stc-pill ' + levelOf(100 - l.avg)}>{l.avg}%</span>
             </div>
           ))}
+          <b className="stc-h out">أضعف الأسئلة والكلمات</b>
+          {!weak && <div className="card">جارٍ التحميل…</div>}
+          {weak && weak.error && <div className="card stc-err">{weak.error}</div>}
+          {weak && weak.rows && weak.rows.length === 0 && (
+            <div className="card">لا توجد أسئلة متكررة الخطأ بعد. يظهر هنا ما رآه الطالب مرتين فأكثر وأخطأ فيه.</div>
+          )}
+          {weak && weak.rows && weak.rows.length > 0 && (
+            <>
+              <button type="button" className="btn usr-exp" onClick={() => saveTextFile(csvName(title + '-أضعف'), weakCsv(weak.rows), 'text/csv;charset=utf-8').catch(() => {})}>
+                تصدير أضعف الأسئلة CSV
+              </button>
+              {weak.rows.map((w) => (
+                <div key={w.lessonId + w.gid} className="card stc-row">
+                  <span className="stc-t">
+                    <b dir="ltr" className="stc-wk">{w.text || w.gid}</b>
+                    {w.meaning && <small>{w.meaning}</small>}
+                    <small>
+                      {w.kind === 'word' ? 'كلمة' : 'سؤال'} · <span dir="ltr">{w.label}</span> · أخطأ {w.wrong} من {w.seen} · آخر ظهور {ago(w.lastAt)}
+                    </small>
+                  </span>
+                  <span className={'stc-pill ' + levelOf(w.pct)}>{w.pct}%</span>
+                </div>
+              ))}
+            </>
+          )}
           {d.recent.length > 0 && (
             <>
               <b className="stc-h out">آخر المحاولات</b>

@@ -4,7 +4,12 @@ import { useLessons } from '../hooks/useLessons.jsx';
 import { useStore } from '../hooks/useStore.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useFx } from '../hooks/useFx.jsx';
-import Hero from './Hero.jsx';
+import { useContext } from 'react';
+import Hero, { UiContext } from './Hero.jsx';
+import { useInbox } from '../lib/inbox.js';
+import { latestUnread } from '../lib/inboxView.js';
+import { catOf } from '../lib/pushCats.js';
+import { ago } from '../lib/usersView.js';
 import { canEnterGrade } from '../lib/lessonsApi.js';
 import { gradeNumberOf, subjectLabel } from '../lib/lessonFile.js';
 import { ICON_PATHS, Ico } from './Icons.jsx';
@@ -26,9 +31,18 @@ export function Stats() {
   );
 }
 
+// يرى الإشعارات من له حساب فقط (لا الزائر ولا معاينة المعلم)
+function useInboxAccess() {
+  const { user, guest, preview } = useAuth();
+  return !!user && !guest && !preview;
+}
+
 function HomeHero() {
+  const access = useInboxAccess();
+  const { go } = useContext(UiContext);
+  const { unread } = useInbox();
   return (
-    <Hero back={false} title={APP}>
+    <Hero back={false} title={APP} bell={access ? { count: unread, onClick: () => go('inbox') } : null}>
       <div className="hh">
         <div className="logo">
           <img src={logo} alt="كلمة" />
@@ -69,6 +83,27 @@ function GuestBar() {
         <span className="mu">الدرس الأول مفتوح لك. أنشئ حساباً مجانياً لفتح بقية الدروس وحفظ تقدّمك.</span>
       </div>
       <button className="btn p" onClick={leaveGuest}>إنشاء حساب</button>
+    </div>
+  );
+}
+
+// آخر إشعار غير مقروء مع «عرض الكل» (يظهر فقط إن وُجد غير مقروء)
+function LatestNotice() {
+  const access = useInboxAccess();
+  const { go } = useContext(UiContext);
+  const { items, unread } = useInbox();
+  const n = latestUnread(items);
+  if (!access || !unread || !n) return null;
+  const c = catOf(n.category);
+  return (
+    <div className="card nbx-last" style={{ '--c': c.color }}>
+      <span className="nbx-e" aria-hidden="true">{c.emoji}</span>
+      <div className="nbx-t">
+        <small>{c.label} · {ago(n.at)}{unread > 1 ? ` · +${unread - 1} أخرى` : ''}</small>
+        <b>{n.title}</b>
+        <span>{n.body}</span>
+      </div>
+      <button type="button" className="btn p" onClick={() => go('inbox')}>عرض الكل</button>
     </div>
   );
 }
@@ -132,6 +167,7 @@ export default function Home({ onBook, onReview, onResume }) {
     <div id="home">
       <HomeHero />
       <Greeting />
+      <LatestNotice />
       <Stats />
       <WeekStreak />
       <GuestBar />

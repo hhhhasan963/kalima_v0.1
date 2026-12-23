@@ -42,7 +42,8 @@ const BAR_LOGO = 44; // حجم الشعار في الشريط المصغّر
 
 // بطاقة علوية «عائمة» (هامش 12px وزوايا مدوّرة) تتحوّل مع التمرير إلى شريط بعرض الشاشة وارتفاع 52px مثبّت أعلى الصفحة،
 // والعنوان نفسه ينتقل من مكانه الكبير إلى الشريط (منقول من نسخة PWA).
-export default function Hero({ tag: Tag = 'div', back = true, title, sig = '', children }) {
+// bell = { count, onClick }: جرس الإشعارات في شريط الهيرو (الرئيسية فقط)
+export default function Hero({ tag: Tag = 'div', back = true, title, sig = '', bell = null, children }) {
   const ref = useRef(null);
   const htText = useRef(null);
   const HH = useRef(0); // الارتفاع الكامل
@@ -53,6 +54,8 @@ export default function Hero({ tag: Tag = 'div', back = true, title, sig = '', c
   const { goBack, dark, toggleTheme, v, nav } = useContext(UiContext);
   const titleRef = useRef(title);
   const backRef = useRef(back);
+  const bellRef = useRef(bell);
+  bellRef.current = bell;
   titleRef.current = title;
   backRef.current = back;
   // الهيرو يغادر الصفحة: نفرّغ حالة الشريط الجانبي
@@ -81,7 +84,7 @@ export default function Hero({ tag: Tag = 'div', back = true, title, sig = '', c
       if (!h.offsetParent) return;
       const r = h.getBoundingClientRect();
       const out = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
-      setHeroState({ title: titleRef.current, back: backRef.current, p: Math.min(1, out * 2.5) });
+      setHeroState({ title: titleRef.current, back: backRef.current, bell: bellRef.current, p: Math.min(1, out * 2.5) });
       return;
     }
     if (!h || HH.current < 80 || !h.offsetParent) return;
@@ -193,7 +196,7 @@ export default function Hero({ tag: Tag = 'div', back = true, title, sig = '', c
 
   useEffect(() => {
     if (ref.current && isWideLayout()) upd();
-  }, [title, back, upd]);
+  }, [title, back, bell?.count, upd]);
 
   // إعادة القياس عند تغيّر الصفحة أو المحتوى
   useEffect(() => {
@@ -229,9 +232,17 @@ export default function Hero({ tag: Tag = 'div', back = true, title, sig = '', c
         <span className="ht" aria-label={title}>
           <span ref={htText} />
         </span>
-        <button className="chip thm" aria-label="الوضع المظلم" onClick={toggleTheme}>
-          <Ico n={dark ? 'sun' : 'moon'} />
-        </button>
+        <span className="hr">
+          {bell && (
+            <button className="chip bel" aria-label={bell.count ? `الإشعارات (${bell.count} غير مقروء)` : 'الإشعارات'} onClick={bell.onClick}>
+              <svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 19a2 2 0 0 0 4 0" /></svg>
+              {bell.count > 0 && <i className="bdg">{bell.count > 9 ? '9+' : bell.count}</i>}
+            </button>
+          )}
+          <button className="chip thm" aria-label="الوضع المظلم" onClick={toggleTheme}>
+            <Ico n={dark ? 'sun' : 'moon'} />
+          </button>
+        </span>
       </div>
       <div className="hbody">{children}</div>
       {!back && (
