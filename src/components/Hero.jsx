@@ -234,7 +234,7 @@ export default function Hero({ tag: Tag = 'div', back = true, title, sig = '', b
         </span>
         <span className="hr">
           {bell && (
-            <button className="chip bel" aria-label={bell.count ? `الإشعارات (${bell.count} غير مقروء)` : 'الإشعارات'} onClick={bell.onClick}>
+            <button className={'chip bel ' + (dark ? 'sun' : 'moon')} aria-label={bell.count ? `الإشعارات (${bell.count} غير مقروء)` : 'الإشعارات'} onClick={bell.onClick}>
               <svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 19a2 2 0 0 0 4 0" /></svg>
               {bell.count > 0 && <i className="bdg">{bell.count > 9 ? '9+' : bell.count}</i>}
             </button>

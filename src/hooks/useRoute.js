@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 // مسارات الطالب: home · words · ach · me · inbox · book/<id> · lesson/<id>
 // مسارات المعلم: home (لوحة المعلم) · teach (الدروس) · users · notify · stats · me · upload · edit/<id> · stats/<id> (درس) · student/<id>
-const BASE = ['words', 'ach', 'me', 'inbox', 'teach', 'upload', 'stats', 'users', 'notify'];
+const BASE = ['words', 'ach', 'me', 'inbox', 'notifset', 'teach', 'upload', 'stats', 'users', 'notify'];
 const isValid = (h) => BASE.includes(h) || /^(lesson|book|edit|stats|student)\/[\w.-]+$/.test(h);
 const read = () => location.hash.slice(1);
 const cur = () => (isValid(read()) ? read() : 'home');

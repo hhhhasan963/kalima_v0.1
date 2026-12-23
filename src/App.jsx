@@ -1,4 +1,5 @@
 import InboxView from './components/InboxView.jsx';
+import NotifSettingsView from './components/NotifSettingsView.jsx';
 import { startInbox, stopInbox } from './lib/inbox.js';
 import { ensureChannels } from './lib/notify.js';
 import { createPortal } from 'react-dom';
@@ -391,6 +392,7 @@ function Shell() {
         <AchievementsView />
         <ProfileView />
         <InboxView />
+        <NotifSettingsView />
 
         <Hero tag="header" title={shortT(L.t, L.label)} sig={L.id}>
           <HeroText
@@ -430,7 +432,7 @@ function Shell() {
       <ProgressBar />
 
       <BottomNav
-        selected={isLesson ? 'lesson' : isBook || v === 'inbox' ? 'home' : v}
+        selected={isLesson ? 'lesson' : isBook || v === 'inbox' || v === 'notifset' ? 'home' : v}
         onGo={(k) => {
           if (!canLeave()) return;
           if (k === 'lesson') resume();

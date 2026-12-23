@@ -6,7 +6,7 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import { useFx } from '../hooks/useFx.jsx';
 import { useContext } from 'react';
 import Hero, { UiContext } from './Hero.jsx';
-import { useInbox } from '../lib/inbox.js';
+import { hideNotice, useInbox, useNoticeHidden } from '../lib/inbox.js';
 import { latestUnread } from '../lib/inboxView.js';
 import { catOf } from '../lib/pushCats.js';
 import { ago } from '../lib/usersView.js';
@@ -87,23 +87,29 @@ function GuestBar() {
   );
 }
 
-// آخر إشعار غير مقروء مع «عرض الكل» (يظهر فقط إن وُجد غير مقروء)
+// آخر إشعار غير مقروء مع «عرض الكل» و«إخفاء» (يظهر فقط إن وُجد غير مقروء، والإخفاء حتى فتح التطبيق من جديد)
 function LatestNotice() {
   const access = useInboxAccess();
   const { go } = useContext(UiContext);
   const { items, unread } = useInbox();
+  const hidden = useNoticeHidden();
   const n = latestUnread(items);
-  if (!access || !unread || !n) return null;
+  if (!access || hidden || !unread || !n) return null;
   const c = catOf(n.category);
   return (
     <div className="card nbx-last" style={{ '--c': c.color }}>
       <span className="nbx-e" aria-hidden="true">{c.emoji}</span>
       <div className="nbx-t">
-        <small>{c.label} · {ago(n.at)}{unread > 1 ? ` · +${unread - 1} أخرى` : ''}</small>
+        <small>{ago(n.at)}{unread > 1 ? ` · +${unread - 1} أخرى` : ''}</small>
         <b>{n.title}</b>
         <span>{n.body}</span>
       </div>
-      <button type="button" className="btn p" onClick={() => go('inbox')}>عرض الكل</button>
+      <div className="nbx-act">
+        <button type="button" className="btn" onClick={hideNotice}>إخفاء</button>
+        <button type="button" className="btn p" onClick={() => go('inbox')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 19a2 2 0 0 0 4 0" /></svg> عرض الكل
+        </button>
+      </div>
     </div>
   );
 }

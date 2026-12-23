@@ -318,3 +318,26 @@ body[data-v=inbox] #inb{display:block}
 .nbx-dot{width:8px;height:8px;border-radius:50%;background:#d93025;display:inline-block;margin-inline-start:4px}
 .nbx-h{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .nbx-last .btn{flex:none}
+
+/* ===== تحديثات صندوق الإشعارات ===== */
+body[data-v=notifset] #nst{display:block}
+/* الجرس بلون زر الشمس/القمر المجاور: أصفر في الوضع المظلم، بنفسجي في الفاتح */
+.hero2 .chip.bel.sun svg,#bn #sbh .sbb.sun svg{stroke:#f2a900}
+.hero2 .chip.bel.moon svg,#bn #sbh .sbb.moon svg{stroke:#8f86e0}
+.nbx-act{display:flex;flex-direction:column;gap:6px;flex:none}
+.nbx-act .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.nbx-act .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nbx-set{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;text-align:start;cursor:pointer}
+.nbx-set b{flex:1}
+.nbx-all{align-self:flex-start;margin:0 0 12px}
+/* مقروء مقابل غير مقروء */
+.nbx-item.new{border-inline-start-width:6px;box-shadow:0 2px 10px color-mix(in srgb,var(--c) 28%,transparent)}
+.nbx-item.new .nbx-t b{font-weight:800}
+.nbx-item.read{border-inline-start-color:#8886;background:transparent;opacity:.78}
+.nbx-item.read .nbx-t b{font-weight:600}
+.nbx-item.read .nbx-e{filter:grayscale(1);opacity:.7}
+.nbx-st{padding:1px 8px;border-radius:999px;background:#8882;color:var(--mut);font-size:11px;font-weight:700;margin-inline-start:6px}
+.nbx-st.new{background:var(--c);color:#fff}
+.nbx-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.nbx-btns .btn{padding:6px 12px;font-size:13px}
+.nbx-btns .btn.del{background:#b3261e;border-color:#b3261e;color:#fff}

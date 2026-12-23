@@ -26,6 +26,18 @@ export async function ensureChannels() {
   return channelsOk;
 }
 
+// يفتح شاشة إشعارات التطبيق في إعدادات الهاتف (الصوت والقنوات والإيقاف). يُرجع false إن تعذّر
+export async function openPhoneNotificationSettings() {
+  if (!isNativeApp) return false;
+  try {
+    const { NativeSettings, AndroidSettings } = await import('capacitor-native-settings');
+    await NativeSettings.openAndroid({ option: AndroidSettings.AppNotification });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function askReminderPermission() {
   const { LocalNotifications } = await import('@capacitor/local-notifications');
   return (await LocalNotifications.requestPermissions()).display === 'granted';

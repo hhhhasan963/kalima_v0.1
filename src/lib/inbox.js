@@ -56,6 +56,32 @@ export async function markRead(ids = null) {
   if (error) refreshInbox();
 }
 
+// حذف إشعارات من صندوق هذا الطالب فقط (لا يمسّ سجل المعلم ولا صناديق الآخرين)
+export async function deleteNotes(ids) {
+  if (!uid || !supabase || !ids.length) return;
+  const gone = new Set(ids);
+  const items = state.items.filter((n) => !gone.has(n.id));
+  set({ ...state, items, unread: unreadCount(items) });
+  const { error } = await supabase.rpc('delete_my_notifications', { p_ids: ids });
+  if (error) refreshInbox();
+}
+
+// بطاقة «آخر إشعار» في الرئيسية: الإخفاء يبقى حتى يُفتح التطبيق من جديد (في الذاكرة فقط، لا يُحفظ)
+let noticeHidden = false;
+const noticeSubs = new Set();
+export const hideNotice = () => {
+  noticeHidden = true;
+  noticeSubs.forEach((f) => f());
+};
+export const useNoticeHidden = () =>
+  useSyncExternalStore(
+    (f) => {
+      noticeSubs.add(f);
+      return () => noticeSubs.delete(f);
+    },
+    () => noticeHidden
+  );
+
 export async function getMuted() {
   const { data, error } = await supabase.rpc('get_push_muted');
   if (error) throw error;

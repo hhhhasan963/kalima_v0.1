@@ -28,3 +28,8 @@ test('التصنيفات: خمسة، والعاجل وحده لا يُكتم، �
   assert.equal(channelId('urgent'), 'kalima_urgent');
   assert.equal(catOf('غير معروف').id, 'announce');
 });
+
+test('الأنواع القابلة للكتم في صفحة التحكم لا تتضمن العاجل', () => {
+  const ids = CATS.filter((c) => c.mutable).map((c) => c.id);
+  assert.deepEqual(ids, ['announce', 'reminder', 'lessons', 'cheer']);
+});
