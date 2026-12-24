@@ -3,7 +3,7 @@ body.tm{--board:#12302b}
 body.tm .hero2{background:radial-gradient(circle at 15% 0,#1e4a42 0,transparent 55%),radial-gradient(circle at 95% 100%,#173b34 0,transparent 50%),#12302b}
 
 /* إظهار صفحة المعلم الحالية (نفس نمط بقية الصفحات: .vw مخفية حتى يطابق data-v) */
-body[data-v=notify] #nfv,body[data-v=thome] #thm,body[data-v=users] #usv,body[data-v=student] #stu,body[data-v=me] #tmv{display:block}
+body[data-v=notify] #nfv,body[data-v=versions] #vrs,body[data-v=thome] #thm,body[data-v=users] #usv,body[data-v=student] #stu,body[data-v=me] #tmv{display:block}
 #tmv{max-width:760px}
 
 /* الرئيسية */
@@ -70,3 +70,12 @@ body[data-v=notify] #nfv,body[data-v=thome] #thm,body[data-v=users] #usv,body[da
 .nf-st.scheduled{background:#f2c94c33;color:#8a6d00}.nf-st.failed{background:#b3261e22;color:#b3261e}.nf-st.cancelled,.nf-st.sending{background:#8882;color:var(--mut)}
 
 .stc-wk{white-space:normal;overflow-wrap:anywhere;text-align:start}
+
+/* إدارة الإصدارات */
+#vrs{max-width:760px}
+.vrs-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.vrs-item.off{opacity:.7}
+.vrs-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vrs-notes{margin:6px 0 0;white-space:pre-wrap;color:var(--mut);font-size:13px}
+.vrs-link{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.vrs-link input{min-width:0}

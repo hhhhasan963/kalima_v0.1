@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useStore } from '../hooks/useStore.jsx';
-import Hero, { HeroText } from '../components/Hero.jsx';
+import Hero, { HeroText, UiContext } from '../components/Hero.jsx';
 import { Ico } from '../components/Icons.jsx';
 import { APP_VERSION } from '../version.js';
 import PreviewCard from './PreviewCard.jsx';
@@ -13,6 +13,7 @@ export default function TeacherMore() {
   const { user, offline, signOut } = useAuth();
   const { S, patch, flush } = useStore();
   const [leaving, setLeaving] = useState(false);
+  const { go } = useContext(UiContext);
 
   return (
     <div id="tmv" className="vw">
@@ -39,6 +40,12 @@ export default function TeacherMore() {
           </div>
         </div>
       </div>
+
+      <button type="button" className="card nbx-set" id="tvers" onClick={() => go('versions')}>
+        <span aria-hidden="true">⬆️</span>
+        <b>إدارة الإصدارات</b>
+        <span className="go">فتح ›</span>
+      </button>
 
       <div className="card acct">
         <div>

@@ -1,3 +1,4 @@
+import { isUpdateBlocked } from '../lib/update.js';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
 import { useFx } from '../hooks/useFx.jsx';
@@ -14,6 +15,7 @@ import LessonEditor from '../components/LessonEditor.jsx';
 import TeacherHome from './TeacherHome.jsx';
 import UsersView from './UsersView.jsx';
 import NotifyView from './NotifyView.jsx';
+import VersionsView from './VersionsView.jsx';
 import StudentView from './StudentView.jsx';
 import TeacherMore from './TeacherMore.jsx';
 import './teacher.css';
@@ -83,6 +85,7 @@ export default function TeacherApp() {
   };
 
   const handleBack = () => {
+    if (isUpdateBlocked()) return true;
     if (v === 'home') return false;
     ui.goBack();
     return true;
@@ -91,7 +94,7 @@ export default function TeacherApp() {
   useBackButton(handleBack, () => toastRef.current('اضغط رجوع مرة أخرى للإغلاق'));
 
   const selected =
-    v === 'teach' || v === 'upload' || editId ? 'teach' : v === 'users' || studentId ? 'users' : v === 'notify' ? 'home' : v === 'stats' || statsId ? 'stats' : v === 'me' ? 'me' : 'home';
+    v === 'teach' || v === 'upload' || editId ? 'teach' : v === 'users' || studentId ? 'users' : v === 'notify' ? 'home' : v === 'stats' || statsId ? 'stats' : v === 'me' || v === 'versions' ? 'me' : 'home';
 
   return (
     <UiContext.Provider value={ui}>
@@ -103,6 +106,7 @@ export default function TeacherApp() {
         {(visited('stats') || statsId) && <StatsView lessonId={statsId} />}
         {visited('upload') && <UploadLessonView />}
         {visited('me') && <TeacherMore />}
+        {visited('versions') && <VersionsView />}
         {editId && <LessonEditor key={editId} id={editId} />}
         {studentId && <StudentView key={studentId} id={studentId} />}
       </div>

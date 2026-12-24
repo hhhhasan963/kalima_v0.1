@@ -1,3 +1,4 @@
+import { isUpdateBlocked } from './lib/update.js';
 import InboxView from './components/InboxView.jsx';
 import NotifSettingsView from './components/NotifSettingsView.jsx';
 import { startInbox, stopInbox } from './lib/inbox.js';
@@ -346,6 +347,7 @@ function Shell() {
 
   // السحب من الحافة اليمنى = رجوع (داخل التمرين/المراجعة يمرّ عبر حارس الرجوع نفسه)
   const handleBack = () => {
+    if (isUpdateBlocked()) return true; // شاشة «يلزم التحديث» لا يتجاوزها زر الرجوع
     const g = guardRef.current;
     if (g && g.open) {
       g.back();
