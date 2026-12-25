@@ -3,12 +3,12 @@ import { Capacitor } from '@capacitor/core';
 import { supabase } from './supabase.js';
 import { dayKey } from './streak.js';
 import { CATS, channelId } from './pushCats.js';
+import { REMINDER_IDS, reminderPlan } from './reminderPlan.js';
 
 export const isNativeApp = Capacitor.isNativePlatform();
 // لا يُفعَّل إلا بعد إضافة google-services.json: استدعاء register بدونه يُغلق التطبيق
 const pushEnabled = isNativeApp && import.meta.env.VITE_PUSH_ENABLED === '1';
 
-const IDS = [1, 2, 3, 4, 5, 6, 7];
 
 // قناة إشعارات أندرويد لكل تصنيف (يتحكم الطالب بصوت كل قناة من إعدادات الهاتف). فشل الإنشاء لا يوقف شيئاً
 let channelsOk = null;
@@ -43,23 +43,30 @@ export async function askReminderPermission() {
   return (await LocalNotifications.requestPermissions()).display === 'granted';
 }
 
-// يجدول تذكيرات الأيام السبعة القادمة، ويتخطى اليوم إن تحقق هدفه. يُعاد عند كل تغيير
+const ids = () => REMINDER_IDS.map((id) => ({ id }));
+
+// يجدول التذكيرات (أسبوع ثم تباعد)، ويتخطى اليوم إن تحقق هدفه. يُعاد عند كل تغيير
 export async function scheduleReminders({ on, time, doneToday }) {
   if (!isNativeApp) return;
   const { LocalNotifications } = await import('@capacitor/local-notifications');
-  await LocalNotifications.cancel({ notifications: IDS.map((id) => ({ id })) });
+  await LocalNotifications.cancel({ notifications: ids() });
   const channel = (await ensureChannels()) ? { channelId: channelId('reminder') } : {};
   if (!on || (await LocalNotifications.checkPermissions()).display !== 'granted') return;
-  const [h, m] = (time || '19:00').split(':').map(Number);
-  const notifications = [];
-  for (let i = 0; i < IDS.length; i++) {
-    const at = new Date();
-    at.setDate(at.getDate() + i);
-    at.setHours(h, m, 0, 0);
-    if (at <= new Date() || (doneToday && dayKey(at.getTime()) === dayKey())) continue;
-    notifications.push({ id: IDS[i], title: 'كلمة 🔥', body: 'لم تحقق هدف اليوم بعد. دقائق قليلة تحافظ على سلسلتك!', schedule: { at, allowWhileIdle: true }, ...channel });
-  }
+  const notifications = reminderPlan({ time, doneToday }).map((r) => ({
+    id: r.id,
+    title: r.late ? 'اشتقنا لك 👋' : 'كلمة 🔥',
+    body: r.late ? 'درس قصير يكفي للعودة. نحن بانتظارك!' : 'لم تحقق هدف اليوم بعد. دقائق قليلة تحافظ على سلسلتك!',
+    schedule: { at: r.at, allowWhileIdle: true },
+    ...channel,
+  }));
   if (notifications.length) await LocalNotifications.schedule({ notifications });
+}
+
+// عند تسجيل الخروج: لا يستمر التذكير بعد خروج صاحب الحساب
+export async function cancelReminders() {
+  if (!isNativeApp) return;
+  const { LocalNotifications } = await import('@capacitor/local-notifications');
+  await LocalNotifications.cancel({ notifications: ids() });
 }
 
 let token = null;

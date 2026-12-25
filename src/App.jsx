@@ -1,3 +1,4 @@
+import { newAchievements } from './lib/achievements.js';
 import { isUpdateBlocked } from './lib/update.js';
 import InboxView from './components/InboxView.jsx';
 import NotifSettingsView from './components/NotifSettingsView.jsx';
@@ -267,6 +268,12 @@ function Shell() {
   const following = bookLessons[bookLessons.findIndex((l) => l.id === L.id) + 1];
   const nextLesson = following && !following.locked ? following : null;
 
+  // تسجيل الإنجازات لحظة تحققها (هنا لا في صفحة الإنجازات، فتُحفظ ولو لم يفتحها الطالب)
+  useEffect(() => {
+    const add = newAchievements(S, saved);
+    if (add) patch((s) => ({ ach: { ...add, ...(s.ach || {}) } }));
+  }, [S.xp, S.st, S.bp, S.bf, S.days, saved]);
+
   // التذكير اليومي: يُعاد جدولته عند تغيّر الإعداد أو تحقق الهدف
   useEffect(() => {
     if (preview) return;
@@ -303,11 +310,15 @@ function Shell() {
     toast('🔥 حققت هدف اليوم! سلسلتك: ' + S.st, 3000);
   }, [S.d]);
 
+  // النقاط تُضاف لحظة انتهاء الجولة الأولى (onEarn)، فلا تضيع بالخروج بـ ✕ أو بالرجوع
+  const earnReview = (xp) => {
+    if (!xp) return;
+    addXP(xp);
+    patch((s) => addDaily(s, xp));
+  };
   const finishReview = (xp) => {
     setOverlay(null);
-    if (xp) addXP(xp);
-    patch((s) => addDaily(s, xp));
-    if (xp) bigToast(<><Ico n="spark" /> تمت إضافة <bdi>+{xp} XP</bdi> · مجموعك <bdi>{S.xp + xp}</bdi></>);
+    if (xp) bigToast(<><Ico n="spark" /> تمت إضافة <bdi>+{xp} XP</bdi> · مجموعك <bdi>{S.xp}</bdi></>);
     go('words');
   };
 
@@ -455,7 +466,7 @@ function Shell() {
           }}
         />
       )}
-      {overlay === 'rv' && <ReviewOverlay backTick={backTick} onClose={() => setOverlay(null)} onFinish={finishReview} />}
+      {overlay === 'rv' && <ReviewOverlay backTick={backTick} onClose={() => setOverlay(null)} onFinish={finishReview} onEarn={earnReview} />}
       {needsOb && <Onboarding />}
     </UiContext.Provider>
   );

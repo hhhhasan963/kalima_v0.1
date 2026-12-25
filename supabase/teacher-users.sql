@@ -28,11 +28,11 @@ begin
                    (u.email_confirmed_at is not null) as confirmed,
                    (tc.user_id is not null) as "isTeacher",
                    nullif(p.state->>'name', '') as name,
-                   coalesce(nullif(p.state->>'xp', '')::int, 0) as xp,
-                   coalesce(nullif(p.state->>'st', '')::int, 0) as streak,
+                   case when p.state->>'xp' ~ '^[0-9]{1,9}$' then (p.state->>'xp')::int else 0 end as xp,
+                   case when p.state->>'st' ~ '^[0-9]{1,9}$' then (p.state->>'st')::int else 0 end as streak,
                    (select count(*)::int
-                      from jsonb_each(coalesce(p.state->'bp', '{}'::jsonb)) e
-                     where (e.value #>> '{}')::numeric > 0) as "lessonsDone",
+                      from jsonb_each(case when jsonb_typeof(p.state->'bp') = 'object' then p.state->'bp' else '{}'::jsonb end) e
+                     where case when jsonb_typeof(e.value) = 'number' then (e.value #>> '{}')::numeric > 0 else false end) as "lessonsDone",
                    (select count(*)::int from public.quiz_attempts a where a.user_id = u.id and not a.retry) as attempts,
                    (select round(avg(a.correct * 100.0 / a.total))::int
                       from public.quiz_attempts a where a.user_id = u.id and not a.retry) as avg,
@@ -105,8 +105,8 @@ begin
     from (select u.id, u.email, u.created_at, u.last_sign_in_at as "lastSeen",
                  (tc.user_id is not null) as "isTeacher",
                  nullif(p.state->>'name', '') as name,
-                 coalesce(nullif(p.state->>'xp', '')::int, 0) as xp,
-                 coalesce(nullif(p.state->>'st', '')::int, 0) as streak
+                 case when p.state->>'xp' ~ '^[0-9]{1,9}$' then (p.state->>'xp')::int else 0 end as xp,
+                 case when p.state->>'st' ~ '^[0-9]{1,9}$' then (p.state->>'st')::int else 0 end as streak
             from auth.users u
             left join public.teachers tc on tc.user_id = u.id
             left join public.progress p on p.user_id = u.id

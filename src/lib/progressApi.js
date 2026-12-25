@@ -87,6 +87,12 @@ export function mergeProgress(local, remote) {
   const wd = latestOf(a.wd, b.wd);
   if (Object.keys(wa).length) out.wa = wa;
   if (Object.keys(wd).length) out.wd = wd;
+  // الإنجازات: اتحاد، والتاريخ الأقدم يبقى
+  const ach = { ...(b.ach || {}) };
+  Object.entries(a.ach || {}).forEach(([id, t]) => {
+    if (!ach[id] || t < ach[id]) ach[id] = t;
+  });
+  if (Object.keys(ach).length) out.ach = ach;
   const saved = [...new Set([...remote.saved, ...local.saved])].filter((w) => !(wd[w] > (wa[w] || 0)));
 
   const bx = {};

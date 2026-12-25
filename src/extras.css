@@ -357,3 +357,4 @@ body[data-v=notifset] #nst{display:block}
 .upd-links{display:flex;flex-direction:column;gap:8px}
 .upd-links .btn{text-align:center;text-decoration:none}
 .upd-none{color:var(--mut);font-size:14px}
+.btn.del{background:#b3261e;border-color:#b3261e;color:#fff}

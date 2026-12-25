@@ -82,6 +82,12 @@ const FILTERS = [
 export default function WordsView({ onReview, onStart }) {
   const { saved, dueList, clearWords } = useStore();
   const [filter, setFilter] = useState('all');
+  const [sure, setSure] = useState(false); // «مسح القائمة» يحتاج ضغطتين (تعود الأولى بعد 3 ثوانٍ)
+  useEffect(() => {
+    if (!sure) return;
+    const id = setTimeout(() => setSure(false), 3000);
+    return () => clearTimeout(id);
+  }, [sure]);
   const d = dueList.length;
   const counts = { all: saved.length, due: d, known: saved.length - d };
   const shown = saved.filter((k) => filter === 'all' || (filter === 'due') === dueList.includes(k));
@@ -129,7 +135,17 @@ export default function WordsView({ onReview, onStart }) {
               <p>{filter === 'due' ? 'لا توجد كلمات للمراجعة الآن. أحسنت!' : 'لا توجد كلمات معروفة بعد. راجع كلماتك لتنتقل إلى هنا.'}</p>
             </div>
           )}
-          <button className="btn" id="clr" onClick={clearWords}>مسح القائمة كلها</button>
+          <button
+            className={'btn' + (sure ? ' del' : '')}
+            id="clr"
+            onClick={() => {
+              if (!sure) return setSure(true);
+              clearWords();
+              setSure(false);
+            }}
+          >
+            {sure ? 'اضغط مرة ثانية للتأكيد' : 'مسح القائمة كلها'}
+          </button>
         </>
       )}
     </div>

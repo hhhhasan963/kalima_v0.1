@@ -1,22 +1,12 @@
 import { useStore } from '../hooks/useStore.jsx';
 import Hero, { HeroText } from './Hero.jsx';
 import { Ico } from './Icons.jsx';
-import { hasFullMark } from '../lib/score.js';
+import { ACHS, isUnlocked } from '../lib/achievements.js';
 
 export default function AchievementsView() {
   const { S, saved } = useStore();
-  const any = Object.values(S.bp || {}).some((v) => v > 0);
-  const full = hasFullMark(S);
-  const A = [
-    ['spark', 'أول خطوة', 'أنهِ أول تمرين', any],
-    ['bulb', 'أول كلمة', 'احفظ كلمة', saved.length >= 1],
-    ['book', '10 كلمات', 'احفظ 10 كلمات', saved.length >= 10],
-    ['fire', '3 أيام', 'ادرس 3 أيام متتالية', S.st >= 3],
-    ['fire', '7 أيام', 'ادرس 7 أيام متتالية', S.st >= 7],
-    ['star', '100 نقطة', 'اجمع 100 XP', S.xp >= 100],
-    ['star', '500 نقطة', 'اجمع 500 XP', S.xp >= 500],
-    ['trophy', 'علامة كاملة', 'جاوب كل أسئلة درس صح', full],
-  ];
+  // الإنجاز المسجَّل في S.ach يبقى مفتوحاً حتى لو لم يعد شرطه صحيحاً اليوم (مثلاً بعد انقطاع السلسلة)
+  const A = ACHS.map((a) => [a.icon, a.title, a.desc, isUnlocked(a, S, saved)]);
   const n = A.filter((a) => a[3]).length;
   return (
     <div id="acv" className="vw">

@@ -8,7 +8,7 @@ import { Ico } from './Icons.jsx';
 
 const DAYS = [0, 1, 3, 7, 14]; // فواصل التكرار المتباعد بالأيام
 
-export default function ReviewOverlay({ backTick, onClose, onFinish }) {
+export default function ReviewOverlay({ backTick, onClose, onFinish, onEarn }) {
   const { dueList, patch } = useStore();
   const fx = useFx();
   const sp = useSpeech();
@@ -26,6 +26,7 @@ export default function ReviewOverlay({ backTick, onClose, onFinish }) {
   const [retry, setRetry] = useState(false);
   const [baseXp, setBaseXp] = useState(0);
   const [round, setRound] = useState(0);
+  const earned = useRef(false); // النقاط تُمنح مرة واحدة عند انتهاء الجولة الأولى، فلا تضيع بأي طريقة خروج
 
   // زر الرجوع في الجهاز: من صفحة الأخطاء ← الملخص، ومن غيرها يغلق المراجعة
   const firstTick = useRef(backTick);
@@ -33,9 +34,7 @@ export default function ReviewOverlay({ backTick, onClose, onFinish }) {
     if (backTick === firstTick.current) return;
     if (showMist) setShowMist(false);
     else {
-      sp.stop();
-      if (end) onFinish(retry ? baseXp : xp);
-      else onClose();
+      leave();
     }
   }, [backTick]);
 
@@ -66,6 +65,10 @@ export default function ReviewOverlay({ backTick, onClose, onFinish }) {
       setEnd(true);
       fx.burst();
       fx.good();
+      if (!retry && !earned.current) {
+        earned.current = true;
+        onEarn((okN + (r === 2 ? 1 : 0)) * 3);
+      }
     } else {
       setI(i + 1);
       setFlipped(false);
@@ -133,10 +136,13 @@ export default function ReviewOverlay({ backTick, onClose, onFinish }) {
     setRound((r) => r + 1);
   };
 
-  const exit = () => {
+  // الخروج (✕ أو زر الرجوع): بعد انتهاء الجولة أو أثناء الإعادة تُغلق بملخص النقاط (المُضافة سلفاً)، وقبلها بلا نقاط
+  const leave = () => {
     sp.stop();
-    onClose();
+    if (end || retry) onFinish(retry ? baseXp : xp);
+    else onClose();
   };
+  const exit = leave;
 
   return (
     <div id="lp">
@@ -232,7 +238,7 @@ export default function ReviewOverlay({ backTick, onClose, onFinish }) {
           </>
         ) : end ? (
           <>
-            <button className="cb" id="cl" onClick={() => onFinish(retry ? baseXp : xp)}>استلم النقاط</button>
+            <button className="cb" id="cl" onClick={leave}>تم</button>
             {wrong.length > 0 && (
               <button className="gh" id="mist" onClick={() => setShowMist(true)}>راجع أخطاءك ({wrong.length})</button>
             )}
