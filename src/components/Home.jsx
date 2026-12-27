@@ -7,6 +7,9 @@ import { useFx } from '../hooks/useFx.jsx';
 import { useContext } from 'react';
 import Hero, { UiContext } from './Hero.jsx';
 import { hideNotice, useInbox, useNoticeHidden } from '../lib/inbox.js';
+import { useMistakes } from '../hooks/useMistakes.js';
+import { usePending } from '../lib/assignments.js';
+import { dueInfo } from '../lib/assignmentsView.js';
 import { latestUnread } from '../lib/inboxView.js';
 import { catOf } from '../lib/pushCats.js';
 import { ago } from '../lib/usersView.js';
@@ -151,7 +154,49 @@ function GradePicker() {
   );
 }
 
-export default function Home({ onBook, onReview, onResume }) {
+// واجبات المعلم غير المنجزة (أقربها موعداً أولاً)
+function AssignmentsCard({ onOpen }) {
+  const access = useInboxAccess();
+  const pending = usePending();
+  if (!access || !pending.length) return null;
+  return (
+    <div className="card asg">
+      <b>📝 واجباتك ({pending.length})</b>
+      {pending.slice(0, 3).map((a) => {
+        const d = dueInfo(a.dueAt);
+        return (
+          <div className="asg-i" key={a.id}>
+            <div className="nbx-t">
+              <b dir="auto">{a.label} — {a.lessonTitleAr || a.lessonTitle}</b>
+              {a.note && <span>{a.note}</span>}
+              <small className={'due ' + d.tone}>{d.text}{a.minPct ? ` · نجاح ${a.minPct}٪ فأكثر` : ''}</small>
+            </div>
+            <button type="button" className="btn p" onClick={() => onOpen(a)}>ابدأ</button>
+          </div>
+        );
+      })}
+      {pending.length > 3 && <small className="nbx-h">و{pending.length - 3} واجباً آخر</small>}
+    </div>
+  );
+}
+
+// «راجع أخطائي»: يظهر عند وجود 3 أسئلة ضعيفة فأكثر من أي دروس
+function MistakesCard({ onMistakes }) {
+  const { count, enough } = useMistakes();
+  if (!enough) return null;
+  return (
+    <div className="card mst">
+      <span className="nbx-e" aria-hidden="true">🎯</span>
+      <div className="nbx-t">
+        <b>راجع أخطائي</b>
+        <span>{count} سؤالاً يحتاج مراجعة من دروسك. نختار لك أضعفها.</span>
+      </div>
+      <button type="button" className="btn p" id="mstb" onClick={onMistakes}>ابدأ</button>
+    </div>
+  );
+}
+
+export default function Home({ onBook, onReview, onResume, onMistakes, onAssignment }) {
   const { S, patch, dueList } = useStore();
   const { grade, gradeInfo, books, lessons, lessonsOf } = useLessons();
   const n = dueList.length;
@@ -174,8 +219,10 @@ export default function Home({ onBook, onReview, onResume }) {
       <HomeHero />
       <Greeting />
       <LatestNotice />
+      <AssignmentsCard onOpen={onAssignment} />
       <Stats />
       <WeekStreak />
+      <MistakesCard onMistakes={onMistakes} />
       <GuestBar />
       {rl && (
         <button className="un on" id="rsm" style={{ '--i': 0 }} onClick={onResume}>

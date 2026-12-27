@@ -9,7 +9,7 @@ import { Ico } from './Icons.jsx';
 const DAYS = [0, 1, 3, 7, 14]; // فواصل التكرار المتباعد بالأيام
 
 export default function ReviewOverlay({ backTick, onClose, onFinish, onEarn }) {
-  const { dueList, patch } = useStore();
+  const { S, dueList, patch } = useStore();
   const fx = useFx();
   const sp = useSpeech();
   const { mean, allSentences } = useLessons();
@@ -44,7 +44,7 @@ export default function ReviewOverlay({ backTick, onClose, onFinish, onEarn }) {
     return allSentences.find((x) => re.test(x[0]));
   };
   const k = list[Math.min(i, n - 1)];
-  const m = mean(k) || '';
+  const m = S.wm?.[k] || mean(k) || '';
   const s = sentenceOf(k);
   const xp = retry ? 0 : okN * 3; // النقاط لما ضغط «عرفتها» فقط
 
@@ -156,7 +156,7 @@ export default function ReviewOverlay({ backTick, onClose, onFinish, onEarn }) {
           <div className="mist qin">
             <p className="tip">راجع الكلمات التي لم تعرفها ({wrong.length})</p>
             {wrong.map((w) => {
-              const wm = mean(w) || '';
+              const wm = S.wm?.[w] || mean(w) || '';
               const ws = sentenceOf(w);
               return (
                 <div className="card mi" key={w}>

@@ -229,10 +229,12 @@ export function StoreProvider({ userId = null, sandbox = false, children }) {
         // الكلمة المحذوفة لا تعطي نقاطاً إذا حُفظت من جديد
         const wx = { ...(s.wx || {}), [w]: 1 };
         const wd = { ...(s.wd || {}), [w]: Date.now() };
-        if (!s.bx) return { ...s, wx, wd };
+        const wm = { ...(s.wm || {}) };
+        delete wm[w];
+        if (!s.bx) return { ...s, wx, wd, wm };
         const bx = { ...s.bx };
         delete bx[w];
-        return { ...s, bx, wx, wd };
+        return { ...s, bx, wx, wd, wm };
       });
       mark();
     },
@@ -240,7 +242,7 @@ export function StoreProvider({ userId = null, sandbox = false, children }) {
   );
   const clearWords = useCallback(() => {
     setSaved([]);
-    setS((s) => ({ ...s, bx: {}, wd: { ...(s.wd || {}), ...Object.fromEntries(latest.current.saved.map((w) => [w, Date.now()])) }, wx: { ...(s.wx || {}), ...Object.fromEntries(latest.current.saved.map((w) => [w, 1])) } }));
+    setS((s) => ({ ...s, bx: {}, wm: {}, wd: { ...(s.wd || {}), ...Object.fromEntries(latest.current.saved.map((w) => [w, Date.now()])) }, wx: { ...(s.wx || {}), ...Object.fromEntries(latest.current.saved.map((w) => [w, 1])) } }));
     mark();
   }, [mark]);
   const resetAll = useCallback(() => {

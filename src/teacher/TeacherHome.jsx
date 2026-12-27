@@ -7,6 +7,7 @@ import { listUsers } from '../lib/usersApi.js';
 import { levelOf, statsError, studentsText } from '../lib/statsView.js';
 import { needsAttention, reasonTexts, summary, userName } from '../lib/usersView.js';
 import PreviewCard from './PreviewCard.jsx';
+import { reportCount } from '../lib/reportsApi.js';
 
 const Box = ({ label, value, c }) => (
   <div className="stc-box" style={{ '--c': c }}>
@@ -22,10 +23,12 @@ export default function TeacherHome() {
   const { lessons } = useLessons();
   const active = v === 'home';
   const [st, setSt] = useState({ ov: null, users: null, error: '', done: false });
+  const [nRep, setNRep] = useState(0);
 
   useEffect(() => {
     if (!active) return;
     let alive = true;
+    reportCount().then((n) => alive && setNRep(Number(n) || 0)).catch(() => {});
     Promise.allSettled([loadOverview(7), listUsers()]).then(([a, b]) => {
       if (!alive) return;
       setSt({
@@ -58,6 +61,14 @@ export default function TeacherHome() {
         <Box label="محاولة (7 أيام)" value={st.ov ? st.ov.attempts : st.done ? '—' : '…'} c="#d89b00" />
         <Box label="متوسط الدقة" value={st.ov ? (st.ov.avg == null ? '—' : st.ov.avg + '%') : st.done ? '—' : '…'} c="#7a4fd6" />
       </div>
+
+      {nRep > 0 && (
+        <button type="button" className="card nbx-set" id="threp" onClick={() => go('reports')}>
+          <span aria-hidden="true">🚩</span>
+          <b>{nRep} {nRep === 1 ? 'بلاغ جديد' : 'بلاغات جديدة'} من الطلاب</b>
+          <span className="go">عرض ›</span>
+        </button>
+      )}
 
       <PreviewCard />
 

@@ -38,6 +38,27 @@ type Db = ReturnType<typeof createClient>;
 type Msg = { id: string; title: string; body: string; category: string; user_ids: string[] | null };
 const CATS = ['announce', 'reminder', 'lessons', 'cheer', 'urgent'];
 
+// يرسل إشعاراً إلى قائمة رموز (50 دفعة واحدة). channel = قناة أندرويد (تُنشأ في التطبيق؛ إن لم توجد يستعمل النظام القناة الافتراضية)
+async function sendTokens(db: Db, tokens: string[], notification: { title: string; body: string }, data: Record<string, string>, channel: string) {
+  const sa = JSON.parse(Deno.env.get('FCM_SERVICE_ACCOUNT')!);
+  const bearer = await accessToken(sa);
+  let sent = 0;
+  for (let i = 0; i < tokens.length; i += 50) {
+    await Promise.all(
+      tokens.slice(i, i + 50).map(async (token) => {
+        const res = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${bearer}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: { token, notification, data, android: { priority: 'high', notification: { channel_id: channel } } } }),
+        });
+        if (res.ok) sent++;
+        else if (res.status === 404) await db.from('push_tokens').delete().eq('token', token); // تطبيق محذوف
+      })
+    );
+  }
+  return sent;
+}
+
 // يرسل إلى أجهزة المستلمين ويُرجع {sent,total}. المستلمون يُحسبون لحظة الإرسال (لا لحظة الجدولة).
 async function deliver(db: Db, m: Msg) {
   const { data: staff } = await db.from('teachers').select('user_id');
@@ -61,30 +82,7 @@ async function deliver(db: Db, m: Msg) {
   }
   if (!tokens.length) return { sent: 0, total: 0 };
 
-  const sa = JSON.parse(Deno.env.get('FCM_SERVICE_ACCOUNT')!);
-  const bearer = await accessToken(sa);
-  let sent = 0;
-  for (let i = 0; i < tokens.length; i += 50) {
-    await Promise.all(
-      tokens.slice(i, i + 50).map(async (token) => {
-        const res = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${bearer}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            message: {
-              token,
-              notification: { title: m.title, body: m.body },
-              data: { category: m.category, id: m.id },
-              // قناة أندرويد لكل تصنيف (تُنشأ في التطبيق؛ إن لم توجد يستعمل النظام القناة الافتراضية)
-              android: { priority: 'high', notification: { channel_id: 'kalima_' + m.category } },
-            },
-          }),
-        });
-        if (res.ok) sent++;
-        else if (res.status === 404) await db.from('push_tokens').delete().eq('token', token); // تطبيق محذوف
-      })
-    );
-  }
+  const sent = await sendTokens(db, tokens, { title: m.title, body: m.body }, { category: m.category, id: m.id }, 'kalima_' + m.category);
   return { sent, total: tokens.length };
 }
 
@@ -99,6 +97,37 @@ async function run(db: Db, m: Msg) {
     await db.from('push_log').update({ status: 'failed', sent_at: new Date().toISOString() }).eq('id', m.id);
     throw e;
   }
+}
+
+// بلاغ جديد من طالب ← إشعار للمعلمين. يُسمح به لأي مستخدم مسجّل لكن لبلاغه هو، وحديثاً (10 دقائق)، ومرة واحدة،
+// وبحد أقصى إشعار واحد كل 10 دقائق للمعلمين (البلاغات التالية تُحسب ولا تُنبَّه). لا يُسجَّل في push_log فلا يظهر في صناديق الطلاب.
+async function reportAlert(db: Db, uid: string, id: unknown) {
+  if (typeof id !== 'string') return { ok: false };
+  const since = new Date(Date.now() - 10 * 60_000).toISOString();
+  const mine = new Date().toISOString();
+  const { data: claimed } = await db
+    .from('content_reports')
+    .update({ notified_at: mine })
+    .eq('id', id)
+    .eq('user_id', uid)
+    .is('notified_at', null)
+    .gt('created_at', since)
+    .select('id');
+  if (!claimed || !claimed.length) return { ok: true, sent: 0 };
+  // أسبق تنبيه ضمن النافذة يفوز (عند التساوي الأصغر معرّفاً) فلا نتجاهل الاثنين معاً
+  const { count: earlier } = await db
+    .from('content_reports')
+    .select('id', { count: 'exact', head: true })
+    .gt('notified_at', since)
+    .or(`notified_at.lt.${mine},and(notified_at.eq.${mine},id.lt.${id})`);
+  if (earlier) return { ok: true, throttled: true };
+  const { count: open } = await db.from('content_reports').select('id', { count: 'exact', head: true }).eq('status', 'open');
+  const { data: staff } = await db.from('teachers').select('user_id');
+  const { data: toks } = await db.from('push_tokens').select('token').in('user_id', (staff || []).map((t: { user_id: string }) => t.user_id));
+  const tokens = (toks || []).map((r: { token: string }) => r.token);
+  if (!tokens.length) return { ok: true, sent: 0 };
+  const body = open && open > 1 ? `لديك ${open} بلاغات مفتوحة. افتح «بلاغات المحتوى».` : 'أبلغ طالب عن خطأ. افتح «بلاغات المحتوى».';
+  return { ok: true, sent: await sendTokens(db, tokens, { title: 'بلاغ جديد على المحتوى', body }, { target: 'reports' }, 'kalima_announce') };
 }
 
 Deno.serve(async (req) => {
@@ -125,6 +154,8 @@ Deno.serve(async (req) => {
     const jwt = (req.headers.get('Authorization') || '').replace('Bearer ', '');
     const { data: auth } = await db.auth.getUser(jwt);
     if (!auth?.user) return reply({ error: 'unauthorized' }, 401);
+    if (input.action === 'report_alert') return reply(await reportAlert(db, auth.user.id, input.id));
+
     const { data: teacher } = await db.from('teachers').select('user_id').eq('user_id', auth.user.id).maybeSingle();
     if (!teacher) return reply({ error: 'forbidden' }, 403);
 

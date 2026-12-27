@@ -87,6 +87,10 @@ export function mergeProgress(local, remote) {
   const wd = latestOf(a.wd, b.wd);
   if (Object.keys(wa).length) out.wa = wa;
   if (Object.keys(wd).length) out.wd = wd;
+  // معاني الكلمات المحفوظة: اتحاد (المحلي يغلب)
+  const wm = { ...(b.wm || {}), ...(a.wm || {}) };
+  if (Object.keys(wm).length) out.wm = wm;
+
   // الإنجازات: اتحاد، والتاريخ الأقدم يبقى
   const ach = { ...(b.ach || {}) };
   Object.entries(a.ach || {}).forEach(([id, t]) => {

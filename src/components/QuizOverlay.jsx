@@ -1,3 +1,4 @@
+import ReportSheet, { useReportAccess } from './ReportSheet.jsx';
 import { useEffect, useMemo, useRef, useState, Fragment } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
 import { useFx } from '../hooks/useFx.jsx';
@@ -8,13 +9,14 @@ import { FULL_MARK_MIN_Q } from '../lib/score.js';
 import { Ico } from './Icons.jsx';
 
 // شاشة التمرين الكاملة (سؤال ← تحقق ← متابعة). الأسئلة تأتي من بنك الدرس (lib/quizBank.js)
-export default function QuizOverlay({ L: L0, cfg, backTick, onClose, onComplete, onLesson, onNext, onHome }) {
+// mix = اختبار «راجع أخطائي» عبر عدة دروس: { items, retry(wrong) }. كل سؤال يحمل lid (درسه) و lbl (اسمه)
+export default function QuizOverlay({ L: L0, cfg, mix, backTick, onClose, onComplete, onLesson, onNext, onHome }) {
   const { patch } = useStore();
   const { dict } = useLessons();
   const L = useMemo(() => withDict(L0, dict), [L0, dict]); // القاموس العام مصدر مشتتات الكلمات المفتاحية
   const fx = useFx();
-  const qs = useQuizStats(L.id);
-  const [items, setItems] = useState(() => makeTest(L, cfg, qs.stats()));
+  const qs = useQuizStats(mix ? null : L.id);
+  const [items, setItems] = useState(() => (mix ? mix.items : makeTest(L, cfg, qs.stats())));
   const n = items.length;
   const [t0, setT0] = useState(() => Date.now());
   const [i, setI] = useState(0);
@@ -32,6 +34,8 @@ export default function QuizOverlay({ L: L0, cfg, backTick, onClose, onComplete,
   // وضع «أعد محاولة أخطائك»: جلسة جديدة بمجموعات الأسئلة الخاطئة فقط، بلا نقاط ولا تغيير للنتيجة المحفوظة
   const [retry, setRetry] = useState(false);
   const [round, setRound] = useState(0);
+  const canReport = useReportAccess();
+  const [rep, setRep] = useState(null);
 
   useEffect(() => {
     if (!n) onClose(); // درس بلا أسئلة تصلح للأقسام المختارة
@@ -71,7 +75,7 @@ export default function QuizOverlay({ L: L0, cfg, backTick, onClose, onComplete,
   const { xp, newN, newOk } = quizXp(items, oks, retry); // 10 لكل إجابة صحيحة على سؤال جديد فقط
 
   const startRetry = () => {
-    const next = retryTest(L, wrong.map((w) => w.c), qs.stats());
+    const next = mix ? mix.retry(wrong.map((w) => w.c)) : retryTest(L, wrong.map((w) => w.c), qs.stats());
     if (!next.length) return;
     setRetry(true);
     setItems(next);
@@ -93,8 +97,19 @@ export default function QuizOverlay({ L: L0, cfg, backTick, onClose, onComplete,
     if (i + 1 >= n) {
       setPhase('end');
       onComplete(xp, sc); // النقاط والهدف اليومي يُسجَّلان فوراً فلا يضيعان بالخروج
-      qs.record(makeAttempt(L.id, items, oks, (Date.now() - t0) / 1000, retry));
-      if (!retry)
+      const secs = (Date.now() - t0) / 1000;
+      if (mix) {
+        // المحاولة تُسجَّل لكل درس على حدة (record_quiz يقبل درساً واحداً)، وبعلامة «إعادة» فلا تدخل في محاولات الدرس ومتوسطه
+        const by = {};
+        items.forEach((c, x) => {
+          const g = (by[c.lid] ||= { items: [], oks: [] });
+          g.items.push(c);
+          g.oks.push(oks[x]);
+        });
+        Object.entries(by).forEach(([lid, g]) => qs.record(makeAttempt(lid, g.items, g.oks, secs * (g.items.length / n), true)));
+      } else qs.record(makeAttempt(L.id, items, oks, secs, retry));
+      window.dispatchEvent(new Event('kalima:attempt')); // يحدّث واجبات الطالب بعد وصول المحاولة
+      if (!retry && !mix)
         patch((s) => {
           const bp = s.bp || {};
           const bf = s.bf || {};
@@ -168,7 +183,7 @@ export default function QuizOverlay({ L: L0, cfg, backTick, onClose, onComplete,
     footer = (
       <div className="lf" id="lf">
         {onNext && <button className="cb" id="nl" onClick={onNext}>الدرس التالي</button>}
-        <button className={onNext ? 'gh' : 'cb'} id="cl" onClick={onLesson}>العودة للدرس</button>
+        <button className={onNext ? 'gh' : 'cb'} id="cl" onClick={onLesson}>{mix ? 'إغلاق' : 'العودة للدرس'}</button>
         <button className="gh" id="hm" onClick={onHome}>الرئيسية</button>
         {wrong.length > 0 && (
           <button className="gh" id="mist" onClick={() => setShowMist(true)}>راجع أخطاءك ({wrong.length})</button>
@@ -183,7 +198,11 @@ export default function QuizOverlay({ L: L0, cfg, backTick, onClose, onComplete,
         <button className="x" id="lx" aria-label="خروج" onClick={() => (phase === 'end' ? onLesson() : setExit(true))}><Ico n="x" /></button>
         <div className="bar"><i id="lbi" style={{ width: barW + '%' }} /></div>
         <span id="lc">{Math.min(i + 1, n)}/{n}</span>
+        {canReport && phase !== 'end' && q && (
+          <button className="x rp" id="lrp" aria-label="أبلغ عن خطأ في هذا السؤال" onClick={() => setRep({ lessonId: q.lid || L.id, kind: 'question', ref: q.gid, ctx: q.q })}>⚑</button>
+        )}
       </div>
+      <ReportSheet info={rep} onClose={() => setRep(null)} />
       <div id="lbody">
         {phase === 'end' && showMist ? (
           <div className="mist qin">
@@ -240,6 +259,7 @@ export default function QuizOverlay({ L: L0, cfg, backTick, onClose, onComplete,
           <Fragment key={round + '-' + i}>
             <div className="qmeta">
               <span className="qm">{kind[0]}</span>
+              {q.lbl && <span className="qm" dir="ltr">{q.lbl}</span>}
               {q.fresh && !retry && <span className="qm nw">سؤال جديد</span>}
               {retry && <span className="qm rt">إعادة محاولة الأخطاء</span>}
             </div>

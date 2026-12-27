@@ -358,3 +358,22 @@ body[data-v=notifset] #nst{display:block}
 .upd-links .btn{text-align:center;text-decoration:none}
 .upd-none{color:var(--mut);font-size:14px}
 .btn.del{background:#b3261e;border-color:#b3261e;color:#fff}
+
+/* ===== أبلغ عن خطأ ===== */
+#lp .lt .rp{font-size:18px;margin-inline-start:6px}
+.rpb{margin-inline-start:6px;font-size:13px}
+.rps{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(0,0,0,.45)}
+.rps-box{width:100%;max-width:420px;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px;color:var(--ink)}
+.rps-box h3{margin:0}
+.rps-box textarea{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.rps-ctx{margin:0;padding:10px;border-radius:12px;background:var(--bg);font-size:14px;color:var(--mut);overflow-wrap:anywhere;max-height:90px;overflow:auto}
+
+/* راجع أخطائي */
+.mst{display:flex;align-items:center;gap:12px;border-inline-start:4px solid #d93025;margin:0 0 12px}
+.mst .btn{flex:none}
+
+/* واجبات الطالب */
+.asg{display:flex;flex-direction:column;gap:10px;border-inline-start:4px solid #1c8fd6;margin:0 0 12px}
+.asg-i{display:flex;align-items:center;gap:10px}
+.asg-i .btn{flex:none}
+.due.ok{color:var(--mut)}.due.soon{color:#e07a1f;font-weight:700}.due.late{color:#d93025;font-weight:700}

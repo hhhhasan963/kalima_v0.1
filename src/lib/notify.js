@@ -78,9 +78,11 @@ export async function registerPush() {
   await PushNotifications.removeAllListeners();
   // وصول إشعار والتطبيق مفتوح: نحدّث الصندوق. الضغط على الإشعار: نفتح الصندوق
   await PushNotifications.addListener('pushNotificationReceived', () => window.dispatchEvent(new Event('kalima:push')));
-  await PushNotifications.addListener('pushNotificationActionPerformed', () => {
+  await PushNotifications.addListener('pushNotificationActionPerformed', (a) => {
     window.dispatchEvent(new Event('kalima:push'));
-    window.dispatchEvent(new Event('kalima:open-inbox'));
+    // إشعارات المعلم تحمل data.target (مثلاً reports)، وإشعارات الطالب تفتح الصندوق
+    const target = a && a.notification && a.notification.data && a.notification.data.target;
+    window.dispatchEvent(target ? new CustomEvent('kalima:open-target', { detail: target }) : new Event('kalima:open-inbox'));
   });
   await PushNotifications.addListener('registration', async (t) => {
     token = t.value;

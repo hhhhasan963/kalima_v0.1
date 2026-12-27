@@ -50,3 +50,31 @@ test('خطة التذكير: أسبوع ثم تباعد، وتتخطى اليو�
   assert.equal(reminderPlan({ time: 'xx', doneToday: false, now }).length, OFFSETS.length); // وقت تالف ← 19:00
   assert.equal(full[7].at.getDate(), new Date(2027, 0, 3).getDate()); // +9 أيام
 });
+
+import { composeNote, reportError, REASONS, NOTE_MAX } from '../src/lib/reports.js';
+
+test('دمج معاني الكلمات: اتحاد والمحلي يغلب', () => {
+  const m = mergeProgress({ S: { wm: { brave: 'شجاع (محلي)' } }, saved: [] }, { S: { wm: { brave: 'قديم', calm: 'هادئ' } }, saved: [] });
+  assert.deepEqual(m.S.wm, { brave: 'شجاع (محلي)', calm: 'هادئ' });
+});
+
+test('البلاغ: تركيب الملاحظة ورسائل الخطأ', () => {
+  assert.equal(composeNote(REASONS[0], ' مثال '), REASONS[0] + ' — مثال');
+  assert.equal(composeNote('', ''), '');
+  assert.equal(composeNote('', 'x'.repeat(500)).length, NOTE_MAX);
+  assert.match(reportError({ message: 'limit' }), /الحد اليومي/);
+  assert.match(reportError({ message: 'blocked_version' }), /حدّث التطبيق/);
+  assert.match(reportError(new Error('net')), /تعذّر/);
+});
+
+import { meaningOf, missingMeanings } from '../src/lib/wordMeanings.js';
+
+test('معاني الكلمات: ملء المفقود فقط، والمحفوظ يغلب', () => {
+  const dict = { teacher: 'معلم', brave: 'شجاع' };
+  const mean = (k) => dict[k] || '';
+  assert.deepEqual(missingMeanings(['teacher', 'brave', 'zzz'], { brave: 'قديم' }, mean), { teacher: 'معلم' });
+  assert.deepEqual(missingMeanings([], {}, mean), {});
+  assert.equal(meaningOf('brave', { brave: 'قديم' }, mean), 'قديم');
+  assert.equal(meaningOf('teacher', undefined, mean), 'معلم');
+  assert.equal(meaningOf('zzz', {}, mean), '');
+});

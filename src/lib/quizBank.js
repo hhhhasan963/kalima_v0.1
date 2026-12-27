@@ -293,3 +293,12 @@ export function makeAttempt(lessonId, items, oks, secs, retry) {
     answers: items.map((c, i) => ({ g: c.gid, v: c.vi, ok: !!oks[i] })),
   };
 }
+
+// ===== راجع أخطائي: أسئلة من عدة دروس =====
+// خريطة مجموعات الدرس (gid ← مجموعة)، والقسم المناسب لبناء سؤال من مجموعة
+export function groupMap(L) {
+  const m = new Map();
+  bankOf(L).concat(keywordGroups(L)).forEach((g) => m.set(g.id, g));
+  return m;
+}
+export const secFor = (g) => (g.c === 'key' || g.c === 'vocab' ? 'words' : g.v.some((v) => !v.tf) ? 'mcq' : 'tf');

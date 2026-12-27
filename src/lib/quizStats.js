@@ -133,3 +133,46 @@ export function syncQuiz(db, owner, lessonId = null) {
   });
   return inflight;
 }
+
+// إحصاء كل الدروس (لـ «راجع أخطائي»): {lessonId: {gid: {n,w,l,v,t}}}
+export const allStats = (owner) => read(owner).stats;
+
+// يرفع الطابور ثم يجلب إحصاء كل دروس الطالب من الخادم دفعة واحدة (صفحات 1000)، ليشمل ما درسه على جهاز آخر.
+// الدروس التي لا صفوف لها في الخادم تبقى كما هي محلياً. يرجع true إن تغيّر شيء
+export async function syncAllQuiz(db, owner) {
+  if (!db || !owner || isLocalOnly(owner)) return false;
+  await syncQuiz(db, owner, null); // يرفع الطابور أولاً (ويُسلسل مع أي مزامنة جارية)
+  try {
+    if (db.auth) {
+      const { data } = await db.auth.getSession();
+      if (data?.session?.user?.id !== owner) return false;
+    }
+    const rows = [];
+    for (let from = 0; from < 10000; from += 1000) {
+      const { data, error } = await db
+        .from('question_stats')
+        .select('lesson_id,gid,seen,wrong,last_ok,last_var,last_at')
+        .order('lesson_id')
+        .order('gid')
+        .range(from, from + 999);
+      if (error || !Array.isArray(data)) return false;
+      rows.push(...data);
+      if (data.length < 1000) break;
+    }
+    const byLesson = {};
+    rows.forEach((r) => {
+      (byLesson[r.lesson_id] ||= {})[r.gid] = { n: r.seen, w: r.wrong, l: r.last_ok ? 1 : 0, v: r.last_var, t: Date.parse(r.last_at) || 0 };
+    });
+    const d = read(owner);
+    Object.entries(byLesson).forEach(([lid, st0]) => {
+      let st = st0;
+      d.queue.filter((a) => a.lesson === lid).forEach((a) => (st = applyAttempt(st, a))); // ما لم يُرفع بعد يُطبَّق فوق الخادم
+      d.stats[lid] = st;
+    });
+    write(owner, d);
+    return rows.length > 0;
+  } catch (e) {
+    console.warn('[kalima] تعذّرت مزامنة كل الإحصاءات', e);
+    return false;
+  }
+}

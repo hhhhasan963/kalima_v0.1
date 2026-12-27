@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSpeech } from '../hooks/useSpeech.jsx';
 import { Ico } from './Icons.jsx';
+import ReportSheet, { useReportAccess } from './ReportSheet.jsx';
 
 const MODES = [
   ['', 'الكل'],
@@ -12,6 +13,8 @@ export default function CompareTab({ L }) {
   const sp = useSpeech();
   const SS = L.SS;
   const [mode, setMode] = useState('');
+  const canReport = useReportAccess();
+  const [rep, setRep] = useState(null);
   const [revealed, setRevealed] = useState(() => new Set());
 
   const toggleCard = (i) =>
@@ -74,10 +77,23 @@ export default function CompareTab({ L }) {
               >
                 {sp.playing === key ? <><Ico n="stop" /> إيقاف</> : <><Ico n="vol" /> استمع</>}
               </button>
+              {canReport && (
+                <button
+                  className="btn rpb"
+                  aria-label="أبلغ عن خطأ في هذه الجملة"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setRep({ lessonId: L.id, kind: 'translation', ref: i, ctx: s[0] + ' — ' + s[1] });
+                  }}
+                >
+                  ⚑ أبلغ
+                </button>
+              )}
             </div>
           );
         })}
       </div>
+      <ReportSheet info={rep} onClose={() => setRep(null)} />
     </>
   );
 }

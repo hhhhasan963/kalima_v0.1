@@ -8,7 +8,7 @@ import { Ico } from './Icons.jsx';
 
 // الحذف بالضغط المطوّل على ✕ (0.7 ثانية) مع دائرة حمراء تمتلئ
 function FlipCard({ k }) {
-  const { removeWord } = useStore();
+  const { S, removeWord } = useStore();
   const { toast } = useFx();
   const sp = useSpeech();
   const { mean } = useLessons();
@@ -54,7 +54,7 @@ function FlipCard({ k }) {
     >
       <div className="in">
         <div className="f">{k}</div>
-        <div className="b">{mean(k)}</div>
+        <div className="b">{S.wm?.[k] || mean(k)}</div>
       </div>
       <button
         className={'dl' + (hold ? ' hold' : '')}

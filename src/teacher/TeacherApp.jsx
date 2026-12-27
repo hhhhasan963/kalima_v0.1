@@ -1,4 +1,5 @@
 import { isUpdateBlocked } from '../lib/update.js';
+import { registerPush } from '../lib/notify.js';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
 import { useFx } from '../hooks/useFx.jsx';
@@ -16,6 +17,8 @@ import TeacherHome from './TeacherHome.jsx';
 import UsersView from './UsersView.jsx';
 import NotifyView from './NotifyView.jsx';
 import VersionsView from './VersionsView.jsx';
+import ReportsView from './ReportsView.jsx';
+import AssignmentsView from './AssignmentsView.jsx';
 import StudentView from './StudentView.jsx';
 import TeacherMore from './TeacherMore.jsx';
 import './teacher.css';
@@ -38,6 +41,15 @@ export default function TeacherApp() {
   toastRef.current = toast;
   const { v, go, back, nav } = useRoute({ guardRef, toastRef });
   const dark = useAppearance(S);
+  // جهاز المعلم يُسجَّل لإشعارات البلاغات الجديدة، والضغط على الإشعار يفتح «بلاغات المحتوى»
+  useEffect(() => {
+    registerPush().catch(() => {});
+  }, []);
+  useEffect(() => {
+    const open = (e) => e.detail === 'reports' && go('reports');
+    window.addEventListener('kalima:open-target', open);
+    return () => window.removeEventListener('kalima:open-target', open);
+  });
   const [preset, setPreset] = useState(null); // رسالة جاهزة تنتقل من «المستخدمون» إلى «الإشعارات»
 
   const m = /^(edit|stats|student)\/(.+)$/.exec(v);
@@ -94,7 +106,7 @@ export default function TeacherApp() {
   useBackButton(handleBack, () => toastRef.current('اضغط رجوع مرة أخرى للإغلاق'));
 
   const selected =
-    v === 'teach' || v === 'upload' || editId ? 'teach' : v === 'users' || studentId ? 'users' : v === 'notify' ? 'home' : v === 'stats' || statsId ? 'stats' : v === 'me' || v === 'versions' ? 'me' : 'home';
+    v === 'teach' || v === 'upload' || editId ? 'teach' : v === 'users' || studentId ? 'users' : v === 'notify' ? 'home' : v === 'stats' || statsId ? 'stats' : v === 'me' || v === 'versions' || v === 'reports' || v === 'assignments' ? 'me' : 'home';
 
   return (
     <UiContext.Provider value={ui}>
@@ -107,6 +119,8 @@ export default function TeacherApp() {
         {visited('upload') && <UploadLessonView />}
         {visited('me') && <TeacherMore />}
         {visited('versions') && <VersionsView />}
+        {visited('reports') && <ReportsView />}
+        {visited('assignments') && <AssignmentsView />}
         {editId && <LessonEditor key={editId} id={editId} />}
         {studentId && <StudentView key={studentId} id={studentId} />}
       </div>

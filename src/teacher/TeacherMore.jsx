@@ -1,4 +1,5 @@
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
+import { reportCount } from '../lib/reportsApi.js';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useStore } from '../hooks/useStore.jsx';
 import Hero, { HeroText, UiContext } from '../components/Hero.jsx';
@@ -13,7 +14,11 @@ export default function TeacherMore() {
   const { user, offline, signOut } = useAuth();
   const { S, patch, flush } = useStore();
   const [leaving, setLeaving] = useState(false);
-  const { go } = useContext(UiContext);
+  const { v, go } = useContext(UiContext);
+  const [nRep, setNRep] = useState(0);
+  useEffect(() => {
+    if (v === 'me') reportCount().then((n) => setNRep(Number(n) || 0)).catch(() => {});
+  }, [v]);
 
   return (
     <div id="tmv" className="vw">
@@ -41,6 +46,17 @@ export default function TeacherMore() {
         </div>
       </div>
 
+      <button type="button" className="card nbx-set" id="tasg" onClick={() => go('assignments')}>
+        <span aria-hidden="true">📝</span>
+        <b>الواجبات</b>
+        <span className="go">فتح ›</span>
+      </button>
+      <button type="button" className="card nbx-set" id="trep" onClick={() => go('reports')}>
+        <span aria-hidden="true">🚩</span>
+        <b>بلاغات المحتوى</b>
+        {nRep > 0 && <i className="bdg">{nRep > 9 ? '9+' : nRep}</i>}
+        <span className="go">فتح ›</span>
+      </button>
       <button type="button" className="card nbx-set" id="tvers" onClick={() => go('versions')}>
         <span aria-hidden="true">⬆️</span>
         <b>إدارة الإصدارات</b>

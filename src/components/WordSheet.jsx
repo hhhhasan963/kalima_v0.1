@@ -97,6 +97,8 @@ export default function WordSheet({ sheet, open, onClose, words }) {
                   if (isSaved) return;
                   const key = w.toLowerCase();
                   addWord(key);
+                  // نحفظ المعنى مع الكلمة: يبقى ظاهراً في «كلماتي» والمراجعة ولو غيّر الطالب الصف
+                  patch((s) => ({ wm: { ...(s.wm || {}), [key]: m } }));
                   if (S.wx?.[key]) return; // أخذ نقاطها من قبل
                   addXP(5);
                   patch((s) => ({ ...addDaily(s, 5), wx: { ...(s.wx || {}), [key]: 1 } }));

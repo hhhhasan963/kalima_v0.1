@@ -1,3 +1,8 @@
+import { missingMeanings } from './lib/wordMeanings.js';
+import { buildMistakes } from './lib/mistakes.js';
+import { startAssignments, stopAssignments } from './lib/assignments.js';
+import { allStats } from './lib/quizStats.js';
+import { ownerOf } from './hooks/useMistakes.js';
 import { newAchievements } from './lib/achievements.js';
 import { isUpdateBlocked } from './lib/update.js';
 import InboxView from './components/InboxView.jsx';
@@ -69,7 +74,7 @@ function ProgressBar() {
 
 function Shell() {
   const { S, patch, dueList, saved, sync } = useStore();
-  const { lessons, books, grade, ready } = useLessons();
+  const { lessons, books, grade, ready, mean, dict } = useLessons();
   const { leaveGuest, preview, user, guest } = useAuth();
   const [lockOpen, setLockOpen] = useState(false);
   const [soonOpen, setSoonOpen] = useState(false);
@@ -235,7 +240,7 @@ function Shell() {
   guardRef.current = {
     open: !!overlay,
     back: () => {
-      if (overlay === 'quiz' || overlay === 'rv') setBackTick((t) => t + 1);
+      if (overlay === 'quiz' || overlay === 'rv' || overlay === 'mx') setBackTick((t) => t + 1);
       else {
         sp.stop();
         setOverlay(null);
@@ -248,6 +253,24 @@ function Shell() {
     setQuizCfg(cfg || null);
     setOverlay('quiz');
   };
+  // واجب من المعلم: يفتح اختبار الدرس مباشرة
+  const openAssignment = (a) => {
+    const target = 'lesson/' + a.lessonId;
+    keepTab.current = target !== v;
+    go(target);
+    setTab('quiz');
+  };
+
+  // «راجع أخطائي»: اختبار من أضعف أسئلة الطالب في كل الدروس
+  const [mix, setMix] = useState(null);
+  const openMistakes = () => {
+    const m = buildMistakes({ stats: allStats(ownerOf(user, preview)), lessons, dict });
+    if (!m) return toast('لا توجد أسئلة تحتاج مراجعة الآن 👍');
+    sp.stop();
+    setMix(m);
+    setOverlay('mx');
+  };
+
   const openReview = () => {
     if (!dueList.length) return;
     sp.stop();
@@ -267,6 +290,13 @@ function Shell() {
   const bookLessons = lessons.filter((l) => l.book === L.book);
   const following = bookLessons[bookLessons.findIndex((l) => l.id === L.id) + 1];
   const nextLesson = following && !following.locked ? following : null;
+
+  // الكلمات المحفوظة قبل هذه النسخة: نملأ معانيها من الدروس المحمّلة (كلمات الصفوف الأخرى تمتلئ عند العودة إليها)
+  useEffect(() => {
+    if (!ready) return;
+    const miss = missingMeanings(saved, S.wm, mean);
+    if (Object.keys(miss).length) patch((s) => ({ wm: { ...miss, ...(s.wm || {}) } }));
+  }, [ready, saved, S.wm]);
 
   // تسجيل الإنجازات لحظة تحققها (هنا لا في صفحة الإنجازات، فتُحفظ ولو لم يفتحها الطالب)
   useEffect(() => {
@@ -292,8 +322,13 @@ function Shell() {
     ensureChannels().catch(() => {});
   }, []);
   useEffect(() => {
-    if (user?.id && !guest && !preview) startInbox(user.id);
-    else stopInbox();
+    if (user?.id && !guest && !preview) {
+      startInbox(user.id);
+      startAssignments(user.id);
+    } else {
+      stopInbox();
+      stopAssignments();
+    }
   }, [user?.id, guest, preview]);
   useEffect(() => {
     const open = () => user?.id && !guest && !preview && go('inbox');
@@ -394,7 +429,7 @@ function Shell() {
   return (
     <UiContext.Provider value={ui}>
       <div id="app">
-        <Home onBook={(id) => go('book/' + id)} onReview={openReview} onResume={resume} />
+        <Home onBook={(id) => go('book/' + id)} onReview={openReview} onResume={resume} onMistakes={openMistakes} onAssignment={openAssignment} />
         <BookView
           book={book}
           onOpen={(id) => go('lesson/' + id, { deep: true })}
@@ -455,6 +490,9 @@ function Shell() {
 
       {overlay === 'quiz' && (
         <QuizOverlay key={L.id} L={L} cfg={quizCfg} backTick={backTick} onClose={() => setOverlay(null)} onComplete={completeQuiz} onLesson={() => leaveQuiz()} onHome={() => leaveQuiz('home')} onNext={nextLesson ? () => leaveQuiz('lesson/' + nextLesson.id) : null} />
+      )}
+      {overlay === 'mx' && mix && (
+        <QuizOverlay key="mx" L={MIX_L} mix={mix} backTick={backTick} onClose={() => setOverlay(null)} onComplete={completeQuiz} onLesson={() => setOverlay(null)} onHome={() => leaveQuiz('home')} onNext={null} />
       )}
       {soonOpen && <SoonPrompt onClose={() => setSoonOpen(false)} />}
       {lockOpen && (
@@ -530,6 +568,8 @@ function Gate() {
     app
   );
 }
+
+const MIX_L = { id: 'mix' }; // درس وهمي لاختبار «راجع أخطائي» (أسئلته تحمل دروسها الحقيقية)
 
 export default function App() {
   return (
