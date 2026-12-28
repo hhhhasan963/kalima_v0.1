@@ -7,6 +7,7 @@ import { newAchievements } from './lib/achievements.js';
 import { isUpdateBlocked } from './lib/update.js';
 import InboxView from './components/InboxView.jsx';
 import NotifSettingsView from './components/NotifSettingsView.jsx';
+import PrivacyView from './components/PrivacyView.jsx';
 import { startInbox, stopInbox } from './lib/inbox.js';
 import { ensureChannels } from './lib/notify.js';
 import { createPortal } from 'react-dom';
@@ -445,6 +446,7 @@ function Shell() {
         <ProfileView />
         <InboxView />
         <NotifSettingsView />
+        <PrivacyView />
 
         <Hero tag="header" title={shortT(L.t, L.label)} sig={L.id}>
           <HeroText
@@ -484,7 +486,7 @@ function Shell() {
       <ProgressBar />
 
       <BottomNav
-        selected={isLesson ? 'lesson' : isBook || v === 'inbox' || v === 'notifset' ? 'home' : v}
+        selected={isLesson ? 'lesson' : isBook || v === 'inbox' || v === 'notifset' ? 'home' : v === 'privacy' ? 'me' : v}
         onGo={(k) => {
           if (!canLeave()) return;
           if (k === 'lesson') resume();

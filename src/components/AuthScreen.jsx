@@ -3,6 +3,7 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import { authUrlError } from '../lib/supabase.js';
 import { APP_VERSION } from '../version.js';
 import logo from '../assets/logo.svg';
+import { PrivacyOverlay } from './PrivacyView.jsx';
 
 // رسائل الخطأ بالعربية
 function arabicError(err) {
@@ -34,6 +35,7 @@ function arabicError(err) {
 export default function AuthScreen() {
   const { signIn, signUp, enterGuest, requestReset, verifyCode, resendSignup } = useAuth();
   const [mode, setMode] = useState('login'); // login | signup | forgot
+  const [privacy, setPrivacy] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -222,6 +224,12 @@ export default function AuthScreen() {
               </button>
             )}
             {isSignup && <p className="auth-note">سيُنقل تقدّمك الحالي على هذا الجهاز إلى حسابك الجديد.</p>}
+            {isSignup && (
+              <p className="auth-note">
+                بإنشاء الحساب تؤكد اطلاعك على{' '}
+                <button type="button" className="auth-inline" onClick={() => setPrivacy(true)}>سياسة الخصوصية</button>.
+              </p>
+            )}
           </form>
         )}
 
@@ -231,8 +239,10 @@ export default function AuthScreen() {
             <small>الدرس الأول فقط، بدون حساب</small>
           </button>
         )}
+        <button type="button" className="auth-link" onClick={() => setPrivacy(true)}>سياسة الخصوصية</button>
         <p className="auth-ver">الإصدار {APP_VERSION}</p>
       </div>
+      {privacy && <PrivacyOverlay onClose={() => setPrivacy(false)} />}
     </div>
   );
 }

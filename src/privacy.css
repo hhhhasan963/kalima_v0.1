@@ -1,0 +1,44 @@
+/* ===== صفحة الخصوصية: تستعمل متغيرات التطبيق (--card --ink --mut --line --board --chalk) فتتبع الوضع الداكن تلقائياً ===== */
+body[data-v=privacy] #prv{display:block}
+
+.prv{line-height:1.9;font-size:15px}
+.prv p{margin:0 0 8px}
+.prv ul,.prv ol{margin:6px 0 8px;padding-inline-start:22px}
+.prv li{margin:0 0 4px}
+
+/* الملخص: الشيء الوحيد المميّز في الصفحة (حافة صفراء كبطاقة التحية) */
+.prv-sum{border-inline-start:4px solid var(--chalk)}
+.prv-lead{font-weight:600;color:var(--ink)}
+.prv-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--mut)}
+.prv-link{border:0;background:none;padding:8px 0;min-height:44px;color:var(--ok);font:700 14px inherit;font-family:inherit;cursor:pointer}
+
+/* البنود: بطاقات قابلة للطي (حركة السهم تستجيب للمس فقط) */
+.prv-sec{padding:0;overflow:hidden}
+.prv-sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:12px 16px;font-weight:700;color:var(--ink)}
+.prv-sec>summary::-webkit-details-marker{display:none}
+.prv-sec>summary::after{content:'';flex:none;width:8px;height:8px;border-inline-end:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s}
+.prv-sec[open]>summary::after{transform:rotate(-135deg)}
+.prv-sec>summary:focus-visible{outline:3px solid #1c8fd6;outline-offset:-3px}
+.prv-body{padding:0 16px 16px}
+.prv-body h3{margin:14px 0 4px;font-size:14px;color:var(--mut)}
+.prv-body dl{margin:0;display:grid;gap:14px}
+.prv-body dt{font-weight:700}
+.prv-body dd{margin:2px 0 0}
+.prv-body dd.why{font-size:13.5px;color:var(--mut)}
+.prv-body a{color:var(--ok);font-weight:700}
+
+.prv-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:8px;padding:10px 20px;border-radius:12px;background:var(--board);color:#fff!important;font:700 15px inherit;font-family:inherit;text-decoration:none}
+
+/* تنبيه لصاحب التطبيق ما دامت بيانات التواصل ناقصة */
+.prv-warn{margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px solid var(--bad);color:var(--bad);font-size:13.5px;font-weight:700}
+
+/* نافذة كاملة من شاشة الدخول */
+.prv-ov{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);padding-top:var(--sat)}
+.prv-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.prv-bar button{width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--ink);font-size:18px;cursor:pointer}
+.prv-scroll{flex:1;overflow:auto;width:100%;max-width:640px;margin:0 auto;padding:16px 16px calc(28px + var(--sab))}
+
+@media (prefers-reduced-motion:reduce){.prv-sec>summary::after{transition:none}}
+
+/* رابط داخل سطر نصي في شاشة الدخول */
+.auth-inline{border:0;background:none;padding:0;color:var(--ok);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}

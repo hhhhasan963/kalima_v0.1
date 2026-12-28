@@ -120,6 +120,11 @@ export default function ProfileView() {
           <span className="go">عرض ›</span>
         </button>
       )}
+      <button type="button" className="card pfn" id="pfp" onClick={() => go('privacy')}>
+        <span aria-hidden="true">🔒</span>
+        <b>{user && !guest && !preview ? 'الخصوصية وحذف الحساب' : 'سياسة الخصوصية'}</b>
+        <span className="go">عرض ›</span>
+      </button>
       <p className="sec">الإعدادات</p>
       <div className="card">
         <label className="sw">
