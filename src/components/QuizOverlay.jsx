@@ -45,7 +45,8 @@ export default function QuizOverlay({ L: L0, cfg, mix, backTick, onClose, onComp
   const firstTick = useRef(backTick);
   useEffect(() => {
     if (backTick === firstTick.current) return;
-    if (showMist) setShowMist(false); // الرجوع من صفحة الأخطاء ← الملخص
+    if (rep) setRep(null); // نافذة البلاغ تُغلق أولاً
+    else if (showMist) setShowMist(false); // الرجوع من صفحة الأخطاء ← الملخص
     else if (phase === 'end') onLesson(); // النقاط أُضيفت عند انتهاء التمرين
     else setExit(true);
   }, [backTick]);

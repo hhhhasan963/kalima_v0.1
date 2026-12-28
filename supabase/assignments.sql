@@ -25,7 +25,7 @@ as $function$
 declare v_id uuid;
 begin
   perform public.assert_teacher();
-  if not exists (select 1 from public.lessons where id = p_lesson and published) then raise exception 'الدرس غير موجود أو غير منشور'; end if;
+  if not exists (select 1 from public.lessons where id = p_lesson and published and coalesce(access, '') <> 'closed') then raise exception 'الدرس غير موجود أو غير منشور أو مقفل'; end if;
   if p_due is null or p_due < now() + interval '5 minutes' or p_due > now() + interval '180 days' then raise exception 'الموعد يجب أن يكون بعد 5 دقائق على الأقل وخلال 180 يوماً'; end if;
   if char_length(coalesce(p_title, '')) > 120 then raise exception 'الملاحظة أطول من 120 حرفاً'; end if;
   if p_user_ids is not null and (cardinality(p_user_ids) = 0 or cardinality(p_user_ids) > 5000) then raise exception 'قائمة الطلاب غير صالحة'; end if;
@@ -62,7 +62,9 @@ begin
     with a as (select * from public.assignments where status = 'active' order by due_at desc limit 50),
     t as (select a.id aid, u.id uid from a join auth.users u
             on ((a.user_ids is null and u.created_at <= a.created_at) or u.id = any(a.user_ids))
-           where not exists (select 1 from public.teachers x where x.user_id = u.id)),
+            join public.lessons al on al.id = a.lesson_id
+           where not exists (select 1 from public.teachers x where x.user_id = u.id)
+             and exists (select 1 from public.progress p where p.user_id = u.id and p.state->>'grade' = al.grade)),
     d as (select a.id aid, qa.user_id uid, min(qa.created_at) done_at
             from a join public.quiz_attempts qa on qa.lesson_id = a.lesson_id and not qa.retry and qa.created_at >= a.created_at
                                                 and qa.total >= 5 and qa.correct * 100 >= a.min_pct * qa.total
@@ -109,7 +111,8 @@ begin
                        where qa.user_id = u.id and qa.lesson_id = a.lesson_id and not qa.retry and qa.created_at >= a.created_at) as best
                 from auth.users u left join public.progress p on p.user_id = u.id
                where ((a.user_ids is null and u.created_at <= a.created_at) or u.id = any(a.user_ids))
-                 and not exists (select 1 from public.teachers x where x.user_id = u.id)) s), '[]'::jsonb));
+                 and not exists (select 1 from public.teachers x where x.user_id = u.id)
+                 and p.state->>'grade' = (select grade from public.lessons where id = a.lesson_id)) s), '[]'::jsonb));
 end;
 $function$;
 
@@ -137,6 +140,8 @@ begin
                                   where qa.user_id = v_uid and qa.lesson_id = a.lesson_id and not qa.retry and qa.created_at >= a.created_at
                                     and qa.total >= 5 and qa.correct * 100 >= a.min_pct * qa.total) d on true
              where a.status = 'active'
+               and l.published and coalesce(l.access, '') <> 'closed'
+               and exists (select 1 from public.progress p where p.user_id = v_uid and p.state->>'grade' = l.grade)
                and a.due_at > now() - interval '30 days'
                and ((a.user_ids is null and v_since <= a.created_at) or v_uid = any(a.user_ids))) r), '[]'::jsonb);
 end;

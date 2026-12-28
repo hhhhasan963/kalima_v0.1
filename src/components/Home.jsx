@@ -170,6 +170,7 @@ function AssignmentsCard({ onOpen }) {
               <b dir="auto">{a.label} — {a.lessonTitleAr || a.lessonTitle}</b>
               {a.note && <span>{a.note}</span>}
               <small className={'due ' + d.tone}>{d.text}{a.minPct ? ` · نجاح ${a.minPct}٪ فأكثر` : ''}</small>
+              <small>حُلّ 5 أسئلة على الأقل ليُحسب الواجب</small>
             </div>
             <button type="button" className="btn p" onClick={() => onOpen(a)}>ابدأ</button>
           </div>

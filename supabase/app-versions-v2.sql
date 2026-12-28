@@ -136,6 +136,9 @@ begin
     end loop;
   end if;
   if (select count(*) from jsonb_object_keys(clean)) > 4 then raise exception 'الحد الأقصى أربعة روابط'; end if;
+  if clean = '{}'::jsonb and exists (select 1 from public.app_versions where code = v_code and mandatory) then
+    raise exception 'لا يمكن حذف رابط التنزيل من إصدار إجباري';
+  end if;
   insert into public.app_versions (code, name, links, notes) values (v_code, p_name, clean, left(coalesce(p_notes, ''), 2000))
   on conflict (code) do update set name = excluded.name, links = excluded.links, notes = excluded.notes;
   return jsonb_build_object('code', v_code);
@@ -151,6 +154,9 @@ create or replace function public.teacher_set_app_flags(p_code int, p_allowed bo
 as $function$
 begin
   perform public.assert_teacher();
+  if p_mandatory and exists (select 1 from public.app_versions where code = p_code and links = '{}'::jsonb) then
+    raise exception 'أضف رابط تنزيل قبل جعل الإصدار إجبارياً';
+  end if;
   update public.app_versions set allowed = coalesce(p_allowed, allowed), mandatory = coalesce(p_mandatory, mandatory) where code = p_code;
   if not found then raise exception 'الإصدار غير موجود'; end if;
 end;

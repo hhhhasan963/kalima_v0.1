@@ -127,6 +127,8 @@ function Shell() {
   const [sheet, setSheet] = useState(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [backTick, setBackTick] = useState(0);
+  const [rep, setRep] = useState(null); // بلاغ «الترجمة» المفتوح
+  useEffect(() => setRep(null), [v, tab]);
 
   // الانتقال بين الدروس
   useEffect(() => {
@@ -238,9 +240,10 @@ function Shell() {
 
   // زر الرجوع أثناء التمرين يسأل «تريد الخروج؟»، وأثناء المراجعة يغلقها
   guardRef.current = {
-    open: !!overlay,
+    open: !!overlay || !!rep,
     back: () => {
-      if (overlay === 'quiz' || overlay === 'rv' || overlay === 'mx') setBackTick((t) => t + 1);
+      if (rep) setRep(null);
+      else if (overlay === 'quiz' || overlay === 'rv' || overlay === 'mx') setBackTick((t) => t + 1);
       else {
         sp.stop();
         setOverlay(null);
@@ -255,6 +258,7 @@ function Shell() {
   };
   // واجب من المعلم: يفتح اختبار الدرس مباشرة
   const openAssignment = (a) => {
+    if (!lessons.some((l) => l.id === a.lessonId && !l.locked)) return toast('درس هذا الواجب غير متاح الآن. تأكد من الصف المختار والاتصال.', 3500);
     const target = 'lesson/' + a.lessonId;
     keepTab.current = target !== v;
     go(target);
@@ -467,7 +471,7 @@ function Shell() {
             />
           </section>
           <section id="cmp" className={tab === 'cmp' ? 'on' : ''}>
-            <CompareTab key={L.id} L={L} />
+            <CompareTab key={L.id} L={L} rep={rep} setRep={setRep} />
           </section>
           <section id="quiz" className={tab === 'quiz' ? 'on' : ''}>
             <QuizTab L={L} onStart={openQuiz} />

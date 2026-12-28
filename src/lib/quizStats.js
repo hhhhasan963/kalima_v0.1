@@ -69,7 +69,7 @@ export function migrateGuest(uid) {
 }
 
 // فشل مؤقت (شبكة أو خادم) ← نُبقي المحاولة ونعيد لاحقاً. غير ذلك (رفض الخادم للبيانات) ← نتخلى عنها حتى لا تعلق الطابور
-const isTransient = (e) => !e || e.status === 0 || e.status === 401 || e.status === 429 || /^PGRST30/.test(e.code || '') || /JWT/i.test(String(e.message || '')) || e.status >= 500 || /fetch|network|timeout|Failed/i.test(String(e.message || ''));
+const isTransient = (e) => !e || /blocked_version/.test(String(e.message || '')) || e.status === 0 || e.status === 401 || e.status === 429 || /^PGRST30/.test(e.code || '') || /JWT/i.test(String(e.message || '')) || e.status >= 500 || /fetch|network|timeout|Failed/i.test(String(e.message || ''));
 
 let inflight = null;
 

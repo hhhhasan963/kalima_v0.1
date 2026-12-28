@@ -9,12 +9,12 @@ const MODES = [
   ['hid-en', 'أخفِ الإنكليزي'],
 ];
 
-export default function CompareTab({ L }) {
+// rep/setRep في App حتى يغلق زر الرجوع نافذة البلاغ
+export default function CompareTab({ L, rep, setRep }) {
   const sp = useSpeech();
   const SS = L.SS;
   const [mode, setMode] = useState('');
   const canReport = useReportAccess();
-  const [rep, setRep] = useState(null);
   const [revealed, setRevealed] = useState(() => new Set());
 
   const toggleCard = (i) =>

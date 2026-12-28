@@ -37,7 +37,7 @@ export default function AssignmentsView() {
   useEffect(() => {
     if (!active) return setSure('');
     load();
-    listLessonsForAssign().then((r) => setLessons((r || []).filter((l) => l.published))).catch(() => {});
+    listLessonsForAssign().then((r) => setLessons((r || []).filter((l) => l.published && l.access !== 'closed'))).catch(() => {});
     listUsers().then((r) => setUsers((r || []).filter((u) => !u.isTeacher))).catch(() => {});
   }, [active]);
 
@@ -53,12 +53,17 @@ export default function AssignmentsView() {
     const dueIso = new Date(form.due).toISOString();
     const userIds = form.all ? null : form.picked;
     try {
-      await createAssignment({ lessonId: form.lessonId, note: form.note.trim(), dueIso, minPct: form.minPct, userIds });
+      const created = await createAssignment({ lessonId: form.lessonId, note: form.note.trim(), dueIso, minPct: form.minPct, userIds });
       let note = 'تم إنشاء الواجب.';
       if (form.notify) {
         try {
-          const r = await sendPush({ ...announcement({ label: labelOf(form.lessonId), dueAt: dueIso, note: form.note.trim() }), userIds, category: 'reminder' });
-          note += r.total ? ` أُرسل إشعار إلى ${r.sent} من ${r.total} جهازاً.` : ' لا أجهزة مسجّلة للإشعار.';
+          // الإشعار للمستهدفين فعلاً (طلاب صف الدرس) لا لكل الطلاب
+          const ids = ((await assignmentDetail(created.id)).students || []).map((s) => s.id);
+          if (!ids.length) note += ' لا يوجد طلاب في صف هذا الدرس، فلم يُرسل إشعار.';
+          else {
+            const r = await sendPush({ ...announcement({ label: labelOf(form.lessonId), dueAt: dueIso, note: form.note.trim() }), userIds: ids, category: 'reminder' });
+            note += r.total ? ` أُرسل إشعار إلى ${r.sent} من ${r.total} جهازاً.` : ' لا أجهزة مسجّلة للإشعار.';
+          }
         } catch {
           note += ' تعذّر إرسال الإشعار (الواجب أُنشئ).';
         }
@@ -143,7 +148,7 @@ export default function AssignmentsView() {
             </select>
           </label>
           <input placeholder="ملاحظة للطلاب (اختيارية)" maxLength={120} value={form.note} onChange={(e) => set({ note: e.target.value })} aria-label="ملاحظة" />
-          <label><input type="radio" checked={form.all} onChange={() => set({ all: true })} /> جميع الطلاب</label>
+          <label><input type="radio" checked={form.all} onChange={() => set({ all: true })} /> جميع طلاب صف الدرس</label>
           <label><input type="radio" checked={!form.all} onChange={() => set({ all: false })} /> طلاب محددون ({form.picked.length})</label>
           {!form.all && (
             <div className="nf-list">
@@ -175,7 +180,7 @@ export default function AssignmentsView() {
               <div className="vrs-h">
                 <b dir="ltr">{a.label}</b>
                 <span className={'nf-st ' + (d.tone === 'late' ? 'failed' : d.tone === 'soon' ? 'scheduled' : '')}>{d.text}</span>
-                <span className="nbx-h">{a.picked ? `${a.picked} طلاب محددون` : 'جميع الطلاب'}{a.minPct ? ` · نجاح ${a.minPct}٪` : ''}</span>
+                <span className="nbx-h">{a.picked ? `${a.picked} طلاب محددون` : 'طلاب صف الدرس'}{a.minPct ? ` · نجاح ${a.minPct}٪` : ''}</span>
               </div>
               {a.title && <p className="rpv-note">{a.title}</p>}
               <div className="asv-bar" aria-label={`أنجز ${a.done} من ${a.targeted}`}><i style={{ width: pct + '%' }} /></div>

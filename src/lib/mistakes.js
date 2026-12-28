@@ -3,6 +3,7 @@ import { buildItem, groupMap, secFor, withDict } from './quizBank.js';
 // «راجع أخطائي»: اختبار من أضعف أسئلة الطالب في كل الدروس (من إحصاء الأسئلة).
 export const MIN_WEAK = 3; // أقل عدد يستحق عرض الميزة
 export const MAX_ITEMS = 10;
+export const WEAK_RATIO = 0.4; // سؤال آخر إجابته صحيحة يبقى ضعيفاً فقط إن كانت نسبة خطئه بهذا الحد
 
 const groupsCache = new WeakMap();
 const groupsOf = (L) => {
@@ -21,7 +22,7 @@ export function weakList(allStats, lessons) {
     if (!L) continue;
     const gm = groupsOf(L);
     for (const [gid, s] of Object.entries(st || {})) {
-      if (gm.has(gid) && s && s.w > 0 && s.n > 0) rows.push({ lid, gid, n: s.n, w: s.w, l: s.l, t: s.t || 0 });
+      if (gm.has(gid) && s && s.w > 0 && s.n > 0 && (s.l === 0 || s.w / s.n >= WEAK_RATIO)) rows.push({ lid, gid, n: s.n, w: s.w, l: s.l, t: s.t || 0 });
     }
   }
   const lastWrong = (r) => (r.l === 0 ? 0 : 1);

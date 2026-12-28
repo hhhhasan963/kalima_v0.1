@@ -28,13 +28,13 @@ const stats = {
 
 test('الترتيب: آخر مرة خطأ أولاً، ثم الأعلى نسبة خطأ، وتُهمل غير الصالحة', () => {
   const w = weakList(stats, [A, B, LOCKED]);
-  assert.deepEqual(w.map((r) => r.lid + ':' + r.gid), ['A:q2', 'B:q1', 'A:q1', 'A:q3']);
+  assert.deepEqual(w.map((r) => r.lid + ':' + r.gid), ['A:q2', 'B:q1', 'A:q1']); // q3: نسبة خطئه 20٪ وآخر إجابة صحيحة ← خرج
 });
 
 test('بناء الاختبار: أسئلة من عدة دروس تحمل درسها، وبحد أقصى', () => {
   const m = buildMistakes({ stats, lessons: [A, B, LOCKED], dict: null, limit: 3 });
   assert.equal(m.items.length, 3);
-  assert.equal(m.count, 4);
+  assert.equal(m.count, 3);
   assert.ok(m.items.every((c) => c.lid && c.lbl && c.gid && Array.isArray(c.o)));
   assert.deepEqual(new Set(m.items.map((c) => c.lid + ':' + c.gid)), new Set(['A:q2', 'B:q1', 'A:q1']));
   assert.equal(buildMistakes({ stats: {}, lessons: [A], dict: null }), null);
