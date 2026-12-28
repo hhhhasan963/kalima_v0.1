@@ -1,0 +1,36 @@
+/* ===== إحصاءات الطلاب (المعلم) ===== */
+body[data-v=stats] #stv{display:block}
+.stc-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.stc-chips button{font:inherit;font-size:14px;font-weight:700;padding:7px 14px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);cursor:pointer}
+.stc-chips button.on{background:var(--board);border-color:var(--board);color:#fff}
+.stc-boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stc-box{border:2px solid var(--c);border-radius:14px;overflow:hidden;background:var(--card);text-align:center}
+.stc-box small{display:block;background:var(--c);color:#fff;font-size:12px;font-weight:700;line-height:24px}
+.stc-box b{display:block;font-size:26px;line-height:54px;color:var(--c)}
+.stc-h{display:block;font-size:15px;margin:0 0 8px}
+.stc-h.out{margin:14px 2px 8px}
+.stc-days{display:flex;align-items:flex-end;gap:4px;height:84px;padding-top:4px}
+.stc-days i{flex:1;min-height:3px;background:var(--ok);border-radius:4px 4px 0 0;opacity:.85}
+.stc-days i[data-n="0"]{background:var(--line);height:3px!important}
+.stc-row{display:flex;align-items:center;gap:10px;width:100%;text-align:right;font:inherit;color:var(--ink);cursor:pointer;margin:0 0 10px}
+.stc-q{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.stc-t{flex:1;min-width:0;display:block}
+.stc-t b{display:block;font-size:15px;line-height:1.5;text-align:left}
+.stc-t small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.stc-pill{flex:none;min-width:64px;text-align:center;padding:5px 10px;border-radius:999px;font-weight:700;font-size:14px;background:#1f8a5b22;color:#1a7a50}
+.stc-pill.mid{background:#d89b0026;color:#9a6c00}
+.stc-pill.bad{background:#d9482b22;color:#c13a1f}
+:root[data-theme="dark"] .stc-pill{color:#6fd6a4}
+:root[data-theme="dark"] .stc-pill.mid{color:#f2c94c}
+:root[data-theme="dark"] .stc-pill.bad{color:#ff9a84}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stc-pill{color:#6fd6a4}:root:not([data-theme="light"]) .stc-pill.mid{color:#f2c94c}:root:not([data-theme="light"]) .stc-pill.bad{color:#ff9a84}}
+.stc-sec{display:flex;align-items:center;gap:10px;padding:6px 0}
+.stc-sec>span:first-child{flex:none;width:40%;font-size:14px}
+.stc-sec b{flex:none;width:46px;text-align:left;font-size:14px}
+.stc-bar{flex:1;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.stc-bar i{display:block;height:100%;border-radius:6px;background:var(--ok)}
+.stc-bar i.mid{background:#d89b00}
+.stc-bar i.bad{background:var(--bad)}
+.stc-chk{display:flex;align-items:center;gap:8px;margin:0 2px 12px;font-size:14px;color:var(--mut)}
+.stc-chk input{width:20px;height:20px;accent-color:var(--ok)}
+.stc-err{color:var(--bad)}
