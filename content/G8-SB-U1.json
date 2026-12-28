@@ -1,0 +1,1251 @@
+{
+  "schema": 3,
+  "subject": "english",
+  "grade": 8,
+  "stream": null,
+  "book": "sb",
+  "unit": 1,
+  "free": true,
+  "type": "u",
+  "label": "Unit 1",
+  "title": "Schools in the Past, Present and Future",
+  "titleAr": "المدارس في الماضي والحاضر والمستقبل",
+  "sentences": [
+    [
+      "In the past and about 30 years ago, there were no computers or Internet as we have today.",
+      "في الماضي ومنذ نحو 30 عاماً، لم تكن هناك حواسيب ولا إنترنت كما لدينا اليوم.",
+      0
+    ],
+    [
+      "At that period, schools weren’t provided with technological innovations of our time.",
+      "في تلك الفترة، لم تكن المدارس مزودة بالابتكارات التكنولوجية في عصرنا.",
+      0
+    ],
+    [
+      "The 21st century schools have changed with the development of modern technology and the needs of students.",
+      "تغيّرت مدارس القرن الحادي والعشرين مع تطور التكنولوجيا الحديثة واحتياجات الطلاب.",
+      1
+    ],
+    [
+      "Nowadays, teachers and students use modern technologies.",
+      "في هذه الأيام، يستخدم المعلمون والطلاب التقنيات الحديثة.",
+      1
+    ],
+    [
+      "They are using the Internet, computers, laptops, mobiles and a number of other means which are continually being improved and updated.",
+      "إنهم يستخدمون الإنترنت والحواسيب والحواسيب المحمولة والهواتف المحمولة وعدداً من الوسائل الأخرى التي يجري تحسينها وتحديثها باستمرار.",
+      1
+    ],
+    [
+      "Modern technologies have played a major role in education so that teachers no longer have to rely on their traditional methods of teaching.",
+      "لعبت التقنيات الحديثة دوراً كبيراً في التعليم بحيث لم يعد على المعلمين أن يعتمدوا على طرائقهم التقليدية في التدريس.",
+      1
+    ],
+    [
+      "That’s why the concept of a future school comes in.",
+      "لهذا يأتي مفهوم المدرسة المستقبلية.",
+      1
+    ],
+    [
+      "A future school combines high-quality education with the possibility of new technologies in order to convey useful and practical knowledge.",
+      "تجمع المدرسة المستقبلية بين التعليم عالي الجودة وإمكانية التقنيات الجديدة من أجل نقل معرفة مفيدة وعملية.",
+      1
+    ],
+    [
+      "Future educators will have to face the fact that students will need to learn in a flexible, personalized format.",
+      "سيتعين على المربين في المستقبل مواجهة حقيقة أن الطلاب سيحتاجون إلى التعلم بصيغة مرنة ومخصصة.",
+      2
+    ],
+    [
+      "This may mean having a more technology-focused classroom.",
+      "قد يعني هذا وجود صف يركز أكثر على التكنولوجيا.",
+      2
+    ],
+    [
+      "In these future schools, students will prefer their learning experience to meet their interests, their academic needs and their future careers.",
+      "في هذه المدارس المستقبلية، سيفضل الطلاب أن تلبي تجربتهم التعليمية اهتماماتهم واحتياجاتهم الأكاديمية ومهنهم المستقبلية.",
+      2
+    ],
+    [
+      "Some of the main features that are expected to be changed in the system of future schools are:",
+      "بعض الميزات الرئيسية المتوقع تغييرها في نظام المدارس المستقبلية هي:",
+      3
+    ],
+    [
+      "flying vehicles instead of school buses,",
+      "مركبات طائرة بدل الحافلات المدرسية،",
+      4
+    ],
+    [
+      "robotic teachers instead of humans,",
+      "معلمون آليون بدل البشر،",
+      5
+    ],
+    [
+      "practical work more than books.",
+      "عمل عملي أكثر من الكتب.",
+      6
+    ]
+  ],
+  "keywords": [
+    {
+      "w": "to provide",
+      "d": "to give something to be used",
+      "a": "يزوّد / يوفّر"
+    },
+    {
+      "w": "innovations",
+      "d": "ideas or ways of doing new things",
+      "a": "ابتكارات"
+    },
+    {
+      "w": "major",
+      "d": "very important",
+      "a": "رئيسي / مهم جداً"
+    },
+    {
+      "w": "rely",
+      "d": "depend on",
+      "a": "يعتمد على"
+    },
+    {
+      "w": "concept",
+      "d": "idea or plan",
+      "a": "مفهوم / فكرة"
+    },
+    {
+      "w": "to combine",
+      "d": "to put two or more different things together",
+      "a": "يجمع بين"
+    },
+    {
+      "w": "to convey",
+      "d": "to make ideas known to somebody",
+      "a": "ينقل"
+    },
+    {
+      "w": "practical",
+      "d": "connected with real situations rather than ideas",
+      "a": "عملي"
+    },
+    {
+      "w": "flexible",
+      "d": "able to change or suit new situations",
+      "a": "مرن"
+    },
+    {
+      "w": "to personalize",
+      "d": "to make something belong to a particular person",
+      "a": "يخصّص"
+    },
+    {
+      "w": "format",
+      "d": "the general plan or design of something",
+      "a": "صيغة / تنسيق"
+    }
+  ],
+  "questions": [
+    {
+      "id": "c01",
+      "cat": "comp",
+      "ref": [
+        2
+      ],
+      "variants": [
+        {
+          "q": "According to the text, how have 21st century schools changed?",
+          "o": [
+            "With the development of modern technology and the needs of students",
+            "By closing all computer rooms",
+            "By using fewer technologies in classrooms",
+            "By making the school day shorter"
+          ],
+          "oa": [
+            "مع تطور التكنولوجيا الحديثة واحتياجات الطلاب",
+            "بإغلاق كل غرف الحواسيب",
+            "باستخدام تقنيات أقل في الصفوف",
+            "بجعل اليوم الدراسي أقصر"
+          ],
+          "a": 0,
+          "e": "تغيّرت مدارس القرن الحادي والعشرين مع تطور التكنولوجيا الحديثة واحتياجات الطلاب: changed with the development of modern technology and the needs of students.",
+          "qa": "وفق النص، كيف تغيّرت مدارس القرن الحادي والعشرين؟"
+        },
+        {
+          "q": "The 21st century schools have changed with the development of modern technology and the needs of students.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: تغيّرت المدارس مع تطور التكنولوجيا الحديثة واحتياجات الطلاب.",
+          "qa": "تغيّرت مدارس القرن الحادي والعشرين مع تطور التكنولوجيا الحديثة واحتياجات الطلاب."
+        },
+        {
+          "q": "The 21st century schools have changed only because of new school buildings.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: التغيّر جاء مع تطور التكنولوجيا الحديثة واحتياجات الطلاب، وليس بسبب المباني.",
+          "qa": "تغيّرت مدارس القرن الحادي والعشرين بسبب المباني المدرسية الجديدة فقط."
+        }
+      ]
+    },
+    {
+      "id": "c02",
+      "cat": "comp",
+      "ref": [
+        3,
+        4
+      ],
+      "variants": [
+        {
+          "q": "In “They are using the Internet, computers, laptops, mobiles…”, what does “They” refer to?",
+          "o": [
+            "teachers and students",
+            "computers and laptops",
+            "future schools",
+            "technological innovations"
+          ],
+          "oa": [
+            "المعلمين والطلاب",
+            "الحواسيب والحواسيب المحمولة",
+            "المدارس المستقبلية",
+            "الابتكارات التكنولوجية"
+          ],
+          "a": 0,
+          "e": "They تعود إلى المعلمين والطلاب في الجملة السابقة: teachers and students use modern technologies.",
+          "qa": "في عبارة “They are using the Internet, computers, laptops, mobiles…”، إلى ماذا تعود كلمة “They”؟"
+        },
+        {
+          "q": "“They” in the sentence about the Internet, computers and laptops refers to teachers and students.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: الجملة السابقة تتحدث عن المعلمين والطلاب (teachers and students).",
+          "qa": "كلمة “They” في الجملة عن الإنترنت والحواسيب والحواسيب المحمولة تعود إلى المعلمين والطلاب."
+        },
+        {
+          "q": "“They” in the sentence about the Internet, computers and laptops refers to future educators.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: they تعود إلى المعلمين والطلاب في هذه الأيام، وليس إلى المربين في المستقبل.",
+          "qa": "كلمة “They” في الجملة عن الإنترنت والحواسيب والحواسيب المحمولة تعود إلى المربين في المستقبل."
+        }
+      ]
+    },
+    {
+      "id": "c03",
+      "cat": "comp",
+      "ref": [
+        7
+      ],
+      "variants": [
+        {
+          "q": "Why does a future school combine high-quality education with new technologies?",
+          "o": [
+            "To convey useful and practical knowledge",
+            "To make students stay at home",
+            "To reduce the number of teachers",
+            "To make lessons longer"
+          ],
+          "oa": [
+            "لنقل معرفة مفيدة وعملية",
+            "لجعل الطلاب يبقون في البيت",
+            "لتقليل عدد المعلمين",
+            "لجعل الدروس أطول"
+          ],
+          "a": 0,
+          "e": "تجمع المدرسة المستقبلية بين التعليم عالي الجودة والتقنيات الجديدة من أجل نقل معرفة مفيدة وعملية: to convey useful and practical knowledge.",
+          "qa": "لماذا تجمع المدرسة المستقبلية بين التعليم عالي الجودة والتقنيات الجديدة؟"
+        },
+        {
+          "q": "A future school combines high-quality education with new technologies to convey useful and practical knowledge.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: الهدف هو نقل معرفة مفيدة وعملية (useful and practical knowledge).",
+          "qa": "تجمع المدرسة المستقبلية بين التعليم عالي الجودة والتقنيات الجديدة لنقل معرفة مفيدة وعملية."
+        },
+        {
+          "q": "A future school combines education with new technologies only to save money.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: الهدف المذكور هو نقل معرفة مفيدة وعملية وليس توفير المال.",
+          "qa": "تجمع المدرسة المستقبلية بين التعليم والتقنيات الجديدة لتوفير المال فقط."
+        }
+      ]
+    },
+    {
+      "id": "c04",
+      "cat": "comp",
+      "ref": [
+        9
+      ],
+      "variants": [
+        {
+          "q": "What will classrooms focus on in the future?",
+          "o": [
+            "Technology",
+            "Sports",
+            "Art",
+            "Old books"
+          ],
+          "oa": [
+            "التكنولوجيا",
+            "الرياضة",
+            "الفن",
+            "الكتب القديمة"
+          ],
+          "a": 0,
+          "e": "قد يعني ذلك وجود صف يركز أكثر على التكنولوجيا: a more technology-focused classroom.",
+          "qa": "على ماذا ستركز الصفوف في المستقبل؟"
+        },
+        {
+          "q": "Future classrooms may be more technology-focused.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: قد يعني ذلك وجود صف يركز أكثر على التكنولوجيا (a more technology-focused classroom).",
+          "qa": "قد تركز الصفوف المستقبلية أكثر على التكنولوجيا."
+        },
+        {
+          "q": "Future classrooms will focus less on technology than classrooms today.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: النص يقول إن الصف سيركز أكثر على التكنولوجيا.",
+          "qa": "ستركز الصفوف المستقبلية على التكنولوجيا أقل من صفوف اليوم."
+        }
+      ]
+    },
+    {
+      "id": "c05",
+      "cat": "comp",
+      "ref": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "variants": [
+        {
+          "q": "Which of these is one of the main features expected to change in future schools?",
+          "o": [
+            "Flying vehicles instead of school buses",
+            "Free lunch for all students",
+            "Longer school days",
+            "Bigger school playgrounds"
+          ],
+          "oa": [
+            "مركبات طائرة بدل الحافلات المدرسية",
+            "وجبة غداء مجانية لكل الطلاب",
+            "أيام دراسية أطول",
+            "ملاعب مدرسية أكبر"
+          ],
+          "a": 0,
+          "e": "من الميزات المتوقعة مركبات طائرة بدل الحافلات المدرسية: flying vehicles instead of school buses.",
+          "qa": "أي مما يلي من الميزات الرئيسية المتوقع تغييرها في المدارس المستقبلية؟"
+        },
+        {
+          "q": "Longer school holidays are mentioned as a main feature of future schools.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: الميزات المذكورة هي مركبات طائرة ومعلمون آليون وعمل عملي أكثر من الكتب.",
+          "qa": "تُذكر العطل المدرسية الأطول كميزة رئيسية للمدارس المستقبلية."
+        }
+      ]
+    },
+    {
+      "id": "c06",
+      "cat": "comp",
+      "ref": [
+        0,
+        1
+      ],
+      "variants": [
+        {
+          "q": "Before the 21st century, technology was ___ it is used today.",
+          "o": [
+            "never used as",
+            "used less than",
+            "used the same as",
+            "used more than"
+          ],
+          "oa": [
+            "لم تُستخدم أبداً مثل",
+            "تُستخدم أقل من",
+            "تُستخدم بالقدر نفسه مثل",
+            "تُستخدم أكثر من"
+          ],
+          "a": 1,
+          "e": "لم تكن هناك حواسيب ولا إنترنت قبل نحو 30 عاماً، أي أن التكنولوجيا كانت تُستخدم أقل من اليوم.",
+          "qa": "قبل القرن الحادي والعشرين، كانت التكنولوجيا ___ استخدامها اليوم."
+        },
+        {
+          "q": "About 30 years ago, there were no ___ or Internet.",
+          "o": [
+            "computers",
+            "schools",
+            "teachers",
+            "books"
+          ],
+          "oa": [
+            "حواسيب",
+            "مدارس",
+            "معلمون",
+            "كتب"
+          ],
+          "a": 0,
+          "e": "لم تكن هناك حواسيب ولا إنترنت منذ نحو 30 عاماً: no computers or Internet.",
+          "qa": "منذ نحو 30 عاماً، لم تكن هناك ___ ولا إنترنت."
+        },
+        {
+          "q": "About 30 years ago, schools were provided with the technological innovations of our time.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: المدارس لم تكن مزودة بالابتكارات التكنولوجية في ذلك الوقت: schools weren’t provided.",
+          "qa": "كانت المدارس منذ نحو 30 عاماً مزودة بالابتكارات التكنولوجية في عصرنا."
+        },
+        {
+          "q": "About 30 years ago, there were no computers or Internet as we have today.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: لم تكن هناك حواسيب ولا إنترنت كما لدينا اليوم.",
+          "qa": "لم تكن هناك حواسيب ولا إنترنت منذ نحو 30 عاماً كما لدينا اليوم."
+        }
+      ]
+    },
+    {
+      "id": "c07",
+      "cat": "comp",
+      "ref": [
+        10
+      ],
+      "variants": [
+        {
+          "q": "Students will prefer their learning experience to be ___ in future schools.",
+          "o": [
+            "neglected",
+            "prevented",
+            "satisfying",
+            "delayed"
+          ],
+          "oa": [
+            "مهملة",
+            "ممنوعة",
+            "مُرضية",
+            "مؤجّلة"
+          ],
+          "a": 2,
+          "e": "سيفضل الطلاب أن تلبي تجربتهم التعليمية اهتماماتهم واحتياجاتهم، أي أن تكون مُرضية.",
+          "qa": "سيفضل الطلاب أن تكون تجربتهم التعليمية ___ في المدارس المستقبلية."
+        },
+        {
+          "q": "In future schools, students will prefer their learning experience to meet their interests, their academic needs and their future ___.",
+          "o": [
+            "games",
+            "careers",
+            "holidays",
+            "teachers"
+          ],
+          "oa": [
+            "ألعابهم",
+            "مهنهم",
+            "عطلهم",
+            "معلميهم"
+          ],
+          "a": 1,
+          "e": "سيفضل الطلاب تجربة تلبي اهتماماتهم واحتياجاتهم ومهنهم المستقبلية: their future careers.",
+          "qa": "في المدارس المستقبلية، سيفضل الطلاب أن تلبي تجربتهم التعليمية اهتماماتهم واحتياجاتهم الأكاديمية و___ المستقبلية."
+        },
+        {
+          "q": "In future schools, students will prefer a learning experience that meets their interests.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: سيفضل الطلاب تجربة تعليمية تلبي اهتماماتهم (meet their interests).",
+          "qa": "في المدارس المستقبلية، سيفضل الطلاب تجربة تعليمية تلبي اهتماماتهم."
+        }
+      ]
+    },
+    {
+      "id": "c08",
+      "cat": "comp",
+      "ref": [
+        3,
+        4
+      ],
+      "variants": [
+        {
+          "q": "Nowadays technologies are ___ being improved and updated.",
+          "o": [
+            "carelessly",
+            "continuously",
+            "completely",
+            "rarely"
+          ],
+          "oa": [
+            "بإهمال",
+            "باستمرار",
+            "بالكامل",
+            "نادراً"
+          ],
+          "a": 1,
+          "e": "الوسائل التقنية يجري تحسينها وتحديثها باستمرار: continually being improved and updated.",
+          "qa": "في هذه الأيام يجري تحسين التقنيات وتحديثها ___."
+        },
+        {
+          "q": "Nowadays, teachers and students use the Internet, computers, laptops and mobiles.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: يستخدم المعلمون والطلاب الإنترنت والحواسيب والحواسيب المحمولة والهواتف المحمولة.",
+          "qa": "في هذه الأيام، يستخدم المعلمون والطلاب الإنترنت والحواسيب والحواسيب المحمولة والهواتف المحمولة."
+        },
+        {
+          "q": "Modern technologies are never improved or updated.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: يجري تحسين التقنيات وتحديثها باستمرار (continually).",
+          "qa": "التقنيات الحديثة لا تُحسَّن ولا تُحدَّث أبداً."
+        }
+      ]
+    },
+    {
+      "id": "c09",
+      "cat": "comp",
+      "ref": [
+        5
+      ],
+      "variants": [
+        {
+          "q": "Modern technologies have played a ___ in education.",
+          "o": [
+            "main role",
+            "minor role",
+            "useless function",
+            "harmful effect"
+          ],
+          "oa": [
+            "دوراً رئيسياً",
+            "دوراً ثانوياً",
+            "وظيفة عديمة الفائدة",
+            "تأثيراً ضاراً"
+          ],
+          "a": 0,
+          "e": "لعبت التقنيات الحديثة دوراً كبيراً في التعليم: a major role in education.",
+          "qa": "لعبت التقنيات الحديثة ___ في التعليم."
+        },
+        {
+          "q": "Modern technologies have played a major role in ___.",
+          "o": [
+            "sports",
+            "education",
+            "farming",
+            "travel"
+          ],
+          "oa": [
+            "الرياضة",
+            "التعليم",
+            "الزراعة",
+            "السفر"
+          ],
+          "a": 1,
+          "e": "لعبت التقنيات الحديثة دوراً كبيراً في التعليم: a major role in education.",
+          "qa": "لعبت التقنيات الحديثة دوراً كبيراً في ___."
+        },
+        {
+          "q": "Modern technologies have played no role in education.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: لعبت التقنيات الحديثة دوراً كبيراً في التعليم (a major role).",
+          "qa": "لم تلعب التقنيات الحديثة أي دور في التعليم."
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "cat": "comp",
+      "ref": [
+        9,
+        14
+      ],
+      "variants": [
+        {
+          "q": "Future education will…",
+          "o": [
+            "be based on traditional ways.",
+            "depend on functional activities.",
+            "rely on books during school work.",
+            "ignore technology completely."
+          ],
+          "oa": [
+            "يقوم على الطرق التقليدية.",
+            "يعتمد على أنشطة عملية.",
+            "يعتمد على الكتب أثناء العمل المدرسي.",
+            "يتجاهل التكنولوجيا تماماً."
+          ],
+          "a": 1,
+          "e": "من الميزات المتوقعة عمل عملي أكثر من الكتب (practical work more than books)، فالتعليم المستقبلي يعتمد على أنشطة عملية.",
+          "qa": "التعليم في المستقبل سوف…"
+        },
+        {
+          "q": "Future education will depend on practical work more than on books.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: من الميزات المتوقعة عمل عملي أكثر من الكتب (practical work more than books).",
+          "qa": "سيعتمد التعليم في المستقبل على العمل العملي أكثر من الكتب."
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "cat": "comp",
+      "ref": [
+        5
+      ],
+      "variants": [
+        {
+          "q": "Teachers no longer have to rely on their ___ methods of teaching.",
+          "o": [
+            "robotic",
+            "practical",
+            "traditional",
+            "flexible"
+          ],
+          "oa": [
+            "الآلية",
+            "العملية",
+            "التقليدية",
+            "المرنة"
+          ],
+          "a": 2,
+          "e": "لم يعد على المعلمين أن يعتمدوا على طرائقهم التقليدية: their traditional methods of teaching.",
+          "qa": "لم يعد على المعلمين أن يعتمدوا على طرائق التدريس ___ لديهم."
+        },
+        {
+          "q": "Teachers still have to rely only on their traditional methods of teaching.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: لم يعد على المعلمين أن يعتمدوا على طرائقهم التقليدية (no longer have to rely).",
+          "qa": "ما زال على المعلمين أن يعتمدوا على طرائقهم التقليدية في التدريس فقط."
+        }
+      ]
+    },
+    {
+      "id": "c12",
+      "cat": "comp",
+      "ref": [
+        7
+      ],
+      "variants": [
+        {
+          "q": "A future school combines high-quality education with the possibility of ___.",
+          "o": [
+            "old books",
+            "longer holidays",
+            "bigger buses",
+            "new technologies"
+          ],
+          "oa": [
+            "الكتب القديمة",
+            "العطل الأطول",
+            "الحافلات الأكبر",
+            "التقنيات الجديدة"
+          ],
+          "a": 3,
+          "e": "تجمع المدرسة المستقبلية بين التعليم عالي الجودة وإمكانية التقنيات الجديدة: the possibility of new technologies.",
+          "qa": "تجمع المدرسة المستقبلية بين التعليم عالي الجودة وإمكانية ___."
+        },
+        {
+          "q": "A future school separates high-quality education from new technologies.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: المدرسة المستقبلية تجمع بين التعليم عالي الجودة والتقنيات الجديدة (combines).",
+          "qa": "تفصل المدرسة المستقبلية بين التعليم عالي الجودة والتقنيات الجديدة."
+        }
+      ]
+    },
+    {
+      "id": "c13",
+      "cat": "comp",
+      "ref": [
+        5,
+        6
+      ],
+      "variants": [
+        {
+          "q": "In “That’s why the concept of a future school comes in”, what does “That’s why” refer to?",
+          "o": [
+            "Modern technologies have changed education, so teachers no longer rely on traditional methods",
+            "Students prefer to stay at home",
+            "Schools were closed 30 years ago",
+            "Teachers have robotic assistants"
+          ],
+          "oa": [
+            "غيّرت التقنيات الحديثة التعليم، فلم يعد المعلمون يعتمدون على الطرائق التقليدية",
+            "يفضل الطلاب البقاء في البيت",
+            "أُغلقت المدارس منذ 30 عاماً",
+            "لدى المعلمين مساعدون آليون"
+          ],
+          "a": 0,
+          "e": "That’s why تشير إلى السبب في الجملة السابقة: لعبت التقنيات الحديثة دوراً كبيراً ولم يعد المعلمون يعتمدون على الطرائق التقليدية.",
+          "qa": "في جملة “That’s why the concept of a future school comes in”، إلى ماذا تشير عبارة “That’s why”؟"
+        },
+        {
+          "q": "The concept of a future school comes in because modern technologies have played a major role in education.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: تشير That’s why إلى الدور الكبير للتقنيات الحديثة في التعليم.",
+          "qa": "يأتي مفهوم المدرسة المستقبلية لأن التقنيات الحديثة لعبت دوراً كبيراً في التعليم."
+        },
+        {
+          "q": "The concept of a future school comes in because traditional methods are the best way of teaching.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: النص يقول إن المعلمين لم يعد عليهم الاعتماد على الطرائق التقليدية.",
+          "qa": "يأتي مفهوم المدرسة المستقبلية لأن الطرائق التقليدية هي أفضل طريقة للتدريس."
+        }
+      ]
+    },
+    {
+      "id": "c14",
+      "cat": "comp",
+      "ref": [
+        8
+      ],
+      "variants": [
+        {
+          "q": "What will future educators have to face?",
+          "o": [
+            "The fact that students will need to learn in a flexible, personalized format",
+            "The fact that students will not need teachers",
+            "The fact that schools will have no classrooms",
+            "The fact that technology will stop improving"
+          ],
+          "oa": [
+            "حقيقة أن الطلاب سيحتاجون إلى التعلم بصيغة مرنة ومخصصة",
+            "حقيقة أن الطلاب لن يحتاجوا إلى معلمين",
+            "حقيقة أن المدارس لن يكون فيها صفوف",
+            "حقيقة أن التكنولوجيا ستتوقف عن التحسن"
+          ],
+          "a": 0,
+          "e": "سيتعين على المربين مواجهة حقيقة أن الطلاب سيحتاجون إلى التعلم بصيغة مرنة ومخصصة: a flexible, personalized format.",
+          "qa": "ماذا سيتعين على المربين في المستقبل مواجهته؟"
+        },
+        {
+          "q": "In the future, students will need to learn in a flexible, personalized format.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: سيحتاج الطلاب إلى التعلم بصيغة مرنة ومخصصة.",
+          "qa": "في المستقبل، سيحتاج الطلاب إلى التعلم بصيغة مرنة ومخصصة."
+        }
+      ]
+    },
+    {
+      "id": "c15",
+      "cat": "comp",
+      "ref": [
+        12
+      ],
+      "variants": [
+        {
+          "q": "Which of these is expected to replace school buses?",
+          "o": [
+            "Robotic teachers",
+            "Practical work",
+            "Flying vehicles",
+            "Computers"
+          ],
+          "oa": [
+            "المعلمون الآليون",
+            "العمل العملي",
+            "المركبات الطائرة",
+            "الحواسيب"
+          ],
+          "a": 2,
+          "e": "من الميزات المتوقعة مركبات طائرة بدل الحافلات المدرسية: flying vehicles instead of school buses.",
+          "qa": "أي مما يلي يُتوقع أن يحل محل الحافلات المدرسية؟"
+        },
+        {
+          "q": "Robotic teachers are expected to replace school buses.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: المركبات الطائرة هي التي يُتوقع أن تحل محل الحافلات المدرسية.",
+          "qa": "يُتوقع أن يحل المعلمون الآليون محل الحافلات المدرسية."
+        }
+      ]
+    },
+    {
+      "id": "c16",
+      "cat": "comp",
+      "ref": [
+        13
+      ],
+      "variants": [
+        {
+          "q": "What is expected to be used instead of human teachers in future schools?",
+          "o": [
+            "Robotic teachers",
+            "Flying vehicles",
+            "New books",
+            "Video games"
+          ],
+          "oa": [
+            "معلمون آليون",
+            "مركبات طائرة",
+            "كتب جديدة",
+            "ألعاب فيديو"
+          ],
+          "a": 0,
+          "e": "من الميزات المتوقعة معلمون آليون بدل البشر: robotic teachers instead of humans.",
+          "qa": "ما الذي يُتوقع استخدامه بدل المعلمين البشر في المدارس المستقبلية؟"
+        },
+        {
+          "q": "Future schools are expected to have robotic teachers instead of humans.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: من الميزات المتوقعة معلمون آليون بدل البشر.",
+          "qa": "يُتوقع أن يكون في المدارس المستقبلية معلمون آليون بدل البشر."
+        }
+      ]
+    },
+    {
+      "id": "c17",
+      "cat": "comp",
+      "ref": [
+        14
+      ],
+      "variants": [
+        {
+          "q": "In future schools, there will be more ___ than books.",
+          "o": [
+            "practical work",
+            "school buses",
+            "homework",
+            "holidays"
+          ],
+          "oa": [
+            "عمل عملي",
+            "حافلات مدرسية",
+            "واجبات منزلية",
+            "عطل"
+          ],
+          "a": 0,
+          "e": "من الميزات المتوقعة عمل عملي أكثر من الكتب: practical work more than books.",
+          "qa": "في المدارس المستقبلية، سيكون هناك ___ أكثر من الكتب."
+        },
+        {
+          "q": "In future schools, students will have more books than practical work.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: المتوقع عمل عملي أكثر من الكتب (practical work more than books).",
+          "qa": "في المدارس المستقبلية، سيكون لدى الطلاب كتب أكثر من العمل العملي."
+        }
+      ]
+    },
+    {
+      "id": "c18",
+      "cat": "comp",
+      "ref": [],
+      "variants": [
+        {
+          "q": "What is the text mainly about?",
+          "o": [
+            "How schools have changed and how they will change with modern technology",
+            "The history of the Internet",
+            "How to build flying vehicles",
+            "Why students dislike school"
+          ],
+          "oa": [
+            "كيف تغيّرت المدارس وكيف ستتغير مع التكنولوجيا الحديثة",
+            "تاريخ الإنترنت",
+            "كيفية بناء المركبات الطائرة",
+            "لماذا لا يحب الطلاب المدرسة"
+          ],
+          "a": 0,
+          "e": "النص يتحدث عن المدارس في الماضي والحاضر والمستقبل وتأثير التكنولوجيا فيها.",
+          "qa": "عمّ يتحدث النص بشكل رئيسي؟"
+        },
+        {
+          "q": "The text talks about schools in the past, in the present and in the future.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: عنوان النص ومحتواه عن المدارس في الماضي والحاضر والمستقبل.",
+          "qa": "يتحدث النص عن المدارس في الماضي والحاضر والمستقبل."
+        },
+        {
+          "q": "The text talks only about schools of the past.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: النص يتحدث أيضاً عن مدارس اليوم والمستقبل.",
+          "qa": "يتحدث النص عن مدارس الماضي فقط."
+        }
+      ]
+    },
+    {
+      "id": "c19",
+      "cat": "comp",
+      "ref": [
+        3
+      ],
+      "variants": [
+        {
+          "q": "Nowadays, who uses modern technologies in schools?",
+          "o": [
+            "Teachers and students",
+            "Only teachers",
+            "Only parents",
+            "Only head teachers"
+          ],
+          "oa": [
+            "المعلمون والطلاب",
+            "المعلمون فقط",
+            "أولياء الأمور فقط",
+            "مديرو المدارس فقط"
+          ],
+          "a": 0,
+          "e": "يستخدم المعلمون والطلاب التقنيات الحديثة: teachers and students use modern technologies.",
+          "qa": "في هذه الأيام، من يستخدم التقنيات الحديثة في المدارس؟"
+        },
+        {
+          "q": "Nowadays, only teachers use modern technologies.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: يستخدم المعلمون والطلاب معاً التقنيات الحديثة.",
+          "qa": "في هذه الأيام، المعلمون فقط يستخدمون التقنيات الحديثة."
+        }
+      ]
+    },
+    {
+      "id": "c20",
+      "cat": "comp",
+      "ref": [
+        1
+      ],
+      "variants": [
+        {
+          "q": "At that period, schools weren’t provided with ___ of our time.",
+          "o": [
+            "technological innovations",
+            "new teachers",
+            "big playgrounds",
+            "free books"
+          ],
+          "oa": [
+            "الابتكارات التكنولوجية",
+            "معلمين جدد",
+            "ملاعب كبيرة",
+            "كتب مجانية"
+          ],
+          "a": 0,
+          "e": "في تلك الفترة لم تكن المدارس مزودة بالابتكارات التكنولوجية في عصرنا.",
+          "qa": "في تلك الفترة، لم تكن المدارس مزودة بـ ___ في عصرنا."
+        },
+        {
+          "q": "At that period, schools weren’t provided with the technological innovations of our time.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: لم تكن المدارس مزودة بالابتكارات التكنولوجية في عصرنا.",
+          "qa": "في تلك الفترة، لم تكن المدارس مزودة بالابتكارات التكنولوجية في عصرنا."
+        }
+      ]
+    },
+    {
+      "id": "c21",
+      "cat": "comp",
+      "ref": [
+        4
+      ],
+      "variants": [
+        {
+          "q": "Which of these is NOT mentioned among the means teachers and students use nowadays?",
+          "o": [
+            "The Internet",
+            "Laptops",
+            "Mobiles",
+            "Typewriters"
+          ],
+          "oa": [
+            "الإنترنت",
+            "الحواسيب المحمولة",
+            "الهواتف المحمولة",
+            "الآلات الكاتبة"
+          ],
+          "a": 3,
+          "e": "المذكور: الإنترنت والحواسيب والحواسيب المحمولة والهواتف المحمولة. الآلات الكاتبة غير مذكورة.",
+          "qa": "أي مما يلي لم يُذكر بين الوسائل التي يستخدمها المعلمون والطلاب في هذه الأيام؟"
+        },
+        {
+          "q": "Mobiles are mentioned among the means used by teachers and students nowadays.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: ذُكرت الهواتف المحمولة (mobiles) بين الوسائل.",
+          "qa": "تُذكر الهواتف المحمولة بين الوسائل التي يستخدمها المعلمون والطلاب في هذه الأيام."
+        }
+      ]
+    },
+    {
+      "id": "v01",
+      "cat": "vocab",
+      "ref": [],
+      "variants": [
+        {
+          "q": "Smoking is one of the ___ causes of cancer.",
+          "o": [
+            "major",
+            "flexible",
+            "practical",
+            "traditional"
+          ],
+          "oa": [
+            "الرئيسية",
+            "المرنة",
+            "العملية",
+            "التقليدية"
+          ],
+          "a": 0,
+          "e": "الكلمة الصحيحة: major ومعناها رئيسي / مهم جداً.",
+          "qa": "التدخين من الأسباب ___ للسرطان."
+        }
+      ]
+    },
+    {
+      "id": "v02",
+      "cat": "vocab",
+      "ref": [],
+      "variants": [
+        {
+          "q": "You need to be more ___ when you deal with other people.",
+          "o": [
+            "flexible",
+            "major",
+            "robotic",
+            "personalized"
+          ],
+          "oa": [
+            "مرونة",
+            "رئيسياً",
+            "آلية",
+            "تخصيصاً"
+          ],
+          "a": 0,
+          "e": "الكلمة الصحيحة: flexible ومعناها مرن (قادر على التغير ليناسب مواقف جديدة).",
+          "qa": "عليك أن تكون أكثر ___ عندما تتعامل مع الآخرين."
+        }
+      ]
+    },
+    {
+      "id": "v03",
+      "cat": "vocab",
+      "ref": [],
+      "variants": [
+        {
+          "q": "This hotel ___ good services for the guests.",
+          "o": [
+            "provides",
+            "relies",
+            "conveys",
+            "faces"
+          ],
+          "oa": [
+            "يوفّر",
+            "يعتمد",
+            "ينقل",
+            "يواجه"
+          ],
+          "a": 0,
+          "e": "الكلمة الصحيحة: provides ومعناها يزوّد / يوفّر.",
+          "qa": "يقدّم هذا الفندق ___ خدمات جيدة للنزلاء."
+        }
+      ]
+    },
+    {
+      "id": "v04",
+      "cat": "vocab",
+      "ref": [],
+      "variants": [
+        {
+          "q": "Diets are more effective when ___ with exercise.",
+          "o": [
+            "combined",
+            "relied",
+            "conveyed",
+            "expected"
+          ],
+          "oa": [
+            "تُجمع",
+            "يُعتمد عليها",
+            "تُنقل",
+            "تُتوقع"
+          ],
+          "a": 0,
+          "e": "الكلمة الصحيحة: combined (من to combine) ومعناها مجموعة مع شيء آخر أو مدمجة معه.",
+          "qa": "الحميات أكثر فعالية عندما ___ مع التمارين الرياضية."
+        }
+      ]
+    },
+    {
+      "id": "v05",
+      "cat": "vocab",
+      "ref": [],
+      "variants": [
+        {
+          "q": "People in this village ___ on the river for their water.",
+          "o": [
+            "rely",
+            "combine",
+            "convey",
+            "face"
+          ],
+          "oa": [
+            "يعتمدون",
+            "يجمعون",
+            "ينقلون",
+            "يواجهون"
+          ],
+          "a": 0,
+          "e": "الكلمة الصحيحة: rely ومعناها يعتمد على (rely on).",
+          "qa": "يعتمد أهل هذه القرية على النهر للحصول على مائهم."
+        }
+      ]
+    },
+    {
+      "id": "v06",
+      "cat": "vocab",
+      "ref": [],
+      "variants": [
+        {
+          "q": "Many people feel excited by the speed of technological ___.",
+          "o": [
+            "innovations",
+            "careers",
+            "buses",
+            "humans"
+          ],
+          "oa": [
+            "الابتكارات",
+            "المهن",
+            "الحافلات",
+            "البشر"
+          ],
+          "a": 0,
+          "e": "الكلمة الصحيحة: innovations ومعناها ابتكارات.",
+          "qa": "يشعر كثير من الناس بالحماس من سرعة ___ التكنولوجية."
+        }
+      ]
+    }
+  ],
+  "words": {
+    "in": "في",
+    "the": "أداة تعريف",
+    "past": "الماضي",
+    "and": "و",
+    "about": "عن / حول",
+    "year": "عام / سنة",
+    "ago": "منذ",
+    "there": "هناك",
+    "were": "كانوا / كانت",
+    "no": "لا / لم يعد (no longer)",
+    "computer": "حاسوب",
+    "or": "أو",
+    "internet": "الإنترنت",
+    "as": "كـ / عندما",
+    "we": "نحن",
+    "have": "يملك / قد (مساعد) / يضطر (have to)",
+    "today": "اليوم",
+    "at": "في / عند",
+    "that": "أن / التي",
+    "period": "فترة",
+    "school": "مدرسة",
+    "weren't": "لم يكونوا",
+    "provided": "مزوّدة بـ (provide with)",
+    "with": "مع / بـ",
+    "technological": "تكنولوجي",
+    "innovation": "ابتكار",
+    "of": "من / لـ",
+    "our": "نا (ملكية)",
+    "time": "وقت / مرة",
+    "21st": "الحادي والعشرون",
+    "century": "قرن",
+    "changed": "تغيّر",
+    "development": "تطور",
+    "modern": "حديث",
+    "technology": "تكنولوجيا",
+    "needs": "احتياجات",
+    "student": "طالب",
+    "nowadays": "في هذه الأيام",
+    "teacher": "معلم",
+    "use": "يستخدم",
+    "technologies": "تقنيات",
+    "they": "هم",
+    "are": "يكونون / هم",
+    "using": "استخدام",
+    "laptop": "حاسوب محمول",
+    "mobile": "هاتف محمول",
+    "a": "أداة نكرة",
+    "number": "عدد من (a number of)",
+    "other": "آخر",
+    "means": "وسيلة / يعني",
+    "which": "التي / الذي",
+    "continually": "باستمرار",
+    "being": "كونه / يكون",
+    "improved": "يُحسَّن",
+    "updated": "يُحدَّث",
+    "played": "لعب / أدّى",
+    "major": "كبير / رئيسي",
+    "role": "دور",
+    "education": "التعليم",
+    "so": "بحيث (so that)",
+    "longer": "لم يعد (no longer)",
+    "to": "إلى / أن",
+    "rely": "يعتمد على (rely on)",
+    "on": "يعتمد على (rely on)",
+    "their": "هم (ملكية)",
+    "traditional": "تقليدي",
+    "method": "طريقة",
+    "teaching": "التدريس",
+    "why": "لماذا",
+    "concept": "مفهوم",
+    "future": "المستقبل",
+    "come": "يأتي (come in)",
+    "combine": "يجمع بين",
+    "high-quality": "عالي الجودة",
+    "possibility": "إمكانية",
+    "new": "جديد",
+    "order": "من أجل (in order to)",
+    "convey": "ينقل",
+    "useful": "مفيد",
+    "practical": "عملي",
+    "knowledge": "معرفة",
+    "educator": "مربٍّ",
+    "will": "سوف",
+    "face": "يواجه / وجه",
+    "fact": "حقيقة",
+    "need": "يحتاج",
+    "learn": "يتعلم",
+    "flexible": "مرن",
+    "personalized": "مخصص",
+    "format": "صيغة",
+    "this": "هذا",
+    "may": "قد",
+    "mean": "يعني",
+    "having": "وجود / امتلاك",
+    "more": "أكثر",
+    "technology-focused": "يركز على التكنولوجيا",
+    "classroom": "صف",
+    "these": "هذه",
+    "prefer": "يفضّل",
+    "learning": "التعلم",
+    "experience": "تجربة / يختبر",
+    "meet": "يلبّي / يلتقي",
+    "interest": "اهتمام",
+    "academic": "أكاديمي",
+    "career": "مهنة",
+    "some": "بعض",
+    "main": "رئيسي",
+    "feature": "ميزة",
+    "expected": "متوقع",
+    "be": "يكون",
+    "system": "نظام",
+    "flying": "طائر",
+    "vehicle": "مركبة",
+    "instead": "بدلاً من (instead of)",
+    "buses": "حافلات",
+    "robotic": "آلي",
+    "human": "إنسان / بشري",
+    "work": "عمل / يعمل",
+    "than": "من / ممّا",
+    "book": "كتاب"
+  }
+}

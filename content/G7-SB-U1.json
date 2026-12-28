@@ -1,0 +1,977 @@
+{
+ "schema": 3,
+ "subject": "english",
+ "grade": 7,
+ "stream": null,
+ "book": "sb",
+ "unit": 1,
+ "free": true,
+  "type": "u",
+ "label": "Unit 1",
+ "title": "A Window on the World",
+ "titleAr": "نافذة على العالم",
+ "sentences": [
+  [
+   "The Japanese school system consists of six-year elementary schools, three-year junior high schools and three-year high schools.",
+   "يتألف النظام المدرسي الياباني من مدارس ابتدائية مدتها ست سنوات، ومدارس إعدادية مدتها ثلاث سنوات ومدارس ثانوية مدتها ثلاث سنوات.",
+   0
+  ],
+  [
+   "The level of Japanese education is high, even by world standards.",
+   "مستوى التعليم الياباني عالٍ، حتى بالمقاييس العالمية.",
+   0
+  ],
+  [
+   "Public schools in Japan have classes five days a week from Monday to Friday.",
+   "في المدارس العامة في اليابان دوام خمسة أيام في الأسبوع من الاثنين إلى الجمعة.",
+   0
+  ],
+  [
+   "The school year begins in April and ends in March of the following year.",
+   "تبدأ السنة الدراسية في نيسان وتنتهي في آذار من العام التالي.",
+   0
+  ],
+  [
+   "Most schools adopt a three-semester system with three breaks.",
+   "تعتمد معظم المدارس نظام ثلاثة فصول دراسية مع ثلاث عطل.",
+   0
+  ],
+  [
+   "English is a compulsory subject in junior high and high schools.",
+   "اللغة الإنكليزية مادة إلزامية في المدارس الإعدادية والثانوية.",
+   0
+  ],
+  [
+   "In Japan, students greet their teachers by getting out of their seats and bowing in unison, as a mark of respect.",
+   "في اليابان، يحيّي الطلاب معلميهم بالنهوض من مقاعدهم والانحناء معاً، علامةً على الاحترام.",
+   1
+  ],
+  [
+   "They wear a uniform called seifuku, and it differs from one school to another.",
+   "يرتدون زياً يُسمى سيفوكو، ويختلف من مدرسة إلى أخرى.",
+   1
+  ],
+  [
+   "In addition to that, students are not allowed, in most schools, to wear make-up, dye their hair, or get any tattoos.",
+   "بالإضافة إلى ذلك، لا يُسمح للطلاب، في معظم المدارس، بوضع المكياج أو صبغ شعرهم أو عمل أي وشم.",
+   1
+  ],
+  [
+   "Students, in Japan, wash their hands before entering the classroom and also participate in cleaning their classrooms and the surrounding halls in shifts before starting their club activities.",
+   "يغسل الطلاب في اليابان أيديهم قبل دخول الصف ويشاركون أيضاً في تنظيف صفوفهم والقاعات المحيطة بها بالتناوب قبل بدء أنشطة النوادي.",
+   2
+  ],
+  [
+   "Most children don’t drop litter or put their chewing gums on surfaces randomly.",
+   "معظم الأطفال لا يرمون القمامة ولا يلصقون العلكة على الأسطح عشوائياً.",
+   2
+  ],
+  [
+   "They wipe down floors and clean off desks.",
+   "يمسحون الأرضيات وينظفون المقاعد.",
+   2
+  ],
+  [
+   "The Japanese work hard to build a good strong and effective character, and to teach people to be aware of their surroundings.",
+   "يعمل اليابانيون بجد لبناء شخصية جيدة وقوية وفعالة، ولتعليم الناس أن يكونوا واعين لمحيطهم.",
+   3
+  ]
+ ],
+ "keywords": [
+  {
+   "w": "junior school",
+   "d": "a type of school for children under the age of 13",
+   "a": "مدرسة للصغار"
+  },
+  {
+   "w": "adopt",
+   "d": "to use a particular method",
+   "a": "يعتمد / يتبنى"
+  },
+  {
+   "w": "compulsory",
+   "d": "obligatory, must be done because of a law or a rule",
+   "a": "إلزامي"
+  },
+  {
+   "w": "wear make-up",
+   "d": "put make-up",
+   "a": "يضع المكياج"
+  },
+  {
+   "w": "dye",
+   "d": "to change the colour of something",
+   "a": "يصبغ"
+  },
+  {
+   "w": "bow",
+   "d": "to move the top of your body forwards and downwards as a sign of respect",
+   "a": "ينحني"
+  },
+  {
+   "w": "unison",
+   "d": "if people do or say something in unison, they all do it at the same time",
+   "a": "في وقت واحد"
+  },
+  {
+   "w": "shift",
+   "d": "a period of time worked by a group of people who start work as another group finishes",
+   "a": "مناوبة"
+  },
+  {
+   "w": "litter",
+   "d": "small pieces of rubbish",
+   "a": "قمامة"
+  },
+  {
+   "w": "wipe",
+   "d": "to clean the surface of something with a cloth",
+   "a": "يمسح"
+  }
+ ],
+ "questions": [
+  {
+   "id": "c01",
+   "cat": "comp",
+   "ref": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "variants": [
+    {
+     "q": "Choose the best sub-title for the first paragraph.",
+     "o": [
+      "Student’s behaviour",
+      "Daily activities",
+      "School academic calendar",
+      "Japanese food"
+     ],
+     "oa": [
+      "سلوك الطالب",
+      "الأنشطة اليومية",
+      "التقويم الدراسي المدرسي",
+      "الطعام الياباني"
+     ],
+     "a": 2,
+     "e": "تتحدث الفقرة الأولى عن المدارس وأيام الدوام وبداية السنة الدراسية ونهايتها والعطل.",
+     "qa": "اختر أفضل عنوان فرعي للفقرة الأولى."
+    },
+    {
+     "q": "The best sub-title for the first paragraph is “Daily activities”.",
+     "tf": 1,
+     "a": 1,
+     "e": "خطأ: الفقرة الأولى عن النظام الدراسي وتقويمه، فالأنسب School academic calendar.",
+     "qa": "أفضل عنوان فرعي للفقرة الأولى هو «الأنشطة اليومية»."
+    }
+   ]
+  },
+  {
+   "id": "c02",
+   "cat": "comp",
+   "ref": [
+    6,
+    7,
+    8
+   ],
+   "variants": [
+    {
+     "q": "Choose the best sub-title for the second paragraph.",
+     "o": [
+      "Student’s behaviour",
+      "School academic calendar",
+      "School subjects",
+      "Japanese buildings"
+     ],
+     "oa": [
+      "سلوك الطالب",
+      "التقويم الدراسي المدرسي",
+      "المواد المدرسية",
+      "الأبنية اليابانية"
+     ],
+     "a": 0,
+     "e": "الفقرة الثانية عن تحية المعلمين والزي وما لا يُسمح به للطلاب.",
+     "qa": "اختر أفضل عنوان فرعي للفقرة الثانية."
+    },
+    {
+     "q": "The second paragraph is mainly about students’ behaviour.",
+     "tf": 1,
+     "a": 0,
+     "e": "صحيح: تذكر كيف يحيّي الطلاب معلميهم وكيف يظهرون.",
+     "qa": "تتحدث الفقرة الثانية بشكل رئيسي عن سلوك الطلاب."
+    }
+   ]
+  },
+  {
+   "id": "c03",
+   "cat": "comp",
+   "ref": [
+    9,
+    10,
+    11
+   ],
+   "variants": [
+    {
+     "q": "Choose the best sub-title for the third paragraph.",
+     "o": [
+      "School academic calendar",
+      "School uniform",
+      "School holidays",
+      "Daily activities"
+     ],
+     "oa": [
+      "التقويم الدراسي المدرسي",
+      "الزي المدرسي",
+      "العطل المدرسية",
+      "الأنشطة اليومية"
+     ],
+     "a": 3,
+     "e": "الفقرة الثالثة عن أعمال يقوم بها الطلاب كل يوم مثل غسل الأيدي والتنظيف.",
+     "qa": "اختر أفضل عنوان فرعي للفقرة الثالثة."
+    },
+    {
+     "q": "The third paragraph is mainly about the school academic calendar.",
+     "tf": 1,
+     "a": 1,
+     "e": "خطأ: تتحدث عن الأنشطة اليومية مثل التنظيف.",
+     "qa": "تتحدث الفقرة الثالثة بشكل رئيسي عن التقويم الدراسي."
+    }
+   ]
+  },
+  {
+   "id": "c04",
+   "cat": "comp",
+   "ref": [
+    1
+   ],
+   "variants": [
+    {
+     "q": "The level of Japanese education is low.",
+     "tf": 1,
+     "a": 1,
+     "e": "خطأ، والصحيح أنه عالٍ: The level of Japanese education is high.",
+     "qa": "مستوى التعليم الياباني منخفض."
+    },
+    {
+     "q": "The level of Japanese education is high.",
+     "tf": 1,
+     "a": 0,
+     "e": "صحيح: the level of Japanese education is high.",
+     "qa": "مستوى التعليم الياباني عالٍ."
+    },
+    {
+     "q": "How is the level of Japanese education?",
+     "o": [
+      "It is low.",
+      "It is high, even by world standards.",
+      "It is high only in Japan.",
+      "It is below world standards."
+     ],
+     "oa": [
+      "منخفض",
+      "عالٍ حتى بالمقاييس العالمية",
+      "عالٍ في اليابان فقط",
+      "دون المقاييس العالمية"
+     ],
+     "a": 1,
+     "e": "النص: high, even by world standards.",
+     "qa": "كيف هو مستوى التعليم الياباني؟"
+    }
+   ]
+  },
+  {
+   "id": "c05",
+   "cat": "comp",
+   "ref": [
+    5
+   ],
+   "variants": [
+    {
+     "q": "English is an obligatory subject in high schools.",
+     "tf": 1,
+     "a": 0,
+     "e": "صحيح: compulsory تعني obligatory أي إلزامية.",
+     "qa": "اللغة الإنكليزية مادة إلزامية في المدارس الثانوية."
+    },
+    {
+     "q": "English is a compulsory subject in ___ schools.",
+     "o": [
+      "junior high and high",
+      "elementary",
+      "all kinds of",
+      "private only"
+     ],
+     "a": 0,
+     "e": "اللغة الإنكليزية إلزامية في المدارس الإعدادية والثانوية: junior high and high schools.",
+     "qa": "اللغة الإنكليزية مادة إلزامية في المدارس ___.",
+     "oa": [
+      "الإعدادية والثانوية",
+      "الابتدائية",
+      "بجميع أنواعها",
+      "الخاصة فقط"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c06",
+   "cat": "comp",
+   "ref": [
+    7
+   ],
+   "variants": [
+    {
+     "q": "Students, in Japan, have the freedom to wear different clothes.",
+     "tf": 1,
+     "a": 1,
+     "e": "خطأ، والصحيح أنهم يرتدون زياً موحداً: They wear a uniform.",
+     "qa": "للطلاب في اليابان حرية ارتداء ملابس مختلفة."
+    },
+    {
+     "q": "Students in Japan wear a uniform.",
+     "tf": 1,
+     "a": 0,
+     "e": "صحيح: They wear a uniform called seifuku.",
+     "qa": "يرتدي الطلاب في اليابان زياً موحداً."
+    },
+    {
+     "q": "What do students in Japan wear to school?",
+     "o": [
+      "any clothes they like",
+      "a uniform",
+      "sports clothes only",
+      "party clothes"
+     ],
+     "oa": [
+      "أي ملابس يحبونها",
+      "زياً موحداً",
+      "ملابس رياضية فقط",
+      "ملابس حفلات"
+     ],
+     "a": 1,
+     "e": "النص: They wear a uniform.",
+     "qa": "ماذا يرتدي الطلاب في اليابان إلى المدرسة؟"
+    }
+   ]
+  },
+  {
+   "id": "c07",
+   "cat": "comp",
+   "ref": [
+    3
+   ],
+   "variants": [
+    {
+     "q": "Schools begin in April and end in March.",
+     "tf": 1,
+     "a": 0,
+     "e": "صحيح: begins in April and ends in March.",
+     "qa": "تبدأ المدارس في نيسان وتنتهي في آذار."
+    },
+    {
+     "q": "The school year begins in ___.",
+     "o": [
+      "September",
+      "January",
+      "June",
+      "April"
+     ],
+     "a": 3,
+     "e": "تبدأ السنة الدراسية في نيسان: begins in April.",
+     "qa": "تبدأ السنة الدراسية في ___.",
+     "oa": [
+      "أيلول",
+      "كانون الثاني",
+      "حزيران",
+      "نيسان"
+     ]
+    },
+    {
+     "q": "The school year in Japan ends in December.",
+     "tf": 1,
+     "a": 1,
+     "e": "خطأ: تنتهي في آذار من العام التالي.",
+     "qa": "تنتهي السنة الدراسية في اليابان في كانون الأول."
+    }
+   ]
+  },
+  {
+   "id": "c08",
+   "cat": "comp",
+   "ref": [
+    9,
+    10,
+    11
+   ],
+   "variants": [
+    {
+     "q": "Japanese do their best to keep the environment clean.",
+     "tf": 1,
+     "a": 0,
+     "e": "صحيح: ينظفون صفوفهم ولا يرمي معظم الأطفال القمامة.",
+     "qa": "يبذل اليابانيون جهدهم للحفاظ على نظافة البيئة."
+    },
+    {
+     "q": "How do Japanese students help to keep places clean?",
+     "o": [
+      "They leave the cleaning to teachers.",
+      "They drop litter in the halls.",
+      "They clean only their homes.",
+      "They clean their classrooms and halls."
+     ],
+     "oa": [
+      "يتركون التنظيف للمعلمين",
+      "يرمون القمامة في القاعات",
+      "ينظفون بيوتهم فقط",
+      "ينظفون صفوفهم وقاعاتهم"
+     ],
+     "a": 3,
+     "e": "النص: participate in cleaning their classrooms and the surrounding halls.",
+     "qa": "كيف يساعد الطلاب اليابانيون في الحفاظ على نظافة الأماكن؟"
+    }
+   ]
+  },
+  {
+   "id": "c09",
+   "cat": "comp",
+   "ref": [
+    0
+   ],
+   "variants": [
+    {
+     "q": "The Japanese school system consists of six-year elementary schools, three-year junior high schools and ___ high schools.",
+     "o": [
+      "two-year",
+      "three-year",
+      "six-year",
+      "four-year"
+     ],
+     "a": 1,
+     "e": "المدارس الثانوية في اليابان مدتها ثلاث سنوات: three-year high schools.",
+     "qa": "يتألف النظام المدرسي الياباني من مدارس ابتدائية مدتها ست سنوات وإعدادية مدتها ثلاث سنوات وثانوية مدتها ___.",
+     "oa": [
+      "سنتان",
+      "ثلاث سنوات",
+      "ست سنوات",
+      "أربع سنوات"
+     ]
+    },
+    {
+     "q": "Elementary school in Japan lasts six years.",
+     "tf": 1,
+     "a": 0,
+     "e": "صحيح: six-year elementary schools.",
+     "qa": "مدة المدرسة الابتدائية في اليابان ست سنوات."
+    },
+    {
+     "q": "Junior high school in Japan lasts six years.",
+     "tf": 1,
+     "a": 1,
+     "e": "خطأ: مدتها ثلاث سنوات، three-year junior high schools.",
+     "qa": "مدة المدرسة الإعدادية في اليابان ست سنوات."
+    }
+   ]
+  },
+  {
+   "id": "c10",
+   "cat": "comp",
+   "ref": [
+    2
+   ],
+   "variants": [
+    {
+     "q": "Public schools in Japan have classes ___.",
+     "o": [
+      "six days a week",
+      "three days a week",
+      "five days a week",
+      "every day"
+     ],
+     "a": 2,
+     "e": "الدوام خمسة أيام في الأسبوع من الاثنين إلى الجمعة: five days a week.",
+     "qa": "في المدارس العامة في اليابان دوام ___.",
+     "oa": [
+      "ستة أيام في الأسبوع",
+      "ثلاثة أيام في الأسبوع",
+      "خمسة أيام في الأسبوع",
+      "كل يوم"
+     ]
+    },
+    {
+     "q": "Public schools in Japan have classes on Saturdays.",
+     "tf": 1,
+     "a": 1,
+     "e": "خطأ: الدوام من الاثنين إلى الجمعة.",
+     "qa": "في المدارس العامة في اليابان دوام يوم السبت."
+    }
+   ]
+  },
+  {
+   "id": "c11",
+   "cat": "comp",
+   "ref": [
+    4
+   ],
+   "variants": [
+    {
+     "q": "How many semesters do most schools in Japan have?",
+     "o": [
+      "three",
+      "two",
+      "four",
+      "five"
+     ],
+     "oa": [
+      "ثلاثة",
+      "اثنان",
+      "أربعة",
+      "خمسة"
+     ],
+     "a": 0,
+     "e": "النص: a three-semester system.",
+     "qa": "كم فصلاً دراسياً في معظم مدارس اليابان؟"
+    },
+    {
+     "q": "Most schools in Japan have three breaks.",
+     "tf": 1,
+     "a": 0,
+     "e": "صحيح: with three breaks.",
+     "qa": "في معظم مدارس اليابان ثلاث عطل."
+    }
+   ]
+  },
+  {
+   "id": "c12",
+   "cat": "comp",
+   "ref": [
+    6
+   ],
+   "variants": [
+    {
+     "q": "Students greet their teachers by getting out of their seats and ___.",
+     "o": [
+      "waving",
+      "bowing",
+      "singing",
+      "clapping"
+     ],
+     "a": 1,
+     "e": "يحيّون معلميهم بالنهوض والانحناء: bowing in unison.",
+     "qa": "يحيّي الطلاب معلميهم بالنهوض من مقاعدهم و___.",
+     "oa": [
+      "التلويح",
+      "الانحناء",
+      "الغناء",
+      "التصفيق"
+     ]
+    },
+    {
+     "q": "Students greet their teachers while sitting in their seats.",
+     "tf": 1,
+     "a": 1,
+     "e": "خطأ: ينهضون من مقاعدهم، getting out of their seats.",
+     "qa": "يحيّي الطلاب معلميهم وهم جالسون في مقاعدهم."
+    }
+   ]
+  },
+  {
+   "id": "c13",
+   "cat": "comp",
+   "ref": [
+    6
+   ],
+   "variants": [
+    {
+     "q": "Why do Japanese students bow to their teachers?",
+     "o": [
+      "as a kind of sport",
+      "to ask a question",
+      "as a mark of respect",
+      "to leave the class"
+     ],
+     "oa": [
+      "نوعاً من الرياضة",
+      "ليطرحوا سؤالاً",
+      "علامةً على الاحترام",
+      "ليغادروا الصف"
+     ],
+     "a": 2,
+     "e": "النص: as a mark of respect.",
+     "qa": "لماذا ينحني الطلاب اليابانيون لمعلميهم؟"
+    },
+    {
+     "q": "Students bow together as a mark of respect.",
+     "tf": 1,
+     "a": 0,
+     "e": "صحيح: bowing in unison, as a mark of respect.",
+     "qa": "ينحني الطلاب معاً علامةً على الاحترام."
+    }
+   ]
+  },
+  {
+   "id": "c14",
+   "cat": "comp",
+   "ref": [
+    7
+   ],
+   "variants": [
+    {
+     "q": "What is the Japanese school uniform called?",
+     "o": [
+      "origami",
+      "kimono",
+      "karate",
+      "seifuku"
+     ],
+     "oa": [
+      "أوريغامي",
+      "كيمونو",
+      "كاراتيه",
+      "سيفوكو"
+     ],
+     "a": 3,
+     "e": "النص: a uniform called seifuku.",
+     "qa": "ما اسم الزي المدرسي الياباني؟"
+    },
+    {
+     "q": "The uniform is the same in all schools.",
+     "tf": 1,
+     "a": 1,
+     "e": "العبارة خاطئة، فالزي يختلف من مدرسة إلى أخرى: it differs from one school to another.",
+     "qa": "الزي هو نفسه في كل المدارس."
+    }
+   ]
+  },
+  {
+   "id": "c15",
+   "cat": "comp",
+   "ref": [
+    8
+   ],
+   "variants": [
+    {
+     "q": "Students are allowed to wear make-up in most schools.",
+     "tf": 1,
+     "a": 1,
+     "e": "العبارة خاطئة، فالنص يقول إنه لا يُسمح للطلاب بالمكياج في معظم المدارس: are not allowed … to wear make-up.",
+     "qa": "يُسمح للطلاب بوضع المكياج في معظم المدارس."
+    },
+    {
+     "q": "Which of these are students NOT allowed to do in most schools?",
+     "o": [
+      "wash their hands",
+      "dye their hair",
+      "clean their desks",
+      "greet their teachers"
+     ],
+     "oa": [
+      "غسل أيديهم",
+      "صبغ شعرهم",
+      "تنظيف مقاعدهم",
+      "تحية معلميهم"
+     ],
+     "a": 1,
+     "e": "النص: not allowed to wear make-up, dye their hair, or get any tattoos.",
+     "qa": "أيّ مما يلي لا يُسمح للطلاب بفعله في معظم المدارس؟"
+    }
+   ]
+  },
+  {
+   "id": "c16",
+   "cat": "comp",
+   "ref": [
+    9
+   ],
+   "variants": [
+    {
+     "q": "Students wash their hands before ___ the classroom.",
+     "o": [
+      "cleaning",
+      "leaving",
+      "entering",
+      "painting"
+     ],
+     "a": 2,
+     "e": "يغسلون أيديهم قبل دخول الصف: before entering the classroom.",
+     "qa": "يغسل الطلاب أيديهم قبل ___ الصف.",
+     "oa": [
+      "تنظيف",
+      "مغادرة",
+      "دخول",
+      "دهان"
+     ]
+    },
+    {
+     "q": "Students wash their hands only after leaving school.",
+     "tf": 1,
+     "a": 1,
+     "e": "خطأ: يغسلونها قبل دخول الصف.",
+     "qa": "يغسل الطلاب أيديهم بعد مغادرة المدرسة فقط."
+    }
+   ]
+  },
+  {
+   "id": "c17",
+   "cat": "comp",
+   "ref": [
+    9
+   ],
+   "variants": [
+    {
+     "q": "Students participate in cleaning their classrooms.",
+     "tf": 1,
+     "a": 0,
+     "e": "العبارة صحيحة، فالطلاب يشاركون في تنظيف صفوفهم: participate in cleaning their classrooms.",
+     "qa": "يشارك الطلاب في تنظيف صفوفهم."
+    },
+    {
+     "q": "When do students clean their classrooms in shifts?",
+     "o": [
+      "during the breaks between semesters",
+      "before entering the school",
+      "before starting their club activities",
+      "only at the end of the year"
+     ],
+     "oa": [
+      "خلال العطل بين الفصول",
+      "قبل دخول المدرسة",
+      "قبل بدء أنشطة النوادي",
+      "في نهاية العام فقط"
+     ],
+     "a": 2,
+     "e": "النص: in shifts before starting their club activities.",
+     "qa": "متى ينظف الطلاب صفوفهم بالتناوب؟"
+    }
+   ]
+  },
+  {
+   "id": "c18",
+   "cat": "comp",
+   "ref": [
+    10
+   ],
+   "variants": [
+    {
+     "q": "What do most children in Japan NOT do?",
+     "o": [
+      "drop litter",
+      "wash their hands",
+      "wear a uniform",
+      "study English"
+     ],
+     "oa": [
+      "يرمون القمامة",
+      "يغسلون أيديهم",
+      "يرتدون الزي",
+      "يدرسون الإنكليزية"
+     ],
+     "a": 0,
+     "e": "النص: Most children don’t drop litter.",
+     "qa": "ما الذي لا يفعله معظم الأطفال في اليابان؟"
+    },
+    {
+     "q": "Most children put their chewing gum on surfaces randomly.",
+     "tf": 1,
+     "a": 1,
+     "e": "خطأ: don’t ... put their chewing gums on surfaces randomly.",
+     "qa": "يلصق معظم الأطفال العلكة على الأسطح عشوائياً."
+    }
+   ]
+  },
+  {
+   "id": "c19",
+   "cat": "comp",
+   "ref": [
+    11
+   ],
+   "variants": [
+    {
+     "q": "In “They wipe down floors and clean off desks”, what do they clean off?",
+     "o": [
+      "windows",
+      "shoes",
+      "desks",
+      "uniforms"
+     ],
+     "oa": [
+      "النوافذ",
+      "الأحذية",
+      "المقاعد",
+      "الأزياء"
+     ],
+     "a": 2,
+     "e": "النص: clean off desks.",
+     "qa": "في جملة “They wipe down floors and clean off desks”، ماذا ينظفون بعبارة “clean off”؟"
+    },
+    {
+     "q": "Students wipe down floors.",
+     "tf": 1,
+     "a": 0,
+     "e": "صحيح: They wipe down floors.",
+     "qa": "يمسح الطلاب الأرضيات."
+    }
+   ]
+  },
+  {
+   "id": "c20",
+   "cat": "comp",
+   "ref": [
+    12
+   ],
+   "variants": [
+    {
+     "q": "The Japanese teach people to be aware of their surroundings.",
+     "tf": 1,
+     "a": 0,
+     "e": "العبارة صحيحة، فاليابانيون يعلّمون الناس أن يكونوا واعين لمحيطهم: aware of their surroundings.",
+     "qa": "يعلّم اليابانيون الناس أن يكونوا واعين لمحيطهم."
+    },
+    {
+     "q": "Why do the Japanese work hard?",
+     "o": [
+      "to build a good, strong and effective character",
+      "to travel around the world",
+      "to have longer holidays",
+      "to stop studying early"
+     ],
+     "oa": [
+      "لبناء شخصية جيدة وقوية وفعالة",
+      "ليسافروا حول العالم",
+      "ليحصلوا على عطل أطول",
+      "ليتوقفوا عن الدراسة باكراً"
+     ],
+     "a": 0,
+     "e": "النص: to build a good strong and effective character.",
+     "qa": "لماذا يعمل اليابانيون بجد؟"
+    }
+   ]
+  }
+ ],
+ "words": {
+  "the": "أداة تعريف",
+  "japanese": "ياباني / اليابانيون",
+  "school": "مدرسة",
+  "system": "نظام",
+  "consist": "يتألف من (consist of)",
+  "of": "من / لـ",
+  "six-year": "مدته ست سنوات",
+  "elementary": "ابتدائي",
+  "three-year": "مدته ثلاث سنوات",
+  "junior": "إعدادي",
+  "high": "عالٍ / ثانوية",
+  "and": "و",
+  "level": "مستوى",
+  "education": "تعليم",
+  "is": "يكون / هو",
+  "even": "حتى",
+  "by": "بواسطة / بـ",
+  "world": "العالم",
+  "standard": "معايير",
+  "public": "حكومية / عام",
+  "in": "في",
+  "japan": "اليابان",
+  "have": "لديها / يملك",
+  "classes": "حصص / صفوف",
+  "five": "خمسة",
+  "day": "يوم",
+  "a": "أداة نكرة",
+  "week": "أسبوع",
+  "from": "من",
+  "monday": "الاثنين",
+  "to": "إلى / أن",
+  "friday": "الجمعة",
+  "year": "عام / سنة",
+  "begin": "يبدأ",
+  "april": "نيسان",
+  "end": "ينتهي",
+  "march": "آذار",
+  "following": "التالية",
+  "most": "معظم",
+  "adopt": "يتبنى",
+  "three-semester": "من ثلاثة فصول",
+  "with": "مع / بـ",
+  "three": "ثلاثة",
+  "break": "عطلة",
+  "english": "الإنكليزية",
+  "compulsory": "إلزامي",
+  "subject": "مادة",
+  "students": "طلاب",
+  "greet": "يحيّي",
+  "their": "هم (ملكية)",
+  "teacher": "معلم / معلمة",
+  "getting": "ينهض من (get out of)",
+  "out": "ينهض من (get out of)",
+  "seat": "مقعد",
+  "bowing": "الانحناء",
+  "unison": "في وقت واحد (in unison)",
+  "as": "بينما / كـ",
+  "mark": "علامة / دليل",
+  "respect": "احترام",
+  "they": "هم",
+  "wear": "يرتدي",
+  "uniform": "زي موحد",
+  "called": "يُدعى / تدعى",
+  "seifuku": "سيفوكو (اسم)",
+  "it": "هو / هي",
+  "differs": "يختلف",
+  "one": "واحدة / واحد",
+  "another": "آخر",
+  "addition": "بالإضافة إلى (in addition to)",
+  "that": "أن / التي",
+  "are": "يكونون / هم",
+  "not": "لا / ليس",
+  "allowed": "مسموح / سُمح",
+  "make-up": "مكياج",
+  "dye": "يصبغ",
+  "hair": "شعر",
+  "or": "أو",
+  "get": "يعمل (get tattoos)",
+  "any": "أي",
+  "tattoo": "وشم",
+  "wash": "يغسل",
+  "hand": "يد",
+  "before": "قبل",
+  "entering": "دخول",
+  "classroom": "الصف",
+  "also": "أيضاً",
+  "participate": "يشارك في (participate in)",
+  "cleaning": "تنظيف",
+  "surrounding": "المحيطة",
+  "hall": "قاعة",
+  "shift": "بالتناوب (in shifts)",
+  "starting": "بدء",
+  "club": "نادٍ",
+  "activities": "أنشطة",
+  "children": "أطفال",
+  "don't": "لا",
+  "drop": "يرمي",
+  "litter": "قمامة",
+  "put": "يلصق",
+  "chewing": "علكة (chewing gum)",
+  "gum": "علكة (chewing gum)",
+  "on": "على",
+  "surface": "سطح",
+  "randomly": "عشوائياً",
+  "wipe": "يمسح (wipe down)",
+  "down": "يمسح (wipe down)",
+  "floor": "أرضية / طابق",
+  "clean": "ينظف (clean off)",
+  "off": "ينظف (clean off)",
+  "desk": "مكتب",
+  "work": "يعمل",
+  "hard": "بجد",
+  "build": "يبني",
+  "good": "جيدة",
+  "strong": "قوي / قوية",
+  "effective": "فعّال",
+  "character": "شخصية",
+  "teach": "يعلّم",
+  "people": "ناس / أشخاص",
+  "be": "يكون",
+  "aware": "واعٍ بـ (be aware of)",
+  "surroundings": "محيط"
+ }
+}

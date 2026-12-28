@@ -1,0 +1,730 @@
+{
+  "schema": 3,
+  "subject": "english",
+  "grade": 7,
+  "stream": null,
+  "book": "wb",
+  "unit": 1,
+  "free": true,
+  "type": "u",
+  "label": "Unit 1",
+  "title": "Imagine If....",
+  "titleAr": "تخيّل لو...",
+  "sentences": [
+    [
+      "Learning is one of the most important needs of every individual.",
+      "التعلم من أهم احتياجات كل فرد.",
+      0
+    ],
+    [
+      "Can you imagine what happens if we do not learn?",
+      "هل تستطيع أن تتخيل ماذا يحدث إن لم نتعلم؟",
+      0
+    ],
+    [
+      "Without learning, we will be ignorant and undeveloped.",
+      "بدون التعلم سنكون جاهلين وغير متطورين.",
+      0
+    ],
+    [
+      "Science and technology develop people’s minds.",
+      "يطوّر العلم والتكنولوجيا عقول الناس.",
+      0
+    ],
+    [
+      "A high-educated society is a great one.",
+      "المجتمع المتعلم تعليماً عالياً مجتمع عظيم.",
+      0
+    ],
+    [
+      "Grandfathers say that learning in the past was not as easy as it is today.",
+      "يقول الأجداد إن التعلم في الماضي لم يكن سهلاً كما هو اليوم.",
+      1
+    ],
+    [
+      "They had few opportunities to continue their education to higher levels.",
+      "كانت لديهم فرص قليلة لمتابعة تعليمهم إلى مستويات أعلى.",
+      1
+    ],
+    [
+      "To get to school or university, sometimes they had to go on foot because of the lack of transportation.",
+      "وللوصول إلى المدرسة أو الجامعة كان عليهم أحياناً أن يذهبوا سيراً على الأقدام بسبب نقص المواصلات.",
+      1
+    ],
+    [
+      "Therefore, many people of their age couldn’t read and they are called illiterate.",
+      "ولذلك لم يكن كثير من أبناء جيلهم يستطيعون القراءة ويُسمّون أميين.",
+      1
+    ],
+    [
+      "At that time, the teacher was the most respected person and the only one who provided information and knowledge to the public.",
+      "وفي ذلك الوقت كان المعلم أكثر الأشخاص احتراماً والوحيد الذي يقدّم المعلومات والمعرفة للناس.",
+      1
+    ],
+    [
+      "So, students relied heavily on their teachers.",
+      "لذا كان الطلاب يعتمدون اعتماداً كبيراً على معلميهم.",
+      1
+    ],
+    [
+      "However, it becomes a fact that learning is easier today.",
+      "ومع ذلك، صار من الحقائق أن التعلم أسهل اليوم.",
+      2
+    ],
+    [
+      "Times have changed and everything gets easier.",
+      "لقد تغيرت الأزمنة وصار كل شيء أسهل.",
+      2
+    ],
+    [
+      "Now most students, teachers and parents have mobile phones, through which they can get information.",
+      "والآن لدى معظم الطلاب والمعلمين والأهل هواتف محمولة يستطيعون من خلالها الحصول على المعلومات.",
+      2
+    ],
+    [
+      "On the other hand, schools today still have the same structure as that of the previous decades; students follow a standard schedule; they start in the morning at half past seven or at eight o’clock, end in the afternoon at two or four o’clock.",
+      "ومن ناحية أخرى، ما تزال المدارس اليوم بالبنية نفسها التي كانت في العقود السابقة؛ يتبع الطلاب جدولاً موحداً؛ يبدؤون صباحاً في السابعة والنصف أو الثامنة وينتهون بعد الظهر في الثانية أو الرابعة.",
+      2
+    ]
+  ],
+  "keywords": [
+    {
+      "w": "imagine",
+      "d": "think",
+      "a": "يتخيل"
+    },
+    {
+      "w": "ignorant",
+      "d": "not educated",
+      "a": "جاهل"
+    },
+    {
+      "w": "transportation",
+      "d": "means of carrying people or goods from one place to another",
+      "a": "المواصلات"
+    },
+    {
+      "w": "illiterate",
+      "d": "not knowing how to read or write",
+      "a": "أمي"
+    },
+    {
+      "w": "structure",
+      "d": "a careful plan",
+      "a": "بنية / هيكل"
+    },
+    {
+      "w": "decade",
+      "d": "a period of ten years",
+      "a": "عقد"
+    },
+    {
+      "w": "schedule",
+      "d": "timetable",
+      "a": "جدول"
+    }
+  ],
+  "questions": [
+    {
+      "id": "c01",
+      "cat": "comp",
+      "ref": [
+        5,
+        6,
+        7
+      ],
+      "variants": [
+        {
+          "q": "Which sentence describes the learning process in the past?",
+          "o": [
+            "They had few opportunities to continue their education to higher levels.",
+            "Now most students have mobile phones.",
+            "Learning is easier today.",
+            "Times have changed."
+          ],
+          "oa": [
+            "كانت لديهم فرص قليلة لمتابعة تعليمهم إلى مستويات أعلى.",
+            "لدى معظم الطلاب هواتف محمولة الآن.",
+            "التعلم أسهل اليوم.",
+            "لقد تغيرت الأزمنة."
+          ],
+          "a": 0,
+          "e": "في الماضي كانت الفرص قليلة وكان الذهاب إلى المدرسة صعباً: They had few opportunities to continue their education.",
+          "qa": "أي جملة تصف عملية التعلم في الماضي؟"
+        },
+        {
+          "q": "In the past, students sometimes went to school on foot.",
+          "tf": 1,
+          "a": 0,
+          "e": "العبارة صحيحة: they had to go on foot because of the lack of transportation.",
+          "qa": "في الماضي كان الطلاب أحياناً يذهبون إلى المدرسة سيراً على الأقدام."
+        },
+        {
+          "q": "In the past, everybody had a mobile phone.",
+          "tf": 1,
+          "a": 1,
+          "e": "العبارة خاطئة، فالهواتف المحمولة اليوم.",
+          "qa": "في الماضي كان كل الناس يملكون هاتفاً محمولاً."
+        }
+      ]
+    },
+    {
+      "id": "c02",
+      "cat": "comp",
+      "ref": [
+        11,
+        12,
+        13
+      ],
+      "variants": [
+        {
+          "q": "Which sentence describes the learning process nowadays?",
+          "o": [
+            "Many people couldn’t read.",
+            "Now most students, teachers and parents have mobile phones, through which they can get information.",
+            "The teacher was the most respected person.",
+            "Students relied heavily on their teachers."
+          ],
+          "oa": [
+            "كثير من الناس لم يكونوا يقرؤون.",
+            "لدى معظم الطلاب والمعلمين والأهل هواتف محمولة يحصلون منها على المعلومات.",
+            "كان المعلم أكثر الأشخاص احتراماً.",
+            "اعتمد الطلاب كثيراً على معلميهم."
+          ],
+          "a": 1,
+          "e": "اليوم صار التعلم أسهل بفضل الهواتف المحمولة: Now most students, teachers and parents have mobile phones.",
+          "qa": "أي جملة تصف عملية التعلم اليوم؟"
+        },
+        {
+          "q": "Learning is easier today.",
+          "tf": 1,
+          "a": 0,
+          "e": "العبارة صحيحة: it becomes a fact that learning is easier today.",
+          "qa": "التعلم أسهل اليوم."
+        },
+        {
+          "q": "Learning is harder today than in the past.",
+          "tf": 1,
+          "a": 1,
+          "e": "العبارة خاطئة، فالتعلم أسهل اليوم.",
+          "qa": "التعلم أصعب اليوم منه في الماضي."
+        }
+      ]
+    },
+    {
+      "id": "c03",
+      "cat": "comp",
+      "ref": [
+        1,
+        2
+      ],
+      "variants": [
+        {
+          "q": "What happens if we don’t learn?",
+          "o": [
+            "We will be happy.",
+            "Nothing happens.",
+            "We will be ignorant and undeveloped.",
+            "We will be rich."
+          ],
+          "oa": [
+            "سنكون سعداء.",
+            "لا شيء يحدث.",
+            "سنكون جاهلين وغير متطورين.",
+            "سنكون أغنياء."
+          ],
+          "a": 2,
+          "e": "بدون التعلم سنكون جاهلين وغير متطورين: Without learning, we will be ignorant and undeveloped.",
+          "qa": "ماذا يحدث إن لم نتعلم؟"
+        },
+        {
+          "q": "Without learning, we will be ignorant and undeveloped.",
+          "tf": 1,
+          "a": 0,
+          "e": "العبارة صحيحة: we will be ignorant and undeveloped.",
+          "qa": "بدون التعلم سنكون جاهلين وغير متطورين."
+        },
+        {
+          "q": "Without learning, we will be educated.",
+          "tf": 1,
+          "a": 1,
+          "e": "العبارة خاطئة، فسنكون جاهلين.",
+          "qa": "بدون التعلم سنكون متعلمين."
+        }
+      ]
+    },
+    {
+      "id": "c04",
+      "cat": "comp",
+      "ref": [
+        7,
+        8
+      ],
+      "variants": [
+        {
+          "q": "Why were most old people illiterate?",
+          "o": [
+            "Because they didn’t like school",
+            "Because teachers were rude",
+            "Because books were free",
+            "Because they had few opportunities to continue their education and a lack of transportation"
+          ],
+          "oa": [
+            "لأنهم لم يحبوا المدرسة",
+            "لأن المعلمين كانوا وقحين",
+            "لأن الكتب كانت مجانية",
+            "لأن فرصهم لمتابعة التعليم كانت قليلة ولنقص المواصلات"
+          ],
+          "a": 3,
+          "e": "لأن فرص التعليم كانت قليلة وكان هناك نقص في المواصلات: few opportunities… lack of transportation.",
+          "qa": "لماذا كان معظم كبار السن أميين؟"
+        },
+        {
+          "q": "Many old people couldn’t read and they are called illiterate.",
+          "tf": 1,
+          "a": 0,
+          "e": "العبارة صحيحة: many people of their age couldn’t read and they are called illiterate.",
+          "qa": "كثير من كبار السن لم يكونوا يستطيعون القراءة ويُسمّون أميين."
+        },
+        {
+          "q": "Most old people were illiterate because they didn’t want to read.",
+          "tf": 1,
+          "a": 1,
+          "e": "العبارة خاطئة، فالسبب قلة الفرص ونقص المواصلات.",
+          "qa": "كان معظم كبار السن أميين لأنهم لا يريدون القراءة."
+        }
+      ]
+    },
+    {
+      "id": "c05",
+      "cat": "comp",
+      "ref": [
+        13
+      ],
+      "variants": [
+        {
+          "q": "How does learning become easier nowadays?",
+          "o": [
+            "Through mobile phones, which can give information",
+            "Through walking to school",
+            "Through fewer teachers",
+            "Through longer lessons"
+          ],
+          "oa": [
+            "من خلال الهواتف المحمولة التي تعطي المعلومات",
+            "من خلال المشي إلى المدرسة",
+            "من خلال معلمين أقل",
+            "من خلال حصص أطول"
+          ],
+          "a": 0,
+          "e": "من خلال الهواتف المحمولة التي يحصلون منها على المعلومات: mobile phones, through which they can get information.",
+          "qa": "كيف أصبح التعلم أسهل اليوم؟"
+        },
+        {
+          "q": "Students, teachers and parents have mobile phones.",
+          "tf": 1,
+          "a": 0,
+          "e": "العبارة صحيحة: most students, teachers and parents have mobile phones.",
+          "qa": "لدى الطلاب والمعلمين والأهل هواتف محمولة."
+        },
+        {
+          "q": "Only teachers have mobile phones.",
+          "tf": 1,
+          "a": 1,
+          "e": "العبارة خاطئة، فلدى الجميع هواتف.",
+          "qa": "المعلمون وحدهم لديهم هواتف محمولة."
+        }
+      ]
+    },
+    {
+      "id": "c06",
+      "cat": "comp",
+      "ref": [
+        13
+      ],
+      "variants": [
+        {
+          "q": "What does the word “they” in bold refer to? (“…through which they can get information”)",
+          "o": [
+            "schools",
+            "students, teachers and parents",
+            "phones",
+            "grandfathers"
+          ],
+          "oa": [
+            "المدارس",
+            "الطلاب والمعلمون والأهل",
+            "الهواتف",
+            "الأجداد"
+          ],
+          "a": 1,
+          "e": "they تعود إلى الطلاب والمعلمين والأهل المذكورين في الجملة نفسها.",
+          "qa": "إلى ماذا تعود كلمة “they” بالخط الغامق؟"
+        },
+        {
+          "q": "In “through which they can get information”, “they” refers to students, teachers and parents.",
+          "tf": 1,
+          "a": 0,
+          "e": "العبارة صحيحة، فهم من لديهم الهواتف.",
+          "qa": "في عبارة “through which they can get information” تعود كلمة “they” إلى الطلاب والمعلمين والأهل."
+        },
+        {
+          "q": "In “through which they can get information”, “they” refers to the grandfathers.",
+          "tf": 1,
+          "a": 1,
+          "e": "العبارة خاطئة، فالمقصود الطلاب والمعلمون والأهل.",
+          "qa": "في عبارة “through which they can get information” تعود كلمة “they” إلى الأجداد."
+        }
+      ]
+    },
+    {
+      "id": "c07",
+      "cat": "comp",
+      "ref": [
+        14
+      ],
+      "variants": [
+        {
+          "q": "What time do most students go to school?",
+          "o": [
+            "At midnight",
+            "At four o’clock in the afternoon",
+            "At half past seven or at eight o’clock in the morning",
+            "At two o’clock in the afternoon"
+          ],
+          "oa": [
+            "عند منتصف الليل",
+            "في الرابعة بعد الظهر",
+            "في السابعة والنصف أو الثامنة صباحاً",
+            "في الثانية بعد الظهر"
+          ],
+          "a": 2,
+          "e": "يبدؤون في السابعة والنصف أو الثامنة صباحاً: they start in the morning at half past seven or at eight o’clock.",
+          "qa": "في أي ساعة يذهب معظم الطلاب إلى المدرسة؟"
+        },
+        {
+          "q": "Students end school at two or four o’clock in the afternoon.",
+          "tf": 1,
+          "a": 0,
+          "e": "العبارة صحيحة: end in the afternoon at two or four o’clock.",
+          "qa": "ينتهي الطلاب بعد الظهر في الثانية أو الرابعة."
+        },
+        {
+          "q": "Students start school at ten in the evening.",
+          "tf": 1,
+          "a": 1,
+          "e": "العبارة خاطئة، فيبدؤون صباحاً.",
+          "qa": "يبدأ الطلاب المدرسة في العاشرة مساءً."
+        }
+      ]
+    },
+    {
+      "id": "c08",
+      "cat": "comp",
+      "ref": [
+        9,
+        10
+      ],
+      "variants": [
+        {
+          "q": "Why did students rely heavily on their teachers in the past?",
+          "o": [
+            "Teachers were rich.",
+            "Students had mobile phones.",
+            "Schools had no teachers.",
+            "The teacher was the only one who provided information and knowledge."
+          ],
+          "oa": [
+            "كان المعلمون أغنياء.",
+            "كان لدى الطلاب هواتف.",
+            "لم يكن في المدارس معلمون.",
+            "كان المعلم الوحيد الذي يقدّم المعلومات والمعرفة."
+          ],
+          "a": 3,
+          "e": "كان المعلم الوحيد الذي يقدم المعلومات والمعرفة: the only one who provided information and knowledge.",
+          "qa": "لماذا كان الطلاب يعتمدون كثيراً على معلميهم في الماضي؟"
+        },
+        {
+          "q": "In the past the teacher was the most respected person.",
+          "tf": 1,
+          "a": 0,
+          "e": "العبارة صحيحة: the teacher was the most respected person.",
+          "qa": "في الماضي كان المعلم أكثر الأشخاص احتراماً."
+        },
+        {
+          "q": "In the past students didn’t need teachers.",
+          "tf": 1,
+          "a": 1,
+          "e": "العبارة خاطئة، فكانوا يعتمدون عليهم كثيراً.",
+          "qa": "في الماضي لم يكن الطلاب بحاجة إلى المعلمين."
+        }
+      ]
+    },
+    {
+      "id": "c09",
+      "cat": "comp",
+      "ref": [
+        0,
+        3,
+        4
+      ],
+      "variants": [
+        {
+          "q": "According to the text, how are learning and society related?",
+          "o": [
+            "A high-educated society is a great one.",
+            "Society doesn’t need learning.",
+            "Learning makes people ignorant.",
+            "Science stops development."
+          ],
+          "oa": [
+            "المجتمع المتعلم تعليماً عالياً مجتمع عظيم.",
+            "المجتمع لا يحتاج إلى التعلم.",
+            "يجعل التعلم الناس جاهلين.",
+            "العلم يوقف التطور."
+          ],
+          "a": 0,
+          "e": "التعلم من أهم احتياجات الفرد والمجتمع المتعلم مجتمع عظيم: A high-educated society is a great one.",
+          "qa": "بحسب النص، ما علاقة التعلم بالمجتمع؟"
+        },
+        {
+          "q": "Science and technology develop people’s minds.",
+          "tf": 1,
+          "a": 0,
+          "e": "العبارة صحيحة: Science and technology develop people’s minds.",
+          "qa": "يطوّر العلم والتكنولوجيا عقول الناس."
+        },
+        {
+          "q": "Learning is not important for individuals.",
+          "tf": 1,
+          "a": 1,
+          "e": "العبارة خاطئة، فهو من أهم احتياجاتهم.",
+          "qa": "التعلم غير مهم للأفراد."
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "cat": "comp",
+      "ref": [
+        14
+      ],
+      "variants": [
+        {
+          "q": "What is still the same in schools today?",
+          "o": [
+            "The teacher’s role",
+            "The structure and the standard schedule",
+            "The mobile phones",
+            "The lack of transportation"
+          ],
+          "oa": [
+            "دور المعلم",
+            "البنية والجدول الموحد",
+            "الهواتف المحمولة",
+            "نقص المواصلات"
+          ],
+          "a": 1,
+          "e": "ما تزال المدارس بالبنية نفسها والجدول الموحد: schools today still have the same structure… a standard schedule.",
+          "qa": "ما الذي ما يزال كما هو في المدارس اليوم؟"
+        },
+        {
+          "q": "Schools today still have the same structure as in the previous decades.",
+          "tf": 1,
+          "a": 0,
+          "e": "العبارة صحيحة: still have the same structure as that of the previous decades.",
+          "qa": "ما تزال المدارس اليوم بالبنية نفسها التي كانت في العقود السابقة."
+        },
+        {
+          "q": "Schools today are completely different from the past.",
+          "tf": 1,
+          "a": 1,
+          "e": "العبارة خاطئة، فبنيتها كما هي.",
+          "qa": "المدارس اليوم مختلفة تماماً عن الماضي."
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "cat": "comp",
+      "ref": [],
+      "variants": [
+        {
+          "q": "What is the text mainly about?",
+          "o": [
+            "A football match",
+            "A new teacher",
+            "How learning has changed from the past to today",
+            "A school trip"
+          ],
+          "oa": [
+            "مباراة كرة قدم",
+            "معلم جديد",
+            "كيف تغيّر التعلم من الماضي إلى اليوم",
+            "رحلة مدرسية"
+          ],
+          "a": 2,
+          "e": "يقارن النص بين التعلم في الماضي والتعلم اليوم.",
+          "qa": "عن ماذا يدور النص بشكل رئيسي؟"
+        },
+        {
+          "q": "The text compares learning in the past and today.",
+          "tf": 1,
+          "a": 0,
+          "e": "العبارة صحيحة، فالنص يقارن بين الزمنين.",
+          "qa": "يقارن النص بين التعلم في الماضي واليوم."
+        },
+        {
+          "q": "The text is about a summer holiday.",
+          "tf": 1,
+          "a": 1,
+          "e": "العبارة خاطئة، فالنص عن التعلم.",
+          "qa": "يدور النص حول عطلة صيفية."
+        }
+      ]
+    }
+  ],
+  "words": {
+    "a": "واحد",
+    "and": "و",
+    "are": "يكونون",
+    "be": "يكون",
+    "can": "يستطيع",
+    "develop": "يطوّر",
+    "do": "يفعل",
+    "few": "قليل",
+    "get": "يصل",
+    "however": "ومع ذلك",
+    "important": "مهم",
+    "most": "معظم",
+    "needs": "احتياجات",
+    "not": "ليس",
+    "other": "آخر",
+    "others": "آخرون",
+    "parents": "الأهل",
+    "past": "الماضي",
+    "school": "مدرسة",
+    "so": "لذا",
+    "start": "يبدأ",
+    "starts": "يبدأ",
+    "still": "ما زال",
+    "student": "طالب",
+    "students": "طلاب",
+    "teachers": "معلمون",
+    "that": "أن",
+    "the": "ال",
+    "their": "ـهم",
+    "they": "هم",
+    "to": "إلى",
+    "will": "سوف",
+    "you": "أنت",
+    "of": "من",
+    "if": "إن",
+    "in": "في",
+    "is": "يكون",
+    "it": "هو",
+    "as": "كما",
+    "have": "لديهم",
+    "or": "أو",
+    "sometimes": "أحياناً",
+    "on": "على",
+    "through": "من خلال",
+    "which": "التي",
+    "i": "أنا",
+    "many": "كثير",
+    "need": "يحتاج",
+    "only": "الوحيد",
+    "at": "في",
+    "we": "نحن",
+    "what": "ماذا",
+    "go": "يذهب",
+    "what's": "كيف هو",
+    "its": "ـه",
+    "people": "ناس",
+    "two": "اثنان",
+    "who": "الذي / من",
+    "because": "بسبب",
+    "mind": "غيّر رأيه (change one's mind)",
+    "one": "واحد",
+    "time": "وقت",
+    "times": "أزمنة",
+    "fact": "حقيقة",
+    "today": "اليوم",
+    "learn": "يتعلم",
+    "become": "يصبح",
+    "every": "كل",
+    "it's": "إنها",
+    "ones": "عادات",
+    "was": "كان",
+    "o'clock": "الساعة",
+    "great": "عظيم",
+    "that's": "هذا",
+    "afternoon": "بعد الظهر",
+    "without": "بدون",
+    "now": "الآن",
+    "follow": "يتبع",
+    "everything": "كل شيء",
+    "information": "معلومات",
+    "changed": "تغيّر",
+    "teacher": "معلم",
+    "morning": "صباح",
+    "half": "نصف",
+    "seven": "سبعة",
+    "gets": "يصبح",
+    "had": "كان",
+    "eight": "ثمانية",
+    "higher": "أعلى",
+    "called": "يُسمّون",
+    "person": "شخص",
+    "say": "يقول",
+    "imagine": "يتخيل",
+    "standard": "موحد",
+    "technology": "تكنولوجيا",
+    "education": "تعليم",
+    "mobile": "محمول",
+    "phones": "هواتف",
+    "phone": "هاتف",
+    "hands": "أيدي",
+    "hand": "ناحية",
+    "end": "ينتهون",
+    "therefore": "ولذلك",
+    "same": "نفسه",
+    "sometime": "وقت ما",
+    "age": "جيل",
+    "society": "مجتمع",
+    "lack": "نقص",
+    "easy": "سهل",
+    "learning": "التعلم",
+    "knowledge": "معرفة",
+    "couldn't": "لم يستطيعوا",
+    "easier": "أسهل",
+    "provided": "قدّم",
+    "public": "الناس",
+    "four": "أربعة",
+    "individual": "فرد",
+    "university": "جامعة",
+    "opportunities": "فرص",
+    "continue": "يتابع",
+    "decades": "عقود",
+    "foot": "قدم",
+    "grandfathers": "الأجداد",
+    "high-educated": "متعلم تعليماً عالياً",
+    "illiterate": "أمي",
+    "levels": "مستويات",
+    "minds": "عقول",
+    "previous": "سابق",
+    "relied": "اعتمد",
+    "respected": "محترم",
+    "schedule": "جدول",
+    "science": "علم",
+    "structure": "بنية",
+    "transportation": "مواصلات",
+    "undeveloped": "غير متطور",
+    "ignorant": "جاهل",
+    "heavily": "بشدة",
+    "read": "يقرأ",
+    "happens": "يحدث",
+    "becomes": "يصبح",
+    "today's": "اليوم"
+  }
+}

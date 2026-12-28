@@ -1,0 +1,926 @@
+{
+  "schema": 3,
+  "subject": "english",
+  "grade": 8,
+  "stream": null,
+  "book": "wb",
+  "unit": 1,
+  "free": true,
+  "type": "u",
+  "label": "Unit 1",
+  "title": "School Life",
+  "titleAr": "حياة المدرسة",
+  "sentences": [
+    [
+      "Some people start their school life at a very early age when they can’t recognize how important the school and the learning process are.",
+      "بعض الناس يبدؤون حياتهم المدرسية في سن مبكرة جداً عندما لا يستطيعون أن يدركوا مدى أهمية المدرسة وعملية التعلم.",
+      0
+    ],
+    [
+      "Little kids go to a sort of school which is called kindergarten.",
+      "يذهب الأطفال الصغار إلى نوع من المدارس يُسمى الروضة.",
+      0
+    ],
+    [
+      "At that early age, children are exposed to new concepts that they really don’t care for or even understand, especially when they are learning a foreign language.",
+      "في ذلك السن المبكر، يتعرض الأطفال لمفاهيم جديدة لا يهتمون بها حقاً أو حتى يفهمونها، خاصة عندما يتعلمون لغة أجنبية.",
+      0
+    ],
+    [
+      "Most people remember the first day of being at school with their parents holding their hands.",
+      "يتذكر معظم الناس أول يوم لهم في المدرسة وأهلهم يمسكون بأيديهم.",
+      1
+    ],
+    [
+      "They remember when they entered a strange building in which there are tables, chairs, lockers, colourful drawings, pictures and people they don’t know.",
+      "يتذكرون عندما دخلوا مبنى غريباً فيه طاولات وكراسٍ وخزائن ورسومات ملونة وصور وأشخاص لا يعرفونهم.",
+      1
+    ],
+    [
+      "Quickly, their parents leave them there crying and shouting feeling depressed.",
+      "بسرعة، يتركهم أهلهم هناك يبكون ويصرخون ويشعرون بالإحباط.",
+      1
+    ],
+    [
+      "But soon they are accustomed to the situation and they begin to love the place and have the feeling of familiarity.",
+      "لكن سرعان ما يعتادون على الوضع ويبدؤون بحب المكان ويشعرون بالألفة.",
+      1
+    ],
+    [
+      "After that, those little children grow up and go to their schools alone.",
+      "بعد ذلك، يكبر هؤلاء الأطفال الصغار ويذهبون إلى مدارسهم وحدهم.",
+      2
+    ],
+    [
+      "They learn new things from their teachers and from their books.",
+      "يتعلمون أشياء جديدة من معلميهم ومن كتبهم.",
+      2
+    ],
+    [
+      "They begin to read, write and study independently.",
+      "يبدؤون بالقراءة والكتابة والدراسة باستقلالية.",
+      2
+    ],
+    [
+      "Soon they will have varied topics discovering that they have remarkable skills in some areas, but limited ones in others.",
+      "قريباً ستكون لديهم مواضيع متنوعة ويكتشفون أن لديهم مهارات لافتة في بعض المجالات، لكن محدودة في مجالات أخرى.",
+      2
+    ],
+    [
+      "Then they reach higher schools, where they have much work to do.",
+      "ثم يصلون إلى مدارس أعلى، حيث لديهم عمل كثير ليقوموا به.",
+      3
+    ],
+    [
+      "Here their achievement varies and their knowledge increases.",
+      "هنا يتفاوت إنجازهم وتزداد معرفتهم.",
+      3
+    ],
+    [
+      "Their attitudes will become different towards friends and goals in life.",
+      "ستصبح مواقفهم مختلفة تجاه الأصدقاء والأهداف في الحياة.",
+      3
+    ],
+    [
+      "The difference between things that they have chosen and things which can help them decide their future career becomes much clearer for them.",
+      "الفرق بين الأشياء التي اختاروها والأشياء التي تساعدهم على تقرير مهنتهم المستقبلية يصبح أوضح بكثير بالنسبة لهم.",
+      3
+    ],
+    [
+      "When they start working and see the different aspects of life, they discover how lovely school life was.",
+      "عندما يبدؤون بالعمل ويرون جوانب الحياة المختلفة، يكتشفون كم كانت الحياة المدرسية جميلة.",
+      4
+    ]
+  ],
+  "keywords": [
+    {
+      "w": "independently",
+      "d": "doing things confidently and freely",
+      "a": "باستقلالية"
+    },
+    {
+      "w": "attitude",
+      "d": "the way that you think and feel about something or somebody",
+      "a": "موقف / اتجاه"
+    },
+    {
+      "w": "accustomed to",
+      "d": "used to do something",
+      "a": "معتاد على"
+    },
+    {
+      "w": "familiarity",
+      "d": "a good knowledge of a particular subject or place",
+      "a": "ألفة / معرفة جيدة"
+    },
+    {
+      "w": "to expose",
+      "d": "to show something that is usually hidden",
+      "a": "يعرّض / يكشف"
+    },
+    {
+      "w": "remarkable",
+      "d": "unusual or surprising",
+      "a": "لافت / مدهش"
+    },
+    {
+      "w": "recognize",
+      "d": "to be aware that something exists or is true",
+      "a": "يدرك / يتعرّف على"
+    },
+    {
+      "w": "foreign",
+      "d": "from a country that is not your own",
+      "a": "أجنبي"
+    },
+    {
+      "w": "concept",
+      "d": "an idea of how something should be done",
+      "a": "مفهوم / فكرة"
+    },
+    {
+      "w": "vary",
+      "d": "to be different from each other in size, shape, etc.",
+      "a": "يتفاوت / يختلف"
+    },
+    {
+      "w": "achievement",
+      "d": "a thing that somebody has done successfully",
+      "a": "إنجاز"
+    },
+    {
+      "w": "limited",
+      "d": "not very great in amount",
+      "a": "محدود"
+    },
+    {
+      "w": "process",
+      "d": "a series of actions or steps taken to achieve a particular aim",
+      "a": "عملية"
+    }
+  ],
+  "questions": [
+    {
+      "id": "c01",
+      "cat": "comp",
+      "ref": [
+        1
+      ],
+      "variants": [
+        {
+          "q": "What is a kindergarten?",
+          "o": [
+            "A sort of school for little kids",
+            "A kind of university",
+            "A place for adults",
+            "A shopping centre"
+          ],
+          "oa": [
+            "نوع من المدارس للأطفال الصغار",
+            "نوع من الجامعات",
+            "مكان للبالغين",
+            "مركز تسوق"
+          ],
+          "a": 0,
+          "e": "الروضة نوع من المدارس يذهب إليه الأطفال الصغار: a sort of school which is called kindergarten.",
+          "qa": "ما هي الروضة؟"
+        },
+        {
+          "q": "Little kids go to a sort of school which is called ___.",
+          "o": [
+            "college",
+            "kindergarten",
+            "university",
+            "academy"
+          ],
+          "oa": [
+            "الكلية",
+            "الروضة",
+            "الجامعة",
+            "الأكاديمية"
+          ],
+          "a": 1,
+          "e": "الأطفال الصغار يذهبون إلى مدرسة تسمى الروضة: kindergarten.",
+          "qa": "يذهب الأطفال الصغار إلى نوع من المدارس يُسمى ___."
+        },
+        {
+          "q": "Kindergarten is a sort of school for little kids.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: Little kids go to a sort of school which is called kindergarten.",
+          "qa": "الروضة نوع من المدارس للأطفال الصغار."
+        }
+      ]
+    },
+    {
+      "id": "c02",
+      "cat": "comp",
+      "ref": [
+        0
+      ],
+      "variants": [
+        {
+          "q": "Some people start their school life at a very early age when they can’t ___ how important school is.",
+          "o": [
+            "recognize",
+            "forget",
+            "refuse",
+            "hide"
+          ],
+          "oa": [
+            "يدركوا",
+            "ينسوا",
+            "يرفضوا",
+            "يخفوا"
+          ],
+          "a": 0,
+          "e": "يبدؤون المدرسة في سن مبكرة جداً فلا يدركون أهمية المدرسة: can’t recognize.",
+          "qa": "يبدأ بعض الناس حياتهم المدرسية في سن مبكرة جداً عندما لا يستطيعون أن ___ أهمية المدرسة."
+        },
+        {
+          "q": "Some people start their school life at a very early age.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: هذا ما تقوله الجملة الأولى.",
+          "qa": "يبدأ بعض الناس حياتهم المدرسية في سن مبكرة جداً."
+        },
+        {
+          "q": "Little children always understand how important the school is.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: لا يستطيعون أن يدركوا أهمية المدرسة في ذلك السن المبكر.",
+          "qa": "يفهم الأطفال الصغار دائماً مدى أهمية المدرسة."
+        }
+      ]
+    },
+    {
+      "id": "c03",
+      "cat": "comp",
+      "ref": [
+        2
+      ],
+      "variants": [
+        {
+          "q": "At an early age, kids ___ new concepts.",
+          "o": [
+            "care for",
+            "experience",
+            "understand",
+            "invent"
+          ],
+          "oa": [
+            "يهتمون بـ",
+            "يمرّون بـ",
+            "يفهمون",
+            "يخترعون"
+          ],
+          "a": 1,
+          "e": "يتعرض الأطفال في ذلك السن لمفاهيم جديدة (يمرّون بها): are exposed to new concepts.",
+          "qa": "في سن مبكرة، ___ الأطفال مفاهيم جديدة."
+        },
+        {
+          "q": "Little children are exposed to new concepts that they really don’t care for or even understand.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: يتعرضون لمفاهيم جديدة لا يهتمون بها ولا يفهمونها.",
+          "qa": "يتعرض الأطفال الصغار لمفاهيم جديدة لا يهتمون بها حقاً أو حتى يفهمونها."
+        },
+        {
+          "q": "Little children understand and care for all new concepts.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: النص يقول إنهم لا يهتمون بها ولا يفهمونها.",
+          "qa": "يفهم الأطفال الصغار كل المفاهيم الجديدة ويهتمون بها."
+        }
+      ]
+    },
+    {
+      "id": "c04",
+      "cat": "comp",
+      "ref": [
+        3,
+        4
+      ],
+      "variants": [
+        {
+          "q": "On the first day of school, children remember being there with their parents ___.",
+          "o": [
+            "carrying books",
+            "taking photos",
+            "holding their hands",
+            "driving cars"
+          ],
+          "oa": [
+            "يحملون الكتب",
+            "يلتقطون الصور",
+            "يمسكون بأيديهم",
+            "يقودون السيارات"
+          ],
+          "a": 2,
+          "e": "يتذكرون أول يوم وأهلهم يمسكون بأيديهم: holding their hands.",
+          "qa": "في أول يوم دراسي، يتذكر الأطفال أنهم كانوا هناك مع أهلهم وهم ___."
+        },
+        {
+          "q": "They remember a strange building with tables, chairs, lockers, colourful drawings, pictures and ___.",
+          "o": [
+            "people they don’t know",
+            "their old friends",
+            "a swimming pool",
+            "a big garden"
+          ],
+          "oa": [
+            "أشخاص لا يعرفونهم",
+            "أصدقاؤهم القدامى",
+            "مسبح",
+            "حديقة كبيرة"
+          ],
+          "a": 0,
+          "e": "يتذكرون مبنى غريباً فيه طاولات وكراسٍ وخزائن وصور وأشخاص لا يعرفونهم: people they don’t know.",
+          "qa": "يتذكرون مبنى غريباً فيه طاولات وكراسٍ وخزائن ورسومات ملونة وصور و___."
+        },
+        {
+          "q": "Most people remember the first day of being at school with their parents holding their hands.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: هذا ما يقوله النص.",
+          "qa": "يتذكر معظم الناس أول يوم لهم في المدرسة وأهلهم يمسكون بأيديهم."
+        }
+      ]
+    },
+    {
+      "id": "c05",
+      "cat": "comp",
+      "ref": [
+        5
+      ],
+      "variants": [
+        {
+          "q": "Why do little children feel depressed on their first day at school?",
+          "o": [
+            "Their parents leave them in a strange building with people they don’t know",
+            "The school is too easy",
+            "They lose their toys",
+            "It is a holiday"
+          ],
+          "oa": [
+            "يتركهم أهلهم في مبنى غريب مع أشخاص لا يعرفونهم",
+            "المدرسة سهلة جداً",
+            "يفقدون ألعابهم",
+            "إنه يوم عطلة"
+          ],
+          "a": 0,
+          "e": "لأن أهلهم يتركونهم في مبنى غريب مع أشخاص لا يعرفونهم وهم يبكون.",
+          "qa": "لماذا يشعر الأطفال الصغار بالإحباط في أول يوم لهم في المدرسة؟"
+        },
+        {
+          "q": "Their parents leave them there ___.",
+          "o": [
+            "laughing and playing",
+            "sleeping quietly",
+            "singing happily",
+            "crying and shouting feeling depressed"
+          ],
+          "oa": [
+            "يضحكون ويلعبون",
+            "ينامون بهدوء",
+            "يغنون بسعادة",
+            "يبكون ويصرخون ويشعرون بالإحباط"
+          ],
+          "a": 3,
+          "e": "يترك أهلهم الأطفال هناك وهم يبكون ويصرخون ويشعرون بالإحباط: crying and shouting feeling depressed.",
+          "qa": "يتركهم أهلهم هناك وهم ___."
+        },
+        {
+          "q": "Quickly, their parents leave them there crying and shouting feeling depressed.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: هذا ما يقوله النص.",
+          "qa": "بسرعة، يتركهم أهلهم هناك يبكون ويصرخون ويشعرون بالإحباط."
+        },
+        {
+          "q": "Parents stay with their children at school all day.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: يتركهم أهلهم هناك بسرعة (Quickly, their parents leave them).",
+          "qa": "يبقى الأهل مع أطفالهم في المدرسة طوال اليوم."
+        }
+      ]
+    },
+    {
+      "id": "c06",
+      "cat": "comp",
+      "ref": [
+        6
+      ],
+      "variants": [
+        {
+          "q": "Soon the children are accustomed to the situation and begin to ___ the place.",
+          "o": [
+            "love",
+            "leave",
+            "fear",
+            "forget"
+          ],
+          "oa": [
+            "حب",
+            "ترك",
+            "الخوف من",
+            "نسيان"
+          ],
+          "a": 0,
+          "e": "سرعان ما يعتاد الأطفال على الوضع ويبدؤون بحب المكان: begin to love the place.",
+          "qa": "سرعان ما يعتاد الأطفال على الوضع ويبدؤون بـ___ المكان."
+        },
+        {
+          "q": "After a short time of being at school, it becomes a ___ place for children.",
+          "o": [
+            "strange",
+            "mysterious",
+            "well-known",
+            "dangerous"
+          ],
+          "oa": [
+            "غريباً",
+            "غامضاً",
+            "مألوفاً",
+            "خطيراً"
+          ],
+          "a": 2,
+          "e": "بعد وقت قصير يصبح المكان مألوفاً: the feeling of familiarity.",
+          "qa": "بعد وقت قصير من وجودهم في المدرسة، تصبح مكاناً ___ للأطفال."
+        },
+        {
+          "q": "Children never get used to school.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: سرعان ما يعتادون الوضع ويحبون المكان.",
+          "qa": "لا يعتاد الأطفال المدرسة أبداً."
+        },
+        {
+          "q": "Soon the children are accustomed to the situation and begin to love the place.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: هذا ما يقوله النص.",
+          "qa": "سرعان ما يعتاد الأطفال على الوضع ويبدؤون بحب المكان."
+        }
+      ]
+    },
+    {
+      "id": "c07",
+      "cat": "comp",
+      "ref": [
+        7,
+        8,
+        9
+      ],
+      "variants": [
+        {
+          "q": "When children grow up, they do their work depending on ___.",
+          "o": [
+            "themselves",
+            "other friends",
+            "their parents",
+            "their neighbours"
+          ],
+          "oa": [
+            "أنفسهم",
+            "أصدقاء آخرين",
+            "أهلهم",
+            "جيرانهم"
+          ],
+          "a": 0,
+          "e": "يكبرون ويذهبون إلى مدارسهم وحدهم ويدرسون باستقلالية: study independently.",
+          "qa": "عندما يكبر الأطفال، يؤدون عملهم معتمدين على ___."
+        },
+        {
+          "q": "Children learn new things from their teachers and from their ___.",
+          "o": [
+            "books",
+            "parents",
+            "toys",
+            "dreams"
+          ],
+          "oa": [
+            "كتب",
+            "أهل",
+            "ألعاب",
+            "أحلام"
+          ],
+          "a": 0,
+          "e": "يتعلمون أشياء جديدة من معلميهم ومن كتبهم: from their books.",
+          "qa": "يتعلم الأطفال أشياء جديدة من معلميهم ومن ___هم."
+        },
+        {
+          "q": "As they grow up, children begin to read, write and study independently.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: يبدؤون بالقراءة والكتابة والدراسة باستقلالية.",
+          "qa": "عندما يكبرون، يبدأ الأطفال بالقراءة والكتابة والدراسة باستقلالية."
+        }
+      ]
+    },
+    {
+      "id": "c08",
+      "cat": "comp",
+      "ref": [
+        10
+      ],
+      "variants": [
+        {
+          "q": "Children discover that they have remarkable skills in some areas, but ___ ones in others.",
+          "o": [
+            "limited",
+            "unlimited",
+            "hidden",
+            "strong"
+          ],
+          "oa": [
+            "محدودة",
+            "غير محدودة",
+            "مخفية",
+            "قوية"
+          ],
+          "a": 0,
+          "e": "يكتشفون مهارات لافتة في بعض المجالات ومحدودة في مجالات أخرى: limited ones in others.",
+          "qa": "يكتشف الأطفال أن لديهم مهارات لافتة في بعض المجالات، لكن ___ في مجالات أخرى."
+        },
+        {
+          "q": "Soon they discover that they have remarkable skills in some areas, but limited ones in others.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: هذا ما يقوله النص.",
+          "qa": "قريباً يكتشفون أن لديهم مهارات لافتة في بعض المجالات، لكن محدودة في مجالات أخرى."
+        },
+        {
+          "q": "Children discover that they have remarkable skills in all areas.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: مهاراتهم لافتة في بعض المجالات ومحدودة في أخرى.",
+          "qa": "يكتشف الأطفال أن لديهم مهارات لافتة في كل المجالات."
+        }
+      ]
+    },
+    {
+      "id": "c09",
+      "cat": "comp",
+      "ref": [
+        11
+      ],
+      "variants": [
+        {
+          "q": "In higher schools, children have much ___ to do.",
+          "o": [
+            "work",
+            "time",
+            "money",
+            "fun"
+          ],
+          "oa": [
+            "عمل",
+            "وقت",
+            "مال",
+            "متعة"
+          ],
+          "a": 0,
+          "e": "في المدارس الأعلى لديهم عمل كثير ليقوموا به: much work to do.",
+          "qa": "في المدارس الأعلى، لدى الأطفال ___ كثير ليقوموا به."
+        },
+        {
+          "q": "In higher schools, children have little work to do.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: لديهم عمل كثير في المدارس الأعلى: much work to do.",
+          "qa": "في المدارس الأعلى، لدى الأطفال عمل قليل ليقوموا به."
+        },
+        {
+          "q": "Then they reach higher schools, where they have much work to do.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: هذا ما يقوله النص.",
+          "qa": "ثم يصلون إلى مدارس أعلى، حيث لديهم عمل كثير ليقوموا به."
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "cat": "comp",
+      "ref": [
+        12,
+        13
+      ],
+      "variants": [
+        {
+          "q": "In higher schools, their achievement varies and their knowledge ___.",
+          "o": [
+            "increases",
+            "decreases",
+            "stops",
+            "disappears"
+          ],
+          "oa": [
+            "تزداد",
+            "تقل",
+            "تتوقف",
+            "تختفي"
+          ],
+          "a": 0,
+          "e": "يتفاوت إنجازهم وتزداد معرفتهم: their knowledge increases.",
+          "qa": "في المدارس الأعلى، يتفاوت إنجازهم و___ معرفتهم."
+        },
+        {
+          "q": "In higher schools, their attitudes will become different towards friends and goals in life.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: ستصبح مواقفهم مختلفة تجاه الأصدقاء والأهداف.",
+          "qa": "في المدارس الأعلى، ستصبح مواقفهم مختلفة تجاه الأصدقاء والأهداف في الحياة."
+        },
+        {
+          "q": "Their knowledge decreases in higher schools.",
+          "tf": 1,
+          "a": 1,
+          "e": "خطأ: تزداد معرفتهم (their knowledge increases).",
+          "qa": "تقل معرفتهم في المدارس الأعلى."
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "cat": "comp",
+      "ref": [
+        14
+      ],
+      "variants": [
+        {
+          "q": "When can people decide their future career?",
+          "o": [
+            "When they reach higher schools and things become clearer",
+            "When they are in kindergarten",
+            "When they are babies",
+            "When they retire"
+          ],
+          "oa": [
+            "عندما يصلون إلى المدارس الأعلى وتصبح الأمور أوضح",
+            "عندما يكونون في الروضة",
+            "عندما يكونون رضّعاً",
+            "عندما يتقاعدون"
+          ],
+          "a": 0,
+          "e": "في المدارس الأعلى يصبح الفرق بين ما اختاروه وما يساعدهم على تقرير مهنتهم المستقبلية أوضح.",
+          "qa": "متى يستطيع الناس أن يقرروا مهنتهم المستقبلية؟"
+        },
+        {
+          "q": "In higher schools, things that help them decide their future ___ become much clearer.",
+          "o": [
+            "holiday",
+            "career",
+            "homework",
+            "friends"
+          ],
+          "oa": [
+            "عطلتهم",
+            "مهنتهم",
+            "واجبهم",
+            "أصدقائهم"
+          ],
+          "a": 1,
+          "e": "تتضح الأشياء التي تساعدهم على تقرير مهنتهم المستقبلية: their future career.",
+          "qa": "في المدارس الأعلى، تصبح الأشياء التي تساعدهم على تقرير ___ المستقبلية أوضح بكثير."
+        },
+        {
+          "q": "In higher schools, the difference between things they have chosen and things that help them decide their future career becomes clearer.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: يصبح الفرق أوضح بكثير بالنسبة لهم.",
+          "qa": "في المدارس الأعلى، يصبح الفرق بين الأشياء التي اختاروها والأشياء التي تساعدهم على تقرير مهنتهم المستقبلية أوضح."
+        }
+      ]
+    },
+    {
+      "id": "c12",
+      "cat": "comp",
+      "ref": [
+        15
+      ],
+      "variants": [
+        {
+          "q": "Aspects of life make people discover that they ___ the good days of school life.",
+          "o": [
+            "refuse to remember",
+            "forget about",
+            "long for",
+            "laugh at"
+          ],
+          "oa": [
+            "يرفضون تذكر",
+            "ينسون",
+            "يشتاقون إلى",
+            "يضحكون من"
+          ],
+          "a": 2,
+          "e": "عندما يبدؤون العمل يكتشفون كم كانت الحياة المدرسية جميلة، فيشتاقون إليها.",
+          "qa": "تجعل جوانب الحياة الناس يكتشفون أنهم ___ أيام الحياة المدرسية الجميلة."
+        },
+        {
+          "q": "When they start working, they discover how ___ school life was.",
+          "o": [
+            "boring",
+            "short",
+            "lovely",
+            "difficult"
+          ],
+          "oa": [
+            "مملة",
+            "قصيرة",
+            "جميلة",
+            "صعبة"
+          ],
+          "a": 2,
+          "e": "يكتشفون كم كانت الحياة المدرسية جميلة: how lovely school life was.",
+          "qa": "عندما يبدؤون العمل، يكتشفون كم كانت الحياة المدرسية ___."
+        },
+        {
+          "q": "When they start working, they discover how lovely school life was.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: هذا ما يقوله النص.",
+          "qa": "عندما يبدؤون العمل، يكتشفون كم كانت الحياة المدرسية جميلة."
+        }
+      ]
+    },
+    {
+      "id": "c13",
+      "cat": "comp",
+      "ref": [],
+      "variants": [
+        {
+          "q": "What is the text mainly about?",
+          "o": [
+            "Stages of school life from kindergarten to higher schools",
+            "How to build a school",
+            "The history of books",
+            "Why kids dislike teachers"
+          ],
+          "oa": [
+            "مراحل الحياة المدرسية من الروضة إلى المدارس الأعلى",
+            "كيفية بناء مدرسة",
+            "تاريخ الكتب",
+            "لماذا يكره الأطفال المعلمين"
+          ],
+          "a": 0,
+          "e": "النص عن مراحل الحياة المدرسية من الروضة إلى المدارس الأعلى.",
+          "qa": "عمّ يتحدث النص بشكل رئيسي؟"
+        },
+        {
+          "q": "The text describes how school life changes as children grow up.",
+          "tf": 1,
+          "a": 0,
+          "e": "صحيح: يصف النص تغير الحياة المدرسية مع كبر الأطفال.",
+          "qa": "يصف النص كيف تتغير الحياة المدرسية مع كبر الأطفال."
+        }
+      ]
+    }
+  ],
+  "words": {
+    "some": "بعض",
+    "people": "أشخاص / ناس",
+    "start": "يبدأ",
+    "their": "هم (ملكية)",
+    "school": "مدرسة",
+    "life": "حياة",
+    "at": "في / عند",
+    "a": "أداة نكرة",
+    "very": "جداً",
+    "early": "مبكرة (at an early age)",
+    "age": "سن (at an early age)",
+    "when": "عندما",
+    "they": "هم",
+    "can't": "لا يستطيع / لا يمكن",
+    "recognize": "يدرك",
+    "how": "كيف",
+    "important": "مهم",
+    "the": "أداة تعريف",
+    "and": "و",
+    "learning": "التعلم",
+    "process": "عملية",
+    "are": "يكونون / هم",
+    "little": "صغار / قليل",
+    "kid": "طفل",
+    "go": "يذهب",
+    "to": "إلى / أن",
+    "sort": "نوع من (a sort of)",
+    "of": "من / لـ",
+    "which": "التي / الذي",
+    "is": "يكون / هو",
+    "called": "يُدعى / تدعى",
+    "kindergarten": "روضة",
+    "that": "أن / التي",
+    "children": "أطفال",
+    "exposed": "يتعرض لـ (be exposed to)",
+    "new": "جديد",
+    "concept": "مفهوم",
+    "really": "حقاً",
+    "don't": "لا",
+    "care": "يهتم بـ (care for)",
+    "for": "لـ / على",
+    "or": "أو",
+    "even": "حتى",
+    "understand": "يفهم",
+    "especially": "خاصة",
+    "foreign": "أجنبي",
+    "language": "لغة",
+    "most": "معظم",
+    "remember": "يتذكر",
+    "first": "أولاً / الأول",
+    "day": "يوم",
+    "being": "كون / وجود",
+    "with": "مع / بـ",
+    "parents": "أهل / والدان",
+    "holding": "يمسك",
+    "hand": "يد / أيدٍ",
+    "entered": "دخل",
+    "strange": "غريب",
+    "building": "مبنى",
+    "in": "في",
+    "there": "هناك",
+    "table": "طاولة",
+    "chair": "كرسي",
+    "locker": "خزانة",
+    "colourful": "ملون",
+    "drawing": "رسم",
+    "picture": "صورة",
+    "know": "يعرف",
+    "quickly": "بسرعة",
+    "leave": "يغادر",
+    "them": "هم / لهم",
+    "crying": "يبكون / البكاء",
+    "shouting": "يصرخ",
+    "feeling": "يشعرون / شعور",
+    "depressed": "مكتئب",
+    "but": "لكن",
+    "soon": "قريباً",
+    "accustomed": "يعتاد على (be accustomed to)",
+    "situation": "حالة / موقف",
+    "begin": "يبدأ",
+    "love": "يحب / حب",
+    "place": "مكان",
+    "have": "يملك / يحصل",
+    "familiarity": "ألفة",
+    "after": "بعد",
+    "those": "أولئك",
+    "grow": "يكبر (grow up)",
+    "up": "يكبر (grow up)",
+    "alone": "وحدهم",
+    "learn": "يتعلم",
+    "things": "أشياء",
+    "from": "من",
+    "teacher": "معلم / معلمة",
+    "book": "كتاب",
+    "read": "يقرأ",
+    "write": "يكتب",
+    "study": "يدرس",
+    "independently": "باستقلالية",
+    "will": "سوف",
+    "varied": "متنوعة",
+    "topic": "موضوع",
+    "discovering": "يكتشف",
+    "remarkable": "لافت",
+    "skill": "مهارة",
+    "area": "مجال",
+    "limited": "محدود",
+    "one": "المرء / واحد",
+    "other": "آخر",
+    "then": "ثم",
+    "reach": "يصل إلى",
+    "higher": "أعلى",
+    "where": "حيث / أين",
+    "much": "كثير",
+    "work": "عمل / يعمل",
+    "do": "يفعل",
+    "here": "هنا",
+    "achievement": "إنجاز",
+    "varies": "يتفاوت",
+    "knowledge": "معرفة",
+    "increase": "تزداد / زيادة",
+    "attitude": "موقف",
+    "become": "يصبح",
+    "different": "مختلف",
+    "towards": "نحو",
+    "friend": "صديق",
+    "goal": "هدف",
+    "difference": "فرق",
+    "between": "بين",
+    "chosen": "اختاروا",
+    "can": "يستطيع",
+    "help": "يساعد",
+    "decide": "يقرر",
+    "future": "المستقبل",
+    "career": "مهنة",
+    "clearer": "أوضح",
+    "working": "العمل",
+    "see": "يرى",
+    "aspect": "جانب",
+    "discover": "يكتشف",
+    "lovely": "جميل / لطيف",
+    "was": "كان / كانت"
+  }
+}
