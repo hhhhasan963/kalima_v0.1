@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useSpeech } from '../hooks/useSpeech.jsx';
 import { Ico } from './Icons.jsx';
-import ReportSheet, { useReportAccess } from './ReportSheet.jsx';
+import { useReportAccess } from './ReportSheet.jsx';
+import { openReport } from '../lib/reportSheet.js';
 
 const MODES = [
   ['', 'الكل'],
@@ -9,8 +10,7 @@ const MODES = [
   ['hid-en', 'أخفِ الإنكليزي'],
 ];
 
-// rep/setRep في App حتى يغلق زر الرجوع نافذة البلاغ
-export default function CompareTab({ L, rep, setRep }) {
+export default function CompareTab({ L }) {
   const sp = useSpeech();
   const SS = L.SS;
   const [mode, setMode] = useState('');
@@ -83,7 +83,7 @@ export default function CompareTab({ L, rep, setRep }) {
                   aria-label="أبلغ عن خطأ في هذه الجملة"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setRep({ lessonId: L.id, kind: 'translation', ref: i, ctx: s[0] + ' — ' + s[1] });
+                    openReport({ lessonId: L.id, kind: 'translation', ref: i, ctx: s[0] + ' — ' + s[1] });
                   }}
                 >
                   ⚑ أبلغ
@@ -93,7 +93,6 @@ export default function CompareTab({ L, rep, setRep }) {
           );
         })}
       </div>
-      <ReportSheet info={rep} onClose={() => setRep(null)} />
     </>
   );
 }

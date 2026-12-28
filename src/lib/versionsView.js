@@ -51,6 +51,6 @@ export const versionsError = (e) => {
   const msg = (e && e.message) || '';
   if (e && (e.code === 'PGRST202' || e.code === '42883' || /could not find the function/i.test(msg)))
     return 'دوال الإصدارات غير موجودة في القاعدة. شغّل supabase/app-versions.sql ثم app-versions-v2.sql.';
-  if (/اسم الإصدار|حظر الإصدار|https|رابط|الحد الأقصى|غير موجود/.test(msg)) return msg;
+  if (/روابط|إجباري|اسم الإصدار|حظر الإصدار|https|رابط|الحد الأقصى|غير موجود/.test(msg)) return msg;
   return 'تعذّر تنفيذ الطلب. تأكد من الاتصال وأنك معلّم.';
 };

@@ -55,15 +55,18 @@ export default function AssignmentsView() {
     try {
       const created = await createAssignment({ lessonId: form.lessonId, note: form.note.trim(), dueIso, minPct: form.minPct, userIds });
       let note = 'تم إنشاء الواجب.';
-      if (form.notify) {
+      // نجلب المستهدفين دائماً، ونفرّق بين «لا أحد» و«تعذّر التحقق»
+      let ids = null;
+      try {
+        ids = ((await assignmentDetail(created.id)).students || []).map((s) => s.id);
+      } catch {
+        note += ' الواجب أُنشئ، لكن تعذّر التحقق من المستهدفين' + (form.notify ? '، ولم يُرسل الإشعار.' : '.');
+      }
+      if (ids && !ids.length) note += ' لا طالب مستهدف الآن (لا أحد في صف هذا الدرس).';
+      else if (ids && form.notify) {
         try {
-          // الإشعار للمستهدفين فعلاً (طلاب صف الدرس) لا لكل الطلاب
-          const ids = ((await assignmentDetail(created.id)).students || []).map((s) => s.id);
-          if (!ids.length) note += ' لا يوجد طلاب في صف هذا الدرس، فلم يُرسل إشعار.';
-          else {
-            const r = await sendPush({ ...announcement({ label: labelOf(form.lessonId), dueAt: dueIso, note: form.note.trim() }), userIds: ids, category: 'reminder' });
-            note += r.total ? ` أُرسل إشعار إلى ${r.sent} من ${r.total} جهازاً.` : ' لا أجهزة مسجّلة للإشعار.';
-          }
+          const r = await sendPush({ ...announcement({ label: labelOf(form.lessonId), dueAt: dueIso, note: form.note.trim() }), userIds: ids, category: 'reminder' });
+          note += r.total ? ` أُرسل إشعار إلى ${r.sent} من ${r.total} جهازاً.` : ' لا أجهزة مسجّلة للإشعار.';
         } catch {
           note += ' تعذّر إرسال الإشعار (الواجب أُنشئ).';
         }

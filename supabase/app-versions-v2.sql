@@ -137,7 +137,7 @@ begin
   end if;
   if (select count(*) from jsonb_object_keys(clean)) > 4 then raise exception 'الحد الأقصى أربعة روابط'; end if;
   if clean = '{}'::jsonb and exists (select 1 from public.app_versions where code = v_code and mandatory) then
-    raise exception 'لا يمكن حذف رابط التنزيل من إصدار إجباري';
+    raise exception 'لا يمكن إفراغ روابط إصدار إجباري. ألغِ الإجباري أولاً';
   end if;
   insert into public.app_versions (code, name, links, notes) values (v_code, p_name, clean, left(coalesce(p_notes, ''), 2000))
   on conflict (code) do update set name = excluded.name, links = excluded.links, notes = excluded.notes;

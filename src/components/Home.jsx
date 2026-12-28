@@ -169,8 +169,8 @@ function AssignmentsCard({ onOpen }) {
             <div className="nbx-t">
               <b dir="auto">{a.label} — {a.lessonTitleAr || a.lessonTitle}</b>
               {a.note && <span>{a.note}</span>}
-              <small className={'due ' + d.tone}>{d.text}{a.minPct ? ` · نجاح ${a.minPct}٪ فأكثر` : ''}</small>
-              <small>حُلّ 5 أسئلة على الأقل ليُحسب الواجب</small>
+              <small className={'due ' + d.tone}>{d.text}</small>
+              <small>الشرط: حلّ 5 أسئلة على الأقل في اختبار الدرس{a.minPct ? `، بنسبة نجاح ${a.minPct}٪ فأكثر` : ''}</small>
             </div>
             <button type="button" className="btn p" onClick={() => onOpen(a)}>ابدأ</button>
           </div>

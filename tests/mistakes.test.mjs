@@ -74,3 +74,41 @@ test('syncAllQuiz: يجلب إحصاء كل الدروس ويطبّق الطاب
   assert.equal(st.A.q1.w, 2);
   assert.equal(await syncAllQuiz(db, 'guest'), false); // الزائر: محلي فقط
 });
+
+test('«راجع أخطائي»: السؤال المُتقَن يخرج، والذي أخطأت فيه آخر مرة يبقى', () => {
+  const st = {
+    A: {
+      q1: { n: 20, w: 1, l: 1, t: 1 }, // 5٪ وآخر مرة صحيحة ← يخرج
+      q2: { n: 20, w: 1, l: 0, t: 2 }, // آخر مرة خطأ ← يبقى
+      q3: { n: 5, w: 2, l: 1, t: 3 }, // 40٪ بالضبط ← يبقى
+    },
+  };
+  assert.deepEqual(weakList(st, [A]).map((r) => r.gid), ['q2', 'q3']);
+});
+
+test('محاولة رُفضت بـ blocked_version تبقى في الطابور ولا تُحذف', async () => {
+  const store = {};
+  globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = v), removeItem: (k) => delete store[k] };
+  const { recordAttempt, pendingCount, syncQuiz } = await import('../src/lib/quizStats.js');
+  const owner = 'u-blocked';
+  recordAttempt(owner, { id: 'p9', lesson: 'A', at: new Date().toISOString(), answers: [{ g: 'q1', v: 0, ok: true }] });
+  const blocked = { auth: { getSession: async () => ({ data: { session: { user: { id: owner } } } }) }, rpc: async () => ({ status: 400, error: { code: 'P0001', message: 'blocked_version' } }) };
+  await syncQuiz(blocked, owner);
+  assert.equal(pendingCount(owner), 1); // كانت تُحذف قبل الإصلاح
+  const ok = { ...blocked, rpc: async () => ({ error: null }) };
+  await syncQuiz(ok, owner); // بعد التحديث تُرفع
+  assert.equal(pendingCount(owner), 0);
+  // خطأ دائم آخر (مثلاً رفض صيغة) يُحذف حتى لا يسدّ الطابور
+  recordAttempt(owner, { id: 'p10', lesson: 'A', at: new Date().toISOString(), answers: [{ g: 'q1', v: 0, ok: true }] });
+  await syncQuiz({ ...blocked, rpc: async () => ({ status: 400, error: { code: 'P0001', message: 'الدرس غير موجود' } }) }, owner);
+  assert.equal(pendingCount(owner), 0);
+});
+
+test('مخزن نافذة البلاغ: يُفتح ويُغلق (يستعمله زر الرجوع)', async () => {
+  const { openReport, closeReport, isReportOpen } = await import('../src/lib/reportSheet.js');
+  assert.equal(isReportOpen(), false);
+  openReport({ lessonId: 'A', kind: 'question', ref: 'q1', ctx: 'x' });
+  assert.equal(isReportOpen(), true);
+  closeReport();
+  assert.equal(isReportOpen(), false);
+});

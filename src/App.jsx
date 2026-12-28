@@ -5,6 +5,8 @@ import { allStats } from './lib/quizStats.js';
 import { ownerOf } from './hooks/useMistakes.js';
 import { newAchievements } from './lib/achievements.js';
 import { isUpdateBlocked } from './lib/update.js';
+import { closeReport, isReportOpen } from './lib/reportSheet.js';
+import ReportSheet from './components/ReportSheet.jsx';
 import InboxView from './components/InboxView.jsx';
 import NotifSettingsView from './components/NotifSettingsView.jsx';
 import PrivacyView from './components/PrivacyView.jsx';
@@ -128,8 +130,7 @@ function Shell() {
   const [sheet, setSheet] = useState(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [backTick, setBackTick] = useState(0);
-  const [rep, setRep] = useState(null); // بلاغ «الترجمة» المفتوح
-  useEffect(() => setRep(null), [v, tab]);
+  useEffect(() => closeReport(), [v, tab, overlay]);
 
   // الانتقال بين الدروس
   useEffect(() => {
@@ -241,10 +242,9 @@ function Shell() {
 
   // زر الرجوع أثناء التمرين يسأل «تريد الخروج؟»، وأثناء المراجعة يغلقها
   guardRef.current = {
-    open: !!overlay || !!rep,
+    open: !!overlay,
     back: () => {
-      if (rep) setRep(null);
-      else if (overlay === 'quiz' || overlay === 'rv' || overlay === 'mx') setBackTick((t) => t + 1);
+      if (overlay === 'quiz' || overlay === 'rv' || overlay === 'mx') setBackTick((t) => t + 1);
       else {
         sp.stop();
         setOverlay(null);
@@ -399,6 +399,10 @@ function Shell() {
   // السحب من الحافة اليمنى = رجوع (داخل التمرين/المراجعة يمرّ عبر حارس الرجوع نفسه)
   const handleBack = () => {
     if (isUpdateBlocked()) return true; // شاشة «يلزم التحديث» لا يتجاوزها زر الرجوع
+    if (isReportOpen()) {
+      closeReport();
+      return true;
+    }
     const g = guardRef.current;
     if (g && g.open) {
       g.back();
@@ -473,7 +477,7 @@ function Shell() {
             />
           </section>
           <section id="cmp" className={tab === 'cmp' ? 'on' : ''}>
-            <CompareTab key={L.id} L={L} rep={rep} setRep={setRep} />
+            <CompareTab key={L.id} L={L} />
           </section>
           <section id="quiz" className={tab === 'quiz' ? 'on' : ''}>
             <QuizTab L={L} onStart={openQuiz} />
@@ -484,6 +488,7 @@ function Shell() {
       <WordSheet sheet={sheet} open={sheetOpen} onClose={closeSheet} words={L.W} />
       <ReadPlayer />
       <ProgressBar />
+      <ReportSheet />
 
       <BottomNav
         selected={isLesson ? 'lesson' : isBook || v === 'inbox' || v === 'notifset' ? 'home' : v === 'privacy' ? 'me' : v}

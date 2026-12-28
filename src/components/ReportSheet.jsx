@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../hooks/useAuth.jsx';
+import { closeReport as onClose, useReportInfo } from '../lib/reportSheet.js';
 import { useFx } from '../hooks/useFx.jsx';
 import { REASONS, NOTE_MAX, composeNote, reportError, sendReport } from '../lib/reports.js';
 
@@ -9,8 +10,9 @@ export const useReportAccess = () => {
   return !!user && !guest && !preview;
 };
 
-// نافذة «أبلغ عن خطأ». info = { lessonId, kind, ref, ctx } أو null لإغلاقها
-export default function ReportSheet({ info, onClose }) {
+// نافذة «أبلغ عن خطأ» الوحيدة (في App). تُفتح بـ openReport({ lessonId, kind, ref, ctx })
+export default function ReportSheet() {
+  const info = useReportInfo();
   const { toast } = useFx();
   const [reason, setReason] = useState('');
   const [text, setText] = useState('');

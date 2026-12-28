@@ -1,4 +1,5 @@
-import ReportSheet, { useReportAccess } from './ReportSheet.jsx';
+import { useReportAccess } from './ReportSheet.jsx';
+import { openReport } from '../lib/reportSheet.js';
 import { useEffect, useMemo, useRef, useState, Fragment } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
 import { useFx } from '../hooks/useFx.jsx';
@@ -35,7 +36,6 @@ export default function QuizOverlay({ L: L0, cfg, mix, backTick, onClose, onComp
   const [retry, setRetry] = useState(false);
   const [round, setRound] = useState(0);
   const canReport = useReportAccess();
-  const [rep, setRep] = useState(null);
 
   useEffect(() => {
     if (!n) onClose(); // درس بلا أسئلة تصلح للأقسام المختارة
@@ -45,8 +45,7 @@ export default function QuizOverlay({ L: L0, cfg, mix, backTick, onClose, onComp
   const firstTick = useRef(backTick);
   useEffect(() => {
     if (backTick === firstTick.current) return;
-    if (rep) setRep(null); // نافذة البلاغ تُغلق أولاً
-    else if (showMist) setShowMist(false); // الرجوع من صفحة الأخطاء ← الملخص
+    if (showMist) setShowMist(false); // الرجوع من صفحة الأخطاء ← الملخص
     else if (phase === 'end') onLesson(); // النقاط أُضيفت عند انتهاء التمرين
     else setExit(true);
   }, [backTick]);
@@ -200,10 +199,9 @@ export default function QuizOverlay({ L: L0, cfg, mix, backTick, onClose, onComp
         <div className="bar"><i id="lbi" style={{ width: barW + '%' }} /></div>
         <span id="lc">{Math.min(i + 1, n)}/{n}</span>
         {canReport && phase !== 'end' && q && (
-          <button className="x rp" id="lrp" aria-label="أبلغ عن خطأ في هذا السؤال" onClick={() => setRep({ lessonId: q.lid || L.id, kind: 'question', ref: q.gid, ctx: q.q })}>⚑</button>
+          <button className="x rp" id="lrp" aria-label="أبلغ عن خطأ في هذا السؤال" onClick={() => openReport({ lessonId: q.lid || L.id, kind: 'question', ref: q.gid, ctx: q.q })}>⚑</button>
         )}
       </div>
-      <ReportSheet info={rep} onClose={() => setRep(null)} />
       <div id="lbody">
         {phase === 'end' && showMist ? (
           <div className="mist qin">
