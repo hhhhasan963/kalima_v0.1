@@ -1,4 +1,3 @@
-import WeekStreak from './WeekStreak.jsx';
 import { DEFAULT_GOAL, todayPoints } from '../lib/streak.js';
 import { useLessons } from '../hooks/useLessons.jsx';
 import { useStore } from '../hooks/useStore.jsx';
@@ -59,19 +58,20 @@ function HomeHero() {
   );
 }
 
-// بطاقة تحية بحسب الوقت، باسم المستخدم، مع رسالة عن تقدّمه
+// ترحيب مختصر بحسب الوقت، مع السلسلة وهدف اليوم في سطر واحد
 function Greeting() {
   const { S } = useStore();
   const h = new Date().getHours();
   const hi = h < 5 ? 'مساء النور' : h < 12 ? 'صباح الخير' : h < 17 ? 'مرحباً' : h < 21 ? 'مساء الخير' : 'مساء النور';
-  const msg = S.st > 1 ? S.st + ' أيام متتالية، استمر!' : S.xp > 0 ? 'لديك ' + S.xp + ' نقطة، أكمل التقدّم.' : 'يلا نبدأ أول درس.';
+  const goal = S.g || DEFAULT_GOAL;
   return (
     <div className="greet">
       <div className="gl">
         <h2>{hi}{S.name ? ' يا ' + S.name : ''}</h2>
-        <p>{msg}</p>
+        <p>
+          <Ico n="fire" /> {S.st} أيام · هدف اليوم <bdi dir="ltr">{Math.min(todayPoints(S), goal)}/{goal}</bdi>
+        </p>
       </div>
-      <span className="ga"><Ico n={S.st > 1 ? 'fire' : 'spark'} /></span>
     </div>
   );
 }
@@ -81,23 +81,22 @@ function GuestBar() {
   if (!guest) return null;
   return (
     <div className="card guestbar">
-      <div>
-        <b><Ico n="user" /> أنت تتصفح كزائر</b>
-        <span className="mu">الدرس الأول مفتوح لك. أنشئ حساباً مجانياً لفتح بقية الدروس وحفظ تقدّمك.</span>
-      </div>
+      <span><Ico n="user" /> تتصفح كزائر</span>
       <button className="btn p" onClick={leaveGuest}>إنشاء حساب</button>
     </div>
   );
 }
 
-// آخر إشعار غير مقروء مع «عرض الكل» و«إخفاء» (يظهر فقط إن وُجد غير مقروء، والإخفاء حتى فتح التطبيق من جديد)
+// الإشعار العاجل غير المقروء فقط (بقية الإشعارات يكفيها عدّاد الجرس)
 function LatestNotice() {
   const access = useInboxAccess();
   const { go } = useContext(UiContext);
-  const { items, unread } = useInbox();
+  const { items } = useInbox();
   const hidden = useNoticeHidden();
-  const n = latestUnread(items);
-  if (!access || hidden || !unread || !n) return null;
+  const urgent = items.filter((i) => i.category === 'urgent');
+  const n = latestUnread(urgent);
+  const unread = urgent.filter((i) => !i.read).length;
+  if (!access || hidden || !n) return null;
   const c = catOf(n.category);
   return (
     <div className="card nbx-last" style={{ '--c': c.color }}>
@@ -154,53 +153,61 @@ function GradePicker() {
   );
 }
 
-// واجبات المعلم غير المنجزة (أقربها موعداً أولاً)
-function AssignmentsCard({ onOpen }) {
+// مهام اليوم في قائمة واحدة: الواجبات ثم مراجعة الكلمات ثم «راجع أخطائي». يظهر الموجود منها فقط
+function TodayTasks({ onAssignment, onReview, onMistakes }) {
   const access = useInboxAccess();
   const pending = usePending();
-  if (!access || !pending.length) return null;
+  const { dueList } = useStore();
+  const { count, enough } = useMistakes();
+  const work = access ? pending : [];
+  const due = dueList.length;
+  if (!work.length && !due && !enough) return null;
   return (
-    <div className="card asg">
-      <b>📝 واجباتك ({pending.length})</b>
-      {pending.slice(0, 3).map((a) => {
+    <div className="card asg" id="today">
+      <b>مهام اليوم</b>
+      {work.slice(0, 3).map((a) => {
         const d = dueInfo(a.dueAt);
         return (
           <div className="asg-i" key={a.id}>
+            <span className="nbx-e" aria-hidden="true">📝</span>
             <div className="nbx-t">
               <b dir="auto">{a.label} — {a.lessonTitleAr || a.lessonTitle}</b>
               {a.note && <span>{a.note}</span>}
               <small className={'due ' + d.tone}>{d.text}</small>
               <small>الشرط: حلّ 5 أسئلة على الأقل في اختبار الدرس{a.minPct ? `، بنسبة نجاح ${a.minPct}٪ فأكثر` : ''}</small>
             </div>
-            <button type="button" className="btn p" onClick={() => onOpen(a)}>ابدأ</button>
+            <button type="button" className="btn p" onClick={() => onAssignment(a)}>ابدأ</button>
           </div>
         );
       })}
-      {pending.length > 3 && <small className="nbx-h">و{pending.length - 3} واجباً آخر</small>}
-    </div>
-  );
-}
-
-// «راجع أخطائي»: يظهر عند وجود 3 أسئلة ضعيفة فأكثر من أي دروس
-function MistakesCard({ onMistakes }) {
-  const { count, enough } = useMistakes();
-  if (!enough) return null;
-  return (
-    <div className="card mst">
-      <span className="nbx-e" aria-hidden="true">🎯</span>
-      <div className="nbx-t">
-        <b>راجع أخطائي</b>
-        <span>{count} سؤالاً يحتاج مراجعة من دروسك. نختار لك أضعفها.</span>
-      </div>
-      <button type="button" className="btn p" id="mstb" onClick={onMistakes}>ابدأ</button>
+      {work.length > 3 && <small className="nbx-h">و{work.length - 3} واجباً آخر</small>}
+      {due > 0 && (
+        <div className="asg-i">
+          <span className="nbx-e" aria-hidden="true">🃏</span>
+          <div className="nbx-t">
+            <b>مراجعة الكلمات</b>
+            <span>{due} كلمة جاهزة اليوم</span>
+          </div>
+          <button type="button" className="btn p" id="rvh" onClick={onReview}>راجع</button>
+        </div>
+      )}
+      {enough && (
+        <div className="asg-i">
+          <span className="nbx-e" aria-hidden="true">🎯</span>
+          <div className="nbx-t">
+            <b>راجع أخطائي</b>
+            <span>{count} سؤالاً يحتاج مراجعة</span>
+          </div>
+          <button type="button" className="btn p" id="mstb" onClick={onMistakes}>ابدأ</button>
+        </div>
+      )}
     </div>
   );
 }
 
 export default function Home({ onBook, onReview, onResume, onMistakes, onAssignment }) {
-  const { S, patch, dueList } = useStore();
+  const { S, patch } = useStore();
   const { grade, gradeInfo, books, lessons, lessonsOf } = useLessons();
-  const n = dueList.length;
   const rl = S.last && lessons.find((l) => 'lesson/' + l.id === S.last && !l.locked);
   const rbook = rl && books.find((b) => b.id === rl.book);
 
@@ -220,35 +227,25 @@ export default function Home({ onBook, onReview, onResume, onMistakes, onAssignm
       <HomeHero />
       <Greeting />
       <LatestNotice />
-      <AssignmentsCard onOpen={onAssignment} />
-      <Stats />
-      <WeekStreak />
-      <MistakesCard onMistakes={onMistakes} />
-      <GuestBar />
-      {rl && (
-        <button className="un on" id="rsm" style={{ '--i': 0 }} onClick={onResume}>
-          <span className="n">▶</span>
-          <div className="t">
-            <b style={{ direction: 'rtl' }}>تابع من حيث توقفت</b>
+      <button className="un on" id="rsm" style={{ '--i': 0 }} onClick={onResume}>
+        <span className="n">▶</span>
+        <div className="t">
+          <b style={{ direction: 'rtl' }}>{rl ? 'تابع درسك' : 'ابدأ أول درس'}</b>
+          {rl && (
             <span>
               {rbook && rbook.code === 'wb' ? 'Workbook · ' : ''}
               {rl.label} · {rl.t} — {TAB_NAMES[S.lt] || 'النص'}
             </span>
-          </div>
-          <span className="go">تابع ›</span>
-        </button>
-      )}
-      {n > 0 && (
-        <button className="un on" id="rvh" style={{ '--i': 0 }} onClick={onReview}>
-          <span className="n"><Ico n="cards" /></span>
-          <div className="t">
-            <b style={{ direction: 'rtl' }}>مراجعة الكلمات</b>
-            <span>{n} كلمة جاهزة اليوم</span>
-          </div>
-          <span className="go">راجع ›</span>
-        </button>
-      )}
-      <p className="sec">{gradeInfo ? gradeInfo.title : ''} · الإنكليزية</p>
+          )}
+        </div>
+        <span className="go">{rl ? 'تابع ›' : 'ابدأ ›'}</span>
+      </button>
+      <TodayTasks onAssignment={onAssignment} onReview={onReview} onMistakes={onMistakes} />
+      <GuestBar />
+      <div className="sec grade-row">
+        <span>{gradeInfo ? gradeInfo.title : ''} · الإنكليزية</span>
+        <button type="button" id="chg" onClick={() => patch({ grade: null })}>تغيير الصف</button>
+      </div>
       {books.map((b, i) => {
         const ls = lessonsOf(b.id);
         const done = ls.filter((l) => isDone(S, l.id)).length;
@@ -269,9 +266,6 @@ export default function Home({ onBook, onReview, onResume, onMistakes, onAssignm
           </button>
         );
       })}
-      <button className="btn" id="chg" onClick={() => patch({ grade: null })}>
-        تغيير الصف
-      </button>
     </div>
   );
 }

@@ -377,3 +377,10 @@ body[data-v=notifset] #nst{display:block}
 .asg-i{display:flex;align-items:center;gap:10px}
 .asg-i .btn{flex:none}
 .due.ok{color:var(--mut)}.due.soon{color:#e07a1f;font-weight:700}.due.late{color:#d93025;font-weight:700}
+
+/* ── الرئيسية بعد إعادة التنظيم ── */
+#home>.greet,#home>#today,#home>.guestbar,#home>.nbx-last{grid-column:1/-1;margin:0 0 12px}
+#home>#rsm{padding-block:22px;border-color:var(--ok);margin:0 0 12px}
+#home>.guestbar{flex-wrap:nowrap;padding-block:8px}
+.grade-row{display:flex;justify-content:space-between;align-items:center;margin:0}
+.grade-row button{background:none;border:0;color:var(--ok);font:inherit;text-decoration:underline;cursor:pointer;padding:8px 0}

@@ -2,6 +2,7 @@ import { useStore } from '../hooks/useStore.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useMode } from '../hooks/useMode.jsx';
 import { Stats } from './Home.jsx';
+import WeekStreak from './WeekStreak.jsx';
 import { useContext } from 'react';
 import Hero, { HeroText, UiContext } from './Hero.jsx';
 import { useInbox } from '../lib/inbox.js';
@@ -64,6 +65,7 @@ export default function ProfileView() {
         </div>
       </div>
       <Stats />
+      <WeekStreak />
       <Achievements />
       {user && !guest && !preview && (
         <button type="button" className="card pfn" id="pfn" onClick={() => go('inbox')}>
