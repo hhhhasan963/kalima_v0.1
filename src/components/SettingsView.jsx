@@ -7,6 +7,7 @@ import { useFx } from '../hooks/useFx.jsx';
 import { useSpeech } from '../hooks/useSpeech.jsx';
 import Hero, { HeroText, UiContext } from './Hero.jsx';
 import { APP_VERSION } from '../version.js';
+import DeleteAccount from './DeleteAccount.jsx';
 
 const SYNC_TEXT = {
   loading: 'جارٍ تحميل تقدّمك…',
@@ -132,18 +133,22 @@ export default function SettingsView() {
         <b>{user && !guest && !preview ? 'الخصوصية وحذف الحساب' : 'سياسة الخصوصية'}</b>
         <span className="go">عرض ›</span>
       </button>
-      <button
-        className="btn"
-        id="rs"
-        onClick={() => {
-          if (confirm) {
-            resetAll();
-            setConfirm(false);
-          } else setConfirm(true);
-        }}
-      >
-        {confirm ? 'اضغط مرة ثانية للتأكيد' : 'مسح كل التقدم'}
-      </button>
+      {user && !guest && !preview ? (
+        <DeleteAccount />
+      ) : (
+        <button
+          className="btn"
+          id="rs"
+          onClick={() => {
+            if (confirm) {
+              resetAll();
+              setConfirm(false);
+            } else setConfirm(true);
+          }}
+        >
+          {confirm ? 'اضغط مرة ثانية للتأكيد' : 'مسح كل التقدم'}
+        </button>
+      )}
       <p className="ver">الإصدار {APP_VERSION}</p>
     </div>
   );

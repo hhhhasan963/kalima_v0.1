@@ -8,9 +8,10 @@ import Hero, { HeroText, UiContext } from './Hero.jsx';
 import { useInbox } from '../lib/inbox.js';
 import { Ico } from './Icons.jsx';
 import Achievements from './Achievements.jsx';
+import NameField from './NameField.jsx';
 
 export default function ProfileView() {
-  const { S, patch, saved } = useStore();
+  const { S, saved } = useStore();
   const { user, guest, leaveGuest, preview } = useAuth();
   const { go } = useContext(UiContext);
   const { unread } = useInbox();
@@ -50,13 +51,7 @@ export default function ProfileView() {
       )}
       <div className="card pf">
         <div className="av"><Ico n="user" /></div>
-        <input
-          id="nm"
-          maxLength={20}
-          placeholder="اكتب اسمك"
-          value={S.name || ''}
-          onChange={(e) => patch({ name: e.target.value })}
-        />
+        <NameField />
         <span className="lvl-badge">المستوى {lv}</span>
         <div className="bar"><i style={{ width: pg + '%' }} /></div>
         <div className="xp-row">
