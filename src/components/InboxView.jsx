@@ -43,7 +43,7 @@ export default function InboxView() {
 
       {canUse && (
         <>
-          <button type="button" className="card nbx-set" id="nbset" onClick={() => go('notifset')}>
+          <button type="button" className="card nbx-set" id="nbset" onClick={() => go('notifset', { deep: true })}>
             <span aria-hidden="true">⚙️</span>
             <b>التحكم بالإشعارات</b>
             <span className="go">فتح ›</span>

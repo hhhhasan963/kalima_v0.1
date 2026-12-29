@@ -19,7 +19,6 @@ import logo from '../assets/logo.svg';
 import { isDone } from '../lib/score.js';
 
 const APP = 'كلمة';
-const TAB_NAMES = { read: 'النص', cmp: 'الترجمة', quiz: 'التمرين' };
 const BOOK_ICON = { sb: ICON_PATHS.lesson, wb: ICON_PATHS.words };
 
 export function Stats() {
@@ -229,21 +228,19 @@ export default function Home({ onBook, onReview, onResume, onMistakes, onAssignm
       <LatestNotice />
       <button className="un on" id="rsm" style={{ '--i': 0 }} onClick={onResume}>
         <span className="n">▶</span>
-        <div className="t">
-          <b style={{ direction: 'rtl' }}>{rl ? 'تابع درسك' : 'ابدأ أول درس'}</b>
-          {rl && (
-            <span>
-              {rbook && rbook.code === 'wb' ? 'Workbook · ' : ''}
-              {rl.label} · {rl.t} — {TAB_NAMES[S.lt] || 'النص'}
-            </span>
-          )}
-        </div>
-        <span className="go">{rl ? 'تابع ›' : 'ابدأ ›'}</span>
+        <b>{rl ? 'تابع درسك' : 'ابدأ أول درس'}</b>
+        {rl && (
+          <span className="rsm-l" dir="auto">
+            {rbook && rbook.code === 'wb' ? 'Workbook · ' : ''}
+            {rl.label}
+          </span>
+        )}
+        <span className="go">‹</span>
       </button>
       <TodayTasks onAssignment={onAssignment} onReview={onReview} onMistakes={onMistakes} />
       <GuestBar />
       <div className="sec grade-row">
-        <span>{gradeInfo ? gradeInfo.title : ''} · الإنكليزية</span>
+        <span>{gradeInfo ? gradeInfo.title : ''}</span>
         <button type="button" id="chg" onClick={() => patch({ grade: null })}>تغيير الصف</button>
       </div>
       {books.map((b, i) => {

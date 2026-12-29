@@ -63,7 +63,7 @@ export default function ProfileView() {
       <WeekStreak />
       <Achievements />
       {user && !guest && !preview && (
-        <button type="button" className="card pfn" id="pfn" onClick={() => go('inbox')}>
+        <button type="button" className="card pfn" id="pfn" onClick={() => go('inbox', { deep: true })}>
           <span aria-hidden="true">🔔</span>
           <b>الإشعارات</b>
           {unread > 0 && <i className="bdg">{unread > 9 ? '9+' : unread}</i>}

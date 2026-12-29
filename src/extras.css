@@ -380,7 +380,10 @@ body[data-v=notifset] #nst{display:block}
 
 /* ── الرئيسية بعد إعادة التنظيم ── */
 #home>.greet,#home>#today,#home>.guestbar,#home>.nbx-last{grid-column:1/-1;margin:0 0 12px}
-#home>#rsm{padding-block:22px;border-color:var(--ok);margin:0 0 12px}
+#home>#rsm{padding-block:10px;border-color:var(--ok);margin:0 0 12px;white-space:nowrap}
+#rsm .n{width:36px;height:36px;font-size:15px}
+#rsm .rsm-l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+#rsm b+.go{margin-inline-start:auto}
 #home>.guestbar{flex-wrap:nowrap;padding-block:8px}
 .grade-row{display:flex;justify-content:space-between;align-items:center;margin:0}
 .grade-row button{background:none;border:0;color:var(--ok);font:inherit;text-decoration:underline;cursor:pointer;padding:8px 0}
@@ -391,3 +394,8 @@ body[data-v=notifset] #nst{display:block}
 .nm-row input,.dacc input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:0}
 .dacc{display:flex;flex-direction:column;gap:10px}
 .dacc-err{color:#d93025}
+
+/* ── زر وقت التذكير ── */
+.tbtn{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-top:8px}
+.tbtn-c{color:var(--ok);text-decoration:underline}
+.tbtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}

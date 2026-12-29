@@ -18,6 +18,31 @@ const SYNC_TEXT = {
   off: '',
 };
 
+// زر واضح يعرض وقت التذكير، وحقل الوقت الأصلي شفاف فوقه فيفتح منتقي الجهاز
+function TimeButton({ value, onChange }) {
+  const [h, m] = value.split(':').map(Number);
+  const text = `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'صباحاً' : 'مساءً'}`;
+  return (
+    <span className="tbtn btn">
+      <span>⏰ وقت التذكير: <b>{text}</b></span>
+      <span className="tbtn-c">تغيير</span>
+      <input
+        type="time"
+        value={value}
+        aria-label="تغيير وقت التذكير"
+        onClick={(e) => {
+          try {
+            e.currentTarget.showPicker();
+          } catch {
+            /* المتصفح يفتح المنتقي بنفسه */
+          }
+        }}
+        onChange={(e) => e.target.value && onChange(e.target.value)}
+      />
+    </span>
+  );
+}
+
 export default function SettingsView() {
   const { S, patch, resetAll, sync, cloud, flush } = useStore();
   const { user, offline, signOut, guest, preview } = useAuth();
@@ -62,7 +87,7 @@ export default function SettingsView() {
               />{' '}
               تذكير يومي إن لم أحقق هدفي
             </label>
-            {S.rm && <input type="time" value={S.rh || '19:00'} onChange={(e) => e.target.value && patch({ rh: e.target.value })} aria-label="وقت التذكير" />}
+            {S.rm && <TimeButton value={S.rh || '19:00'} onChange={(rh) => patch({ rh })} />}
           </div>
         )}
       </div>
@@ -128,7 +153,7 @@ export default function SettingsView() {
           </button>
         </div>
       )}
-      <button type="button" className="card pfn" id="pfp" onClick={() => go('privacy')}>
+      <button type="button" className="card pfn" id="pfp" onClick={() => go('privacy', { deep: true })}>
         <span aria-hidden="true">🔒</span>
         <b>{user && !guest && !preview ? 'الخصوصية وحذف الحساب' : 'سياسة الخصوصية'}</b>
         <span className="go">عرض ›</span>
