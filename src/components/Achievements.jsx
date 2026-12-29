@@ -1,18 +1,16 @@
 import { useStore } from '../hooks/useStore.jsx';
-import Hero, { HeroText } from './Hero.jsx';
 import { Ico } from './Icons.jsx';
 import { ACHS, isUnlocked } from '../lib/achievements.js';
 
-export default function AchievementsView() {
+// قسم الإنجازات داخل «ملفي»
+export default function Achievements() {
   const { S, saved } = useStore();
   // الإنجاز المسجَّل في S.ach يبقى مفتوحاً حتى لو لم يعد شرطه صحيحاً اليوم (مثلاً بعد انقطاع السلسلة)
   const A = ACHS.map((a) => [a.icon, a.title, a.desc, isUnlocked(a, S, saved)]);
   const n = A.filter((a) => a[3]).length;
   return (
-    <div id="acv" className="vw">
-      <Hero title="الإنجازات">
-        <HeroText badge="جوائزك" title="الإنجازات" sub="اجمع الشارات كلما تقدّمت" />
-      </Hero>
+    <>
+      <p className="sec">الإنجازات</p>
       <div className="ach-progress">
         <div className="ach-top">
           <h3>تقدّمك في الإنجازات</h3>
@@ -29,6 +27,6 @@ export default function AchievementsView() {
           </div>
         ))}
       </div>
-    </div>
+    </>
   );
 }

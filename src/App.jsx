@@ -47,7 +47,7 @@ import WordSheet from './components/WordSheet.jsx';
 import QuizOverlay from './components/QuizOverlay.jsx';
 import ReviewOverlay from './components/ReviewOverlay.jsx';
 import WordsView from './components/WordsView.jsx';
-import AchievementsView from './components/AchievementsView.jsx';
+import SettingsView from './components/SettingsView.jsx';
 import ProfileView from './components/ProfileView.jsx';
 import { Icon, Ico } from './components/Icons.jsx';
 
@@ -446,8 +446,8 @@ function Shell() {
           onSoon={() => setSoonOpen(true)}
         />
         <WordsView onReview={openReview} onStart={resume} />
-        <AchievementsView />
         <ProfileView />
+        <SettingsView />
         <InboxView />
         <NotifSettingsView />
         <PrivacyView />
@@ -491,7 +491,7 @@ function Shell() {
       <ReportSheet />
 
       <BottomNav
-        selected={isLesson ? 'lesson' : isBook || v === 'inbox' || v === 'notifset' ? 'home' : v === 'privacy' ? 'me' : v}
+        selected={isLesson ? 'lesson' : isBook || v === 'inbox' || v === 'notifset' ? 'home' : v === 'privacy' ? 'set' : v}
         onGo={(k) => {
           if (!canLeave()) return;
           if (k === 'lesson') resume();

@@ -28,7 +28,7 @@ export default function Onboarding() {
           <>
             <div className="ob-ic"><Ico n="user" /></div>
             <h1>ما اسمك؟</h1>
-            <p>سنناديك به داخل التطبيق. يمكنك تغييره لاحقاً من الملف الشخصي.</p>
+            <p>سنناديك به داخل التطبيق. يمكنك تغييره لاحقاً من «ملفي».</p>
             <input
               className="ob-in"
               maxLength={20}

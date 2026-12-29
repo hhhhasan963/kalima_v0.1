@@ -59,7 +59,7 @@ export default function TeacherApp() {
 
   // صفحات الطالب لا وجود لها هنا ← الرئيسية
   useEffect(() => {
-    if (/^(words|ach)$|^(book|lesson)\//.test(v)) go('home');
+    if (/^(words|set)$|^(book|lesson)\//.test(v)) go('home');
   }, [v]);
 
   // هوية اللوحة (ألوان داكنة) ومفتاح التنسيق لإظهار الصفحة الحالية
