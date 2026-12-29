@@ -30,7 +30,7 @@ export default function WordSheet({ sheet, open, onClose, words }) {
     setPos({ left: x, top: y });
   }, [sheet, open]);
 
-  const pt = S.pt === undefined ? 5 : S.pt;
+  const pt = Math.min(10, S.pt === undefined ? 3 : S.pt); // 0 = لا تُغلق
 
   // إغلاق تلقائي
   useEffect(() => {

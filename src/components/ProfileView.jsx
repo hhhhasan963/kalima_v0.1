@@ -6,6 +6,7 @@ import WeekStreak from './WeekStreak.jsx';
 import Hero, { HeroText } from './Hero.jsx';
 import { Ico } from './Icons.jsx';
 import Achievements from './Achievements.jsx';
+import AccountSection from './AccountSection.jsx';
 import NameField from './NameField.jsx';
 
 export default function ProfileView() {
@@ -57,6 +58,7 @@ export default function ProfileView() {
       <p className="sec">هذا الأسبوع</p>
       <WeekStreak />
       <Achievements />
+      <AccountSection />
     </div>
   );
 }

@@ -48,6 +48,7 @@ import QuizOverlay from './components/QuizOverlay.jsx';
 import ReviewOverlay from './components/ReviewOverlay.jsx';
 import WordsView from './components/WordsView.jsx';
 import SettingsView from './components/SettingsView.jsx';
+import { AchievementsPage } from './components/Achievements.jsx';
 import ProfileView from './components/ProfileView.jsx';
 import { Icon, Ico } from './components/Icons.jsx';
 
@@ -448,6 +449,7 @@ function Shell() {
         <WordsView onReview={openReview} onStart={resume} />
         <ProfileView />
         <SettingsView />
+        <AchievementsPage />
         <InboxView />
         <NotifSettingsView />
         <PrivacyView />
@@ -491,7 +493,7 @@ function Shell() {
       <ReportSheet />
 
       <BottomNav
-        selected={isLesson ? 'lesson' : isBook || v === 'inbox' || v === 'notifset' ? 'home' : v === 'privacy' ? 'set' : v}
+        selected={isLesson ? 'lesson' : isBook || v === 'inbox' || v === 'notifset' ? 'home' : v === 'privacy' ? 'set' : v === 'ach' ? 'me' : v}
         onGo={(k) => {
           if (!canLeave()) return;
           if (k === 'lesson') resume();

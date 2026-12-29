@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useContext } from 'react';
+import Hero, { HeroText, UiContext } from './Hero.jsx';
 import { useStore } from '../hooks/useStore.jsx';
 import { Ico } from './Icons.jsx';
 import { ACHS, bestStreak, isUnlocked } from '../lib/achievements.js';
@@ -15,7 +16,7 @@ const PROGRESS = {
 // ملخّص الإنجازات في «ملفي»: آخر ما تحقق والقادم، و«عرض الكل» يفتح القائمة
 export default function Achievements() {
   const { S, saved } = useStore();
-  const [all, setAll] = useState(false);
+  const { go } = useContext(UiContext);
   const list = ACHS.map((a) => ({ ...a, on: isUnlocked(a, S, saved) }));
   const done = list.filter((a) => a.on);
   const at = (a) => (S.ach && S.ach[a.id]) || '';
@@ -36,23 +37,35 @@ export default function Achievements() {
   return (
     <>
       <p className="sec">الإنجازات · {done.length} من {list.length}</p>
-      {all ? (
-        <div className="gr">
-          {list.map((a, i) => (
-            <div key={a.id} className={'bd' + (a.on ? ' on' : '')} style={{ '--i': i }}>
-              <span><Ico n={a.icon} /></span>
-              <b>{a.title}</b>
-              <small>{a.desc}</small>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="card st-group">
-          {last && row(last, 'آخر إنجاز', <span>✓</span>)}
-          {next && row(next, 'القادم', prog && <bdi dir="ltr">{Math.min(prog[0], prog[1])}/{prog[1]}</bdi>)}
-        </div>
-      )}
-      <button type="button" className="btn" id="achall" onClick={() => setAll(!all)}>{all ? 'إخفاء' : 'عرض الكل'}</button>
+      <div className="card st-group">
+        {last && row(last, 'آخر إنجاز', <span>✓</span>)}
+        {next && row(next, 'القادم', prog && <bdi dir="ltr">{Math.min(prog[0], prog[1])}/{prog[1]}</bdi>)}
+      </div>
+      <button type="button" className="btn" id="achall" onClick={() => go('ach', { deep: true })}>عرض الكل</button>
     </>
+  );
+}
+
+// صفحة كل الإنجازات (#ach)
+export function AchievementsPage() {
+  const { S, saved } = useStore();
+  const list = ACHS.map((a) => ({ ...a, on: isUnlocked(a, S, saved) }));
+  const n = list.filter((a) => a.on).length;
+  return (
+    <div id="acv" className="vw">
+      <Hero title="الإنجازات" sig={'ach:' + n}>
+        <HeroText title="الإنجازات" sub={n + ' من ' + list.length} />
+      </Hero>
+      <div className="bar"><i style={{ width: (n / list.length) * 100 + '%' }} /></div>
+      <div className="gr">
+        {list.map((a, i) => (
+          <div key={a.id} className={'bd' + (a.on ? ' on' : '')} style={{ '--i': i }}>
+            <span><Ico n={a.icon} /></span>
+            <b>{a.title}</b>
+            <small>{a.desc}</small>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

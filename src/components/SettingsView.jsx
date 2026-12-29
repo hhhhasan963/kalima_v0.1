@@ -8,16 +8,6 @@ import { useFx } from '../hooks/useFx.jsx';
 import { useSpeech } from '../hooks/useSpeech.jsx';
 import Hero, { HeroText, UiContext } from './Hero.jsx';
 import { APP_VERSION } from '../version.js';
-import DeleteAccount from './DeleteAccount.jsx';
-
-const SYNC_TEXT = {
-  loading: 'جارٍ تحميل تقدّمك…',
-  synced: '✓ تقدّمك محفوظ على حسابك',
-  saving: 'جارٍ الحفظ…',
-  offline: 'غير متصل — سيُحفظ تقدّمك عند عودة الاتصال',
-  error: 'تعذّر الحفظ، سنعيد المحاولة تلقائياً',
-  off: '',
-};
 
 // زر واضح يعرض وقت التذكير، وحقل الوقت الأصلي شفاف فوقه فيفتح منتقي الجهاز
 function TimeButton({ value, onChange }) {
@@ -68,11 +58,10 @@ function Switch({ id, label, checked, onChange }) {
 }
 
 export default function SettingsView() {
-  const { S, patch, resetAll, sync, cloud, flush } = useStore();
-  const { user, offline, signOut, guest, preview } = useAuth();
-  const { go, dark, toggleTheme } = useContext(UiContext);
+  const { S, patch, resetAll } = useStore();
+  const { user, guest, preview } = useAuth();
+  const { go } = useContext(UiContext);
   const { gradeInfo } = useLessons();
-  const [leaving, setLeaving] = useState(false);
   const fx = useFx();
   const sp = useSpeech();
   const [confirm, setConfirm] = useState(false);
@@ -84,7 +73,7 @@ export default function SettingsView() {
     return () => clearTimeout(id);
   }, [confirm]);
 
-  const pt = S.pt === undefined ? 5 : S.pt;
+  const pt = Math.min(10, S.pt === undefined ? 3 : S.pt);
   const rate = S.rate || (S.slow ? 0.65 : 0.85);
   const account = !!user && !guest && !preview;
 
@@ -93,20 +82,6 @@ export default function SettingsView() {
       <Hero title="الإعدادات">
         <HeroText title="الإعدادات" />
       </Hero>
-
-      {cloud && user && (
-        <>
-          <p className="sec">الحساب</p>
-          <div className="card st-group">
-            <div className="st-row">
-              <span className="st-main">
-                <b dir="auto">{user.email}</b>
-                <small>{SYNC_TEXT[offline ? 'offline' : sync]}</small>
-              </span>
-            </div>
-          </div>
-        </>
-      )}
 
       <p className="sec">الدراسة</p>
       <div className="card st-group">
@@ -145,7 +120,12 @@ export default function SettingsView() {
 
       <p className="sec">الصوت والعرض</p>
       <div className="card st-group">
-        <Switch id="stdk" label="الوضع الداكن" checked={!!dark} onChange={toggleTheme} />
+        <Choice
+          label="المظهر"
+          value={S.theme === 'dark' || S.theme === 'light' ? S.theme : 'system'}
+          options={[['system', 'افتراضي'], ['dark', 'مظلم'], ['light', 'فاتح']]}
+          onChange={(theme) => patch({ theme })}
+        />
         <Choice
           label="سرعة النطق"
           value={rate}
@@ -155,36 +135,23 @@ export default function SettingsView() {
         />
         <Switch id="s1" label="أصوات التأثيرات (صح وخطأ)" checked={!S.mute} onChange={(on) => { patch({ mute: !on }); if (on) fx.good(true); }} />
         <Switch id="s9" label="الاهتزاز عند الإجابات" checked={S.hap !== 0} onChange={(on) => patch({ hap: on ? 1 : 0 })} />
-        <Choice label="إغلاق نافذة الكلمة تلقائياً" value={pt} options={[[3, '3 ث'], [5, '5 ث'], [10, '10 ث'], [0, 'لا تُغلق']]} onChange={(v) => patch({ pt: v })} />
+        <div className="st-row col">
+          <span>إغلاق نافذة الكلمة تلقائياً: <b>{pt ? pt + ' ث' : 'لا تُغلق'}</b></span>
+          <input type="range" id="pr" min="0" max="10" step="1" value={pt} aria-label="إغلاق نافذة الكلمة تلقائياً" onChange={(e) => patch({ pt: +e.target.value })} />
+        </div>
         <Switch id="s4" label="شارة المراجعة (الرقم الأحمر)" checked={!S.nb} onChange={(on) => patch({ nb: !on })} />
       </div>
 
       <p className="sec">حول التطبيق</p>
       <div className="card st-group">
         <button type="button" className="st-row" id="pfp" onClick={() => go('privacy', { deep: true })}>
-          <span className="st-main"><b>{account ? 'الخصوصية وحذف الحساب' : 'سياسة الخصوصية'}</b></span>
+          <span className="st-main"><b>سياسة الخصوصية</b></span>
           <span className="go">عرض ›</span>
         </button>
         <div className="st-row"><span className="st-main"><b>الإصدار</b></span><bdi>{APP_VERSION}</bdi></div>
       </div>
 
-      {cloud && user && (
-        <button
-          className="btn"
-          id="signout"
-          disabled={leaving}
-          onClick={async () => {
-            setLeaving(true);
-            await flush(); // نرفع آخر تغييراتك قبل الخروج
-            await signOut();
-          }}
-        >
-          {leaving ? 'لحظة…' : 'تسجيل الخروج'}
-        </button>
-      )}
-      {account ? (
-        <DeleteAccount />
-      ) : (
+      {!account && (
         <button
           type="button"
           className="st-danger"
