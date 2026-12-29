@@ -66,3 +66,10 @@ test('بلاغات المحتوى مذكورة في ما نجمعه وفي بن�
   assert.match(flat(doc.sections.find((s) => s.id === 'data')), /بلاغاتك/);
   assert.match(flat(doc.sections.find((s) => s.id === 'delete')), /بلاغات المحتوى/);
 });
+
+test('بند الحذف: الطريقة داخل التطبيق أولاً، ثم عنوان «أو بالبريد» قبل خطوات البريد', () => {
+  const kinds = buildPrivacy(PRIVACY).sections.find((s) => s.id === 'delete').blocks.map((b) => b.t);
+  assert.deepEqual(kinds.slice(0, 3), ['p', 'h', 'ol']);
+  const h = buildPrivacy(PRIVACY).sections.find((s) => s.id === 'delete').blocks[1];
+  assert.match(h.text, /^أو بالبريد/);
+});

@@ -15,13 +15,77 @@ function toServer(S) {
 export function sanitizeRemote(row) {
   const S = row && row.state && typeof row.state === 'object' && !Array.isArray(row.state) ? row.state : {};
   const saved = row && Array.isArray(row.saved) ? row.saved.filter((x) => typeof x === 'string') : [];
-  return { S: { xp: 0, st: 0, d: '', mute: false, ...S }, saved };
+  const out = { xp: 0, st: 0, d: '', mute: false, ...S };
+  // تنظيف عدّادات النقاط القادمة من الخادم (قيم غريبة أو كثيرة)
+  if (out.xd !== undefined || out.xb !== undefined) {
+    const N = normXp(out);
+    Object.assign(out, { xb: N.xb, xd: N.xd, xp: totalXp(N) });
+  }
+  return { S: out, saved };
+}
+
+// ===== النقاط (XP): عدّاد لكل جهاز بدل «الأكبر» =====
+// الحالة: xb (أساس قديم) + xd {معرّف الجهاز: ما كسبه هذا الجهاز}، والمجموع xp = xb + مجموع xd.
+// الدمج: الأكبر لكل جهاز على حدة، فلا تضيع نقاط جهاز بسبب آخر، والدمج يعطي النتيجة نفسها بأي ترتيب وعند تكراره.
+const MAX_DEVICES = 50;
+const cleanNum = (v) => (Number.isFinite(v) && v > 0 ? Math.min(Math.floor(v), 1e7) : 0);
+
+export function normXp(S) {
+  const hasNew = (S.xd && typeof S.xd === 'object') || S.xb !== undefined;
+  // حالة قديمة (قبل هذا التعديل): كل نقاطها تصير أساساً
+  if (!hasNew) return { xb: cleanNum(S.xp), xd: {} };
+  const xd = {};
+  Object.entries(S.xd && typeof S.xd === 'object' && !Array.isArray(S.xd) ? S.xd : {})
+    .slice(0, MAX_DEVICES)
+    .forEach(([k, v]) => {
+      if (k.length <= 24 && cleanNum(v) > 0) xd[k] = cleanNum(v);
+    });
+  // نسخة قديمة من التطبيق تكتب xp فقط: ما زاد عن المجموع يصير أساساً بدل أن يضيع
+  const sum = Object.values(xd).reduce((t, v) => t + v, 0);
+  const xp = cleanNum(S.xp);
+  const xb0 = cleanNum(S.xb);
+  return { xb: xp > xb0 + sum ? xp - sum : xb0, xd };
+}
+
+export const totalXp = ({ xb, xd }) => xb + Object.values(xd).reduce((s, v) => s + v, 0);
+
+function mergeXp(a, b) {
+  const A = normXp(a);
+  const B = normXp(b);
+  const xd = { ...B.xd };
+  Object.entries(A.xd).forEach(([k, v]) => (xd[k] = Math.max(xd[k] || 0, v)));
+  const m = { xb: Math.max(A.xb, B.xb), xd };
+  return { ...m, xp: totalXp(m) };
+}
+
+// يُستدعى عند أي تغيير في xp (داخل patch): يسجّل الزيادة باسم هذا الجهاز
+export function trackXp(s, change, dev) {
+  const gain = (change.xp || 0) - (s.xp || 0);
+  if (!(gain > 0)) return change;
+  const N = normXp(s);
+  const xd = { ...N.xd, [dev]: (N.xd[dev] || 0) + gain };
+  return { ...change, xb: N.xb, xd, xp: totalXp({ xb: N.xb, xd }) };
+}
+
+// تقدّم الزائر يُضاف إلى الحساب: نقاطه تدخل بمفتاح فريد فتُجمع مع نقاط الحساب بدل أن يغلب الأكبر
+export function foldGuestXp(S, stamp) {
+  const xp = totalXp(normXp(S));
+  return { ...S, xb: 0, xd: xp > 0 ? { ['g' + stamp]: xp } : {}, xp };
+}
+
+// نقل تقدّم الزائر إلى الحساب. «مسح كل التقدّم» عند الزائر يخصّه وحده: لا يُمسح به تقدّم الحساب
+export function adoptGuest(account, gS, gW, stamp = Date.now().toString(36)) {
+  const g = { xp: 0, st: 0, d: '', mute: false, ...(gS || {}) };
+  delete g.rs;
+  if (account.S.rs) g.rs = account.S.rs;
+  const guest = { S: foldGuestXp(g, stamp), saved: Array.isArray(gW) ? gW : [] };
+  return mergeProgress(guest, account);
 }
 
 export const PREFS = ['name', 'theme', 'fs', 'rate', 'pt', 'mute', 'slow', 'nb', 'ob', 'hap', 'g'];
 
 // دمج تقدّم محلي (فيه تغييرات لم تُرفع) مع تقدّم الخادم، بدون خسارة أي إنجاز:
-// النقاط والنتائج: الأكبر — الكلمات: اتحاد — الإعدادات: الخادم ثم المحلي
+// النقاط: عدّاد لكل جهاز (انظر mergeXp) — النتائج: الأكبر — الكلمات: اتحاد — الإعدادات: الخادم ثم المحلي
 export function mergeProgress(local, remote) {
   // «مسح كل التقدم» على أحد الجهازين: الأحدث مسحاً يلغي ما قبله
   const ra = local.S.rs || 0;
@@ -42,7 +106,10 @@ export function mergeProgress(local, remote) {
     });
     out.pa = a.pa;
   }
-  out.xp = Math.max(a.xp || 0, b.xp || 0);
+  const X = mergeXp(a, b);
+  out.xp = X.xp;
+  out.xb = X.xb;
+  out.xd = X.xd;
 
   // السلسلة: الأحدث يفوز، وعند التساوي الأكبر
   if ((a.d || '') > (b.d || '')) {

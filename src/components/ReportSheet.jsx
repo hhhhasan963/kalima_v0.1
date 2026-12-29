@@ -13,6 +13,16 @@ export const useReportAccess = () => {
 // نافذة «أبلغ عن خطأ» الوحيدة (في App). تُفتح بـ openReport({ lessonId, kind, ref, ctx })
 export default function ReportSheet() {
   const info = useReportInfo();
+  const open = !!info;
+  useEffect(() => {
+    if (!open) return undefined;
+    const r = document.documentElement;
+    const prev = [r.style.overflow, document.body.style.overflow];
+    r.style.overflow = document.body.style.overflow = 'hidden';
+    return () => {
+      [r.style.overflow, document.body.style.overflow] = prev;
+    };
+  }, [open]);
   const { toast } = useFx();
   const [reason, setReason] = useState('');
   const [text, setText] = useState('');

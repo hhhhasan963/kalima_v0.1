@@ -67,16 +67,16 @@ npm run android          # يبني الويب ثم يزامنه ويفتح Andr
 
 ## بناء APK عبر GitHub Actions
 
-الملفات في `.github/workflows/`:
+ملف واحد في `.github/workflows/`:
 
 | الملف | متى يعمل | الناتج |
 |---|---|---|
-| `android-debug.yml` | عند كل push إلى `main` أو يدوياً | `app-debug.apk` للتجربة على أي جوال |
-| `android-release.yml` | يدوياً فقط | `kalima-release.apk` موقّع |
+| `android-release.yml` | عند كل push إلى `main`، أو يدوياً | يشغّل `npm test` ثم يبني `kalima-V0.XX.apk` **موقّعاً** (release)، وينشره في GitHub Releases بوسم رقم الإصدار، ويرسله إلى تلغرام |
 
 **الإعداد (مرة واحدة):** في المستودع: Settings ▸ Secrets and variables ▸ Actions ▸ New repository secret:
-- `VITE_SUPABASE_URL` و`VITE_SUPABASE_PUBLISHABLE_KEY`: قيمتاهما من ملف `.env` عندك (لأن `.env` غير مرفوع إلى git). بدونهما يُبنى التطبيق بلا سيرفر.
-- للنسخة الموقّعة فقط: `KEYSTORE_BASE64` و`KEYSTORE_PASSWORD` و`KEY_ALIAS` و`KEY_PASSWORD`.
+- `VITE_SUPABASE_URL` و`VITE_SUPABASE_PUBLISHABLE_KEY`: قيمتاهما من ملف `.env` عندك (لأن `.env` غير مرفوع إلى git). **بدونهما يفشل البناء** (`vite.config.js` يرفض بناء الإنتاج بلا مفاتيح).
+- التوقيع: `KEYSTORE_BASE64` و`KEYSTORE_PASSWORD` و`KEY_ALIAS` و`KEY_PASSWORD`.
+- الإرسال إلى تلغرام: `TELEGRAM_BOT_TOKEN` و`TELEGRAM_CHAT_ID`.
 
 **إنشاء مفتاح التوقيع (مرة واحدة، واحفظه في مكان آمن؛ فقدانه يمنعك من تحديث التطبيق):**
 ```bash
@@ -84,7 +84,7 @@ keytool -genkeypair -v -keystore release.jks -alias kalima -keyalg RSA -keysize 
 base64 -w0 release.jks     # الناتج يوضع في سر KEYSTORE_BASE64
 ```
 
-**التنزيل:** تبويب Actions ▸ اختر التشغيل ▸ Artifacts في آخر الصفحة.
+**التنزيل:** تبويب Releases في المستودع (الوسم هو رقم الإصدار)، أو الملف المرسل إلى تلغرام. دفعة جديدة بنفس رقم الإصدار تستبدل ملف ذلك الإصدار.
 ملاحظة: Google Play يطلب ملف AAB وليس APK؛ عند النشر على المتجر نضيف workflow لـ `bundleRelease`.
 
 ## الشعار وشريط الحالة
@@ -94,6 +94,6 @@ base64 -w0 release.jks     # الناتج يوضع في سر KEYSTORE_BASE64
 
 ## تحديث التطبيق على الجوال
 
-- كل نسخة debug تُوقَّع بنفس المفتاح (`android/app/kalima-debug.keystore`) فتتحدث فوق النسخة المثبّتة بلا حذف. لا تغيّر هذا الملف ولا تحذفه، وإلا عاد خطأ «التطبيق غير مثبّت».
+- نسخ GitHub Actions كلها موقّعة بمفتاح release، فتتحدّث فوق النسخة المثبّتة بلا حذف.
+- النسخ التي تبنيها من Android Studio على جهازك توقَّع بمفتاح debug (`android/app/kalima-debug.keystore`). لا تغيّر هذا الملف ولا تحذفه. ولا تخلط توقيعي debug وrelease على الجهاز نفسه: عند التبديل بينهما احذف التطبيق أولاً (يضيع تقدّم الزائر المحلي، أما تقدّم الحساب فمحفوظ على الخادم).
 - ارفع رقم الإصدار في `src/version.js` مع كل نسخة (`npm run bump`)؛ `versionCode` يُحسب منه تلقائياً (الرئيسي×1000 + الفرعي).
-- للنسخة الموقّعة النهائية (release) استخدم workflow `android-release.yml` بمفتاحك الخاص، ولا تخلط التوقيعين على نفس الجهاز.

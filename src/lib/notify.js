@@ -1,7 +1,6 @@
 // التذكير اليومي (إشعار محلي) وإشعارات المعلم (Firebase). كلاهما داخل تطبيق أندرويد فقط.
 import { Capacitor } from '@capacitor/core';
 import { supabase } from './supabase.js';
-import { dayKey } from './streak.js';
 import { CATS, channelId } from './pushCats.js';
 import { REMINDER_IDS, reminderPlan } from './reminderPlan.js';
 

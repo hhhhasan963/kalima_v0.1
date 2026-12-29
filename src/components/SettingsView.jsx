@@ -14,9 +14,9 @@ function TimeButton({ value, onChange }) {
   const [h, m] = value.split(':').map(Number);
   const text = `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'صباحاً' : 'مساءً'}`;
   return (
-    <span className="tbtn btn">
+    <span className="rmbtn btn">
       <span>⏰ وقت التذكير: <b>{text}</b></span>
-      <span className="tbtn-c">تغيير</span>
+      <span className="rmbtn-c">تغيير</span>
       <input
         type="time"
         value={value}

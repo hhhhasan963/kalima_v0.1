@@ -11,7 +11,7 @@ import NameField from './NameField.jsx';
 
 export default function ProfileView() {
   const { S, saved } = useStore();
-  const { user, guest, leaveGuest, preview } = useAuth();
+  const { guest, leaveGuest, preview } = useAuth();
   const { exitPreview } = useMode();
   const lv = Math.floor(S.xp / 100) + 1;
   const pg = S.xp % 100;

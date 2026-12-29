@@ -1,15 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
-import { readJSON, writeJSON } from '../lib/storage.js';
+import { deviceId, readJSON, writeJSON } from '../lib/storage.js';
 import { PREVIEW_OWNER } from '../lib/sandbox.js';
 import {
   DEVICE_ONLY,
   PREFS,
+  adoptGuest,
   fetchProgress,
   mergeProgress,
   rollStreak,
   sanitizeRemote,
   saveProgress,
+  trackXp,
 } from '../lib/progressApi.js';
 
 // مفاتيح تقدّم الزائر (بلا حساب). عند أول تسجيل دخول يُنقل هذا التقدّم إلى الحساب مرة واحدة.
@@ -38,8 +40,7 @@ function loadLocal(uid, sandbox) {
     const gS = readJSON(GUEST_S, null);
     const gW = readJSON(GUEST_W, null);
     if (gS || gW) {
-      const guest = { S: { ...DEFAULTS, ...(gS || {}) }, saved: Array.isArray(gW) ? gW : [] };
-      const m = mergeProgress(guest, { S, saved });
+      const m = adoptGuest({ S, saved }, gS, gW);
       S = m.S;
       saved = m.saved;
       dirty = true;
@@ -206,7 +207,8 @@ export function StoreProvider({ userId = null, sandbox = false, children }) {
   const patch = useCallback(
     (p) => {
       setS((s) => {
-        const change = typeof p === 'function' ? p(s) : p;
+        let change = typeof p === 'function' ? p(s) : p;
+        if (change.xp !== undefined) change = trackXp(s, change, deviceId());
         const pref = Object.keys(change).some((key) => PREFS.includes(key));
         return { ...s, ...change, ...(pref ? { pa: Date.now() } : {}) };
       });
