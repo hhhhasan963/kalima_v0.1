@@ -10,8 +10,8 @@ export default function NameField() {
     return (
       <div className="nm-row">
         <b dir="auto">{S.name || 'بلا اسم'}</b>
-        <button type="button" className="btn" onClick={() => setDraft(S.name || '')}>
-          {S.name ? 'تعديل الاسم' : 'إضافة اسم'}
+        <button type="button" className="nm-edit" aria-label="تعديل الاسم" title="تعديل الاسم" onClick={() => setDraft(S.name || '')}>
+          ✏️
         </button>
       </div>
     );

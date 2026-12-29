@@ -1,32 +1,58 @@
+import { useState } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
 import { Ico } from './Icons.jsx';
-import { ACHS, isUnlocked } from '../lib/achievements.js';
+import { ACHS, bestStreak, isUnlocked } from '../lib/achievements.js';
 
-// قسم الإنجازات داخل «ملفي»
+// تقدّم الإنجازات القابلة للعدّ: [الحالي، المطلوب]
+const PROGRESS = {
+  word10: (S, saved) => [saved.length, 10],
+  st3: (S) => [bestStreak(S), 3],
+  st7: (S) => [bestStreak(S), 7],
+  xp100: (S) => [S.xp || 0, 100],
+  xp500: (S) => [S.xp || 0, 500],
+};
+
+// ملخّص الإنجازات في «ملفي»: آخر ما تحقق والقادم، و«عرض الكل» يفتح القائمة
 export default function Achievements() {
   const { S, saved } = useStore();
-  // الإنجاز المسجَّل في S.ach يبقى مفتوحاً حتى لو لم يعد شرطه صحيحاً اليوم (مثلاً بعد انقطاع السلسلة)
-  const A = ACHS.map((a) => [a.icon, a.title, a.desc, isUnlocked(a, S, saved)]);
-  const n = A.filter((a) => a[3]).length;
+  const [all, setAll] = useState(false);
+  const list = ACHS.map((a) => ({ ...a, on: isUnlocked(a, S, saved) }));
+  const done = list.filter((a) => a.on);
+  const at = (a) => (S.ach && S.ach[a.id]) || '';
+  const last = [...done].sort((a, b) => at(b).localeCompare(at(a)))[0];
+  const next = list.find((a) => !a.on);
+  const prog = next && PROGRESS[next.id] ? PROGRESS[next.id](S, saved) : null;
+  const row = (a, label, extra) => (
+    <div className="st-row">
+      <span aria-hidden="true"><Ico n={a.icon} /></span>
+      <span className="st-main">
+        <small>{label}</small>
+        <b>{a.title}</b>
+        <small>{a.desc}</small>
+      </span>
+      {extra}
+    </div>
+  );
   return (
     <>
-      <p className="sec">الإنجازات</p>
-      <div className="ach-progress">
-        <div className="ach-top">
-          <h3>تقدّمك في الإنجازات</h3>
-          <span className="ach-frac">{n}/{A.length}</span>
+      <p className="sec">الإنجازات · {done.length} من {list.length}</p>
+      {all ? (
+        <div className="gr">
+          {list.map((a, i) => (
+            <div key={a.id} className={'bd' + (a.on ? ' on' : '')} style={{ '--i': i }}>
+              <span><Ico n={a.icon} /></span>
+              <b>{a.title}</b>
+              <small>{a.desc}</small>
+            </div>
+          ))}
         </div>
-        <div className="bar"><i style={{ width: (n / A.length) * 100 + '%' }} /></div>
-      </div>
-      <div className="gr">
-        {A.map((a, i) => (
-          <div key={i} className={'bd' + (a[3] ? ' on' : '')} style={{ '--i': i }}>
-            <span><Ico n={a[0]} /></span>
-            <b>{a[1]}</b>
-            <small>{a[2]}</small>
-          </div>
-        ))}
-      </div>
+      ) : (
+        <div className="card st-group">
+          {last && row(last, 'آخر إنجاز', <span>✓</span>)}
+          {next && row(next, 'القادم', prog && <bdi dir="ltr">{Math.min(prog[0], prog[1])}/{prog[1]}</bdi>)}
+        </div>
+      )}
+      <button type="button" className="btn" id="achall" onClick={() => setAll(!all)}>{all ? 'إخفاء' : 'عرض الكل'}</button>
     </>
   );
 }

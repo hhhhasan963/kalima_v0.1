@@ -61,7 +61,7 @@ export default function DeleteAccount() {
 
   if (step === 'closed')
     return (
-      <button type="button" className="btn del" id="delacc" onClick={() => setStep('login')}>
+      <button type="button" className="st-danger" id="delacc" onClick={() => setStep('login')}>
         حذف الحساب
       </button>
     );

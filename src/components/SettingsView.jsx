@@ -1,4 +1,5 @@
 import { askReminderPermission, isNativeApp } from '../lib/notify.js';
+import { useLessons } from '../hooks/useLessons.jsx';
 import { DEFAULT_GOAL, GOALS } from '../lib/streak.js';
 import { useContext, useEffect, useState } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
@@ -43,10 +44,34 @@ function TimeButton({ value, onChange }) {
   );
 }
 
+// أزرار اختيار بدل شريط التمرير حتى لا تتغيّر القيمة بالخطأ أثناء تمرير الصفحة
+function Choice({ label, value, options, onChange, extra }) {
+  return (
+    <div className="st-row col">
+      <span>{label} {extra}</span>
+      <div className="seg" role="group" aria-label={label}>
+        {options.map(([v, text]) => (
+          <button type="button" key={v} aria-pressed={value === v} onClick={() => onChange(v)}>{text}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Switch({ id, label, checked, onChange }) {
+  return (
+    <label className="sw st-row">
+      <span>{label}</span>
+      <input type="checkbox" id={id} checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    </label>
+  );
+}
+
 export default function SettingsView() {
   const { S, patch, resetAll, sync, cloud, flush } = useStore();
   const { user, offline, signOut, guest, preview } = useAuth();
-  const { go } = useContext(UiContext);
+  const { go, dark, toggleTheme } = useContext(UiContext);
+  const { gradeInfo } = useLessons();
   const [leaving, setLeaving] = useState(false);
   const fx = useFx();
   const sp = useSpeech();
@@ -61,108 +86,108 @@ export default function SettingsView() {
 
   const pt = S.pt === undefined ? 5 : S.pt;
   const rate = S.rate || (S.slow ? 0.65 : 0.85);
+  const account = !!user && !guest && !preview;
 
   return (
     <div id="stv" className="vw">
       <Hero title="الإعدادات">
-        <HeroText badge="تطبيقك" title="الإعدادات" sub="الدراسة والصوت والحساب" />
+        <HeroText title="الإعدادات" />
       </Hero>
-      <p className="sec">الدراسة</p>
-      <div className="card">
-        <div className="sw col">
-          <span>الهدف اليومي: <b>{S.g || DEFAULT_GOAL} نقطة</b></span>
-          <input type="range" id="gr" min="0" max={GOALS.length - 1} step="1" value={Math.max(0, GOALS.indexOf(S.g || DEFAULT_GOAL))} onChange={(e) => patch({ g: GOALS[+e.target.value] })} />
-        </div>
-        {isNativeApp && !preview && (
-          <div className="sw col">
-            <label>
-              <input
-                type="checkbox"
-                checked={!!S.rm}
-                onChange={async (e) => {
-                  if (!e.target.checked) return patch({ rm: false });
-                  if (await askReminderPermission()) patch({ rm: true });
-                  else fx.toast('فعّل الإشعارات للتطبيق من إعدادات الجهاز');
-                }}
-              />{' '}
-              تذكير يومي إن لم أحقق هدفي
-            </label>
-            {S.rm && <TimeButton value={S.rh || '19:00'} onChange={(rh) => patch({ rh })} />}
+
+      {cloud && user && (
+        <>
+          <p className="sec">الحساب</p>
+          <div className="card st-group">
+            <div className="st-row">
+              <span className="st-main">
+                <b dir="auto">{user.email}</b>
+                <small>{SYNC_TEXT[offline ? 'offline' : sync]}</small>
+              </span>
+            </div>
           </div>
+        </>
+      )}
+
+      <p className="sec">الدراسة</p>
+      <div className="card st-group">
+        <button type="button" className="st-row" id="stg" onClick={() => { patch({ grade: null }); go('home'); }}>
+          <span className="st-main"><b>الصف</b><small>{gradeInfo ? gradeInfo.title : 'لم يُختر'}</small></span>
+          <span className="go">تغيير ›</span>
+        </button>
+        <Choice label="الهدف اليومي (نقطة)" value={S.g || DEFAULT_GOAL} options={GOALS.map((g) => [g, g])} onChange={(g) => patch({ g })} />
+        {isNativeApp && !preview && (
+          <>
+            <Switch
+              label="تذكير يومي إن لم أحقق هدفي"
+              checked={!!S.rm}
+              onChange={async (on) => {
+                if (!on) return patch({ rm: false });
+                if (await askReminderPermission()) patch({ rm: true });
+                else fx.toast('فعّل الإشعارات للتطبيق من إعدادات الجهاز');
+              }}
+            />
+            {S.rm && <div className="st-row"><TimeButton value={S.rh || '19:00'} onChange={(rh) => patch({ rh })} /></div>}
+          </>
         )}
       </div>
-      <p className="sec">الصوت والعرض</p>
-      <div className="card">
-        <div className="sw col">
-          <span>سرعة النطق: <b>×{+rate.toFixed(2)}</b></span>
-          <input
-            type="range"
-            id="rr"
-            min="0.25"
-            max="1.5"
-            step="0.05"
-            value={rate}
-            onChange={(e) => patch({ rate: +e.target.value })}
-            onPointerUp={() => sp.say('Good morning, class.')}
-            onKeyUp={() => sp.say('Good morning, class.')}
-          />
-        </div>
-        <label className="sw">
-          <span>أصوات التأثيرات (صح وخطأ)</span>
-          <input
-            type="checkbox"
-            id="s1"
-            checked={!S.mute}
-            onChange={(e) => {
-              patch({ mute: !e.target.checked });
-              if (e.target.checked) fx.good(true);
-            }}
-          />
-        </label>
-        <label className="sw">
-          <span>الاهتزاز عند الإجابات</span>
-          <input type="checkbox" id="s9" checked={S.hap !== 0} onChange={(e) => patch({ hap: e.target.checked ? 1 : 0 })} />
-        </label>
-        <label className="sw">
-          <span>شارة المراجعة (الرقم الأحمر)</span>
-          <input type="checkbox" id="s4" checked={!S.nb} onChange={(e) => patch({ nb: !e.target.checked })} />
-        </label>
-        <div className="sw col">
-          <span>إغلاق نافذة الكلمة تلقائياً: <b>{pt ? pt + ' ث' : 'بدون'}</b></span>
-          <input type="range" id="pr" min="0" max="15" step="1" value={pt} onChange={(e) => patch({ pt: +e.target.value })} />
-        </div>
-      </div>
-      <p className="sec">الحساب</p>
-      {cloud && user && (
-        <div className="card acct">
-          <div>
-            <b>{user.email}</b>
-            <small>{SYNC_TEXT[offline ? 'offline' : sync]}</small>
+
+      {account && (
+        <>
+          <p className="sec">الإشعارات</p>
+          <div className="card st-group">
+            <button type="button" className="st-row" id="stn" onClick={() => go('notifset', { deep: true })}>
+              <span className="st-main"><b>التحكم بأنواع الإشعارات</b></span>
+              <span className="go">عرض ›</span>
+            </button>
           </div>
-          <button
-            className="btn"
-            id="signout"
-            disabled={leaving}
-            onClick={async () => {
-              setLeaving(true);
-              await flush(); // نرفع آخر تغييراتك قبل الخروج
-              await signOut();
-            }}
-          >
-            {leaving ? 'لحظة…' : 'تسجيل الخروج'}
-          </button>
-        </div>
+        </>
       )}
-      <button type="button" className="card pfn" id="pfp" onClick={() => go('privacy', { deep: true })}>
-        <span aria-hidden="true">🔒</span>
-        <b>{user && !guest && !preview ? 'الخصوصية وحذف الحساب' : 'سياسة الخصوصية'}</b>
-        <span className="go">عرض ›</span>
-      </button>
-      {user && !guest && !preview ? (
+
+      <p className="sec">الصوت والعرض</p>
+      <div className="card st-group">
+        <Switch id="stdk" label="الوضع الداكن" checked={!!dark} onChange={toggleTheme} />
+        <Choice
+          label="سرعة النطق"
+          value={rate}
+          options={[[0.65, 'بطيء'], [0.85, 'عادي'], [1.1, 'سريع']]}
+          onChange={(r) => patch({ rate: r })}
+          extra={<button type="button" className="nm-edit" onClick={() => sp.say('Good morning, class.')}>🔊 جرّب</button>}
+        />
+        <Switch id="s1" label="أصوات التأثيرات (صح وخطأ)" checked={!S.mute} onChange={(on) => { patch({ mute: !on }); if (on) fx.good(true); }} />
+        <Switch id="s9" label="الاهتزاز عند الإجابات" checked={S.hap !== 0} onChange={(on) => patch({ hap: on ? 1 : 0 })} />
+        <Choice label="إغلاق نافذة الكلمة تلقائياً" value={pt} options={[[3, '3 ث'], [5, '5 ث'], [10, '10 ث'], [0, 'لا تُغلق']]} onChange={(v) => patch({ pt: v })} />
+        <Switch id="s4" label="شارة المراجعة (الرقم الأحمر)" checked={!S.nb} onChange={(on) => patch({ nb: !on })} />
+      </div>
+
+      <p className="sec">حول التطبيق</p>
+      <div className="card st-group">
+        <button type="button" className="st-row" id="pfp" onClick={() => go('privacy', { deep: true })}>
+          <span className="st-main"><b>{account ? 'الخصوصية وحذف الحساب' : 'سياسة الخصوصية'}</b></span>
+          <span className="go">عرض ›</span>
+        </button>
+        <div className="st-row"><span className="st-main"><b>الإصدار</b></span><bdi>{APP_VERSION}</bdi></div>
+      </div>
+
+      {cloud && user && (
+        <button
+          className="btn"
+          id="signout"
+          disabled={leaving}
+          onClick={async () => {
+            setLeaving(true);
+            await flush(); // نرفع آخر تغييراتك قبل الخروج
+            await signOut();
+          }}
+        >
+          {leaving ? 'لحظة…' : 'تسجيل الخروج'}
+        </button>
+      )}
+      {account ? (
         <DeleteAccount />
       ) : (
         <button
-          className="btn"
+          type="button"
+          className="st-danger"
           id="rs"
           onClick={() => {
             if (confirm) {
@@ -174,7 +199,6 @@ export default function SettingsView() {
           {confirm ? 'اضغط مرة ثانية للتأكيد' : 'مسح كل التقدم'}
         </button>
       )}
-      <p className="ver">الإصدار {APP_VERSION}</p>
     </div>
   );
 }

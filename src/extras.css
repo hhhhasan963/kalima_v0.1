@@ -399,3 +399,22 @@ body[data-v=notifset] #nst{display:block}
 .tbtn{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-top:8px}
 .tbtn-c{color:var(--ok);text-decoration:underline}
 .tbtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+
+/* ── ترتيب «ملفي» والإعدادات ── */
+.idc{display:flex;gap:14px;align-items:center;text-align:start}
+.idc .av{flex:none;width:64px;height:64px;margin:0}
+.idc-t{flex:1;min-width:0}
+.idc .nm-row{justify-content:flex-start;margin:0 0 6px}
+.nm-edit{background:none;border:0;font:inherit;color:var(--ok);cursor:pointer;padding:6px}
+.st-group{padding-block:4px}
+.st-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:0;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:start}
+.st-group>:last-child{border-bottom:0}
+button.st-row{cursor:pointer}
+.st-row.col{flex-direction:column;align-items:stretch;gap:8px}
+.st-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.st-main small{color:var(--mut)}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:9px 4px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700}
+.st-danger{display:block;margin:18px auto 0;background:none;border:0;color:#d93025;font:inherit;text-decoration:underline;cursor:pointer;padding:10px}
+#stv .tbtn{margin:0}

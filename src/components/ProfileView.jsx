@@ -3,9 +3,7 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import { useMode } from '../hooks/useMode.jsx';
 import { Stats } from './Home.jsx';
 import WeekStreak from './WeekStreak.jsx';
-import { useContext } from 'react';
-import Hero, { HeroText, UiContext } from './Hero.jsx';
-import { useInbox } from '../lib/inbox.js';
+import Hero, { HeroText } from './Hero.jsx';
 import { Ico } from './Icons.jsx';
 import Achievements from './Achievements.jsx';
 import NameField from './NameField.jsx';
@@ -13,8 +11,6 @@ import NameField from './NameField.jsx';
 export default function ProfileView() {
   const { S, saved } = useStore();
   const { user, guest, leaveGuest, preview } = useAuth();
-  const { go } = useContext(UiContext);
-  const { unread } = useInbox();
   const { exitPreview } = useMode();
   const lv = Math.floor(S.xp / 100) + 1;
   const pg = S.xp % 100;
@@ -26,7 +22,6 @@ export default function ProfileView() {
           badge="حسابك"
           title="ملفي"
           sub={'المستوى ' + lv}
-          meta={[<><Ico n="star" /> {S.xp} XP</>, <><Ico n="fire" /> {S.st} يوم</>, <><Ico n="book" /> {saved.length} كلمة</>]}
         />
       </Hero>
       {preview && (
@@ -49,27 +44,19 @@ export default function ProfileView() {
           <button className="btn p" onClick={leaveGuest}>إنشاء حساب / دخول</button>
         </div>
       )}
-      <div className="card pf">
+      <div className="card idc">
         <div className="av"><Ico n="user" /></div>
-        <NameField />
-        <span className="lvl-badge">المستوى {lv}</span>
-        <div className="bar"><i style={{ width: pg + '%' }} /></div>
-        <div className="xp-row">
-          <span><b>{pg}</b> / 100 XP</span>
-          <span>{100 - pg} نقطة للمستوى التالي</span>
+        <div className="idc-t">
+          <NameField />
+          <span className="lvl-badge">المستوى {lv}</span>
+          <div className="bar"><i style={{ width: pg + '%' }} /></div>
+          <small>{100 - pg} نقطة للمستوى التالي</small>
         </div>
       </div>
       <Stats />
+      <p className="sec">هذا الأسبوع</p>
       <WeekStreak />
       <Achievements />
-      {user && !guest && !preview && (
-        <button type="button" className="card pfn" id="pfn" onClick={() => go('inbox', { deep: true })}>
-          <span aria-hidden="true">🔔</span>
-          <b>الإشعارات</b>
-          {unread > 0 && <i className="bdg">{unread > 9 ? '9+' : unread}</i>}
-          <span className="go">عرض ›</span>
-        </button>
-      )}
     </div>
   );
 }
