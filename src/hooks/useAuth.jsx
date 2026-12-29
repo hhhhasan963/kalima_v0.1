@@ -137,13 +137,27 @@ export function AuthProvider({ children }) {
   const uid = user && user.id;
   // نتيجة التحقق مرتبطة بمعرّف الحساب نفسه، حتى لا تتسرب صلاحية حساب سابق ولا نُخرج المعلم قبل اكتمال التحقق
   const [tinfo, setTinfo] = useState({ uid: null, value: false });
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    const again = () => setRetry((n) => n + 1);
+    window.addEventListener('online', again);
+    return () => window.removeEventListener('online', again);
+  }, []);
   useEffect(() => {
     if (!supabase || !uid) return;
     const key = 'kalima:teacher:' + uid;
+    let cached = null;
     try {
-      if (localStorage.getItem(key) === '1') setTinfo({ uid, value: true });
+      cached = localStorage.getItem(key); // '1' معلم، '0' طالب، null غير معروف
     } catch {}
     let alive = true;
+    let timer = 0;
+    // لا نعرف شيئاً عن الحساب: نفترض «طالب» دون تغيير نتيجة موجودة
+    const assumeStudent = () => setTinfo((t) => (t.uid === uid ? t : { uid, value: false }));
+    if (cached !== null) setTinfo({ uid, value: cached === '1' });
+    else if (navigator.onLine === false) assumeStudent();
+    else timer = setTimeout(assumeStudent, 2000); // نت ضعيف أو وهمي
+    // التحقق في الخلفية
     supabase
       .from('teachers')
       .select('user_id')
@@ -151,20 +165,18 @@ export function AuthProvider({ children }) {
       .maybeSingle()
       .then(({ data, error }) => {
         if (!alive) return;
-        if (error) {
-          setTinfo((t) => (t.uid === uid ? t : { uid, value: false }));
-          return;
-        }
+        clearTimeout(timer);
+        if (error) return assumeStudent();
         setTinfo({ uid, value: !!data });
         try {
-          if (data) localStorage.setItem(key, '1');
-          else localStorage.removeItem(key);
+          localStorage.setItem(key, data ? '1' : '0');
         } catch {}
       });
     return () => {
       alive = false;
+      clearTimeout(timer);
     };
-  }, [uid]);
+  }, [uid, retry]);
   const isTeacher = !!uid && tinfo.uid === uid && tinfo.value;
   const teacherReady = !uid || tinfo.uid === uid;
   const value = useMemo(
