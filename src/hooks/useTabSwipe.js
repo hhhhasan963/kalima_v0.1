@@ -92,7 +92,7 @@ export function useTabSwipe(tabs, onChange) {
     };
 
     const onStart = (e) => {
-      if (BUSY || document.body.dataset.v !== 'lesson' || $('lp') || e.touches.length !== 1) {
+      if (BUSY || document.body.dataset.v !== 'lesson' || $('lp') || document.querySelector('.rps') || e.touches.length !== 1) {
         DG = null;
         return;
       }

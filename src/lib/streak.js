@@ -1,6 +1,13 @@
 // سلسلة الأيام: اليوم بتوقيت دمشق، ولا يُحسب إلا عند بلوغ الهدف اليومي.
-export const DEFAULT_GOAL = 30;
-export const GOALS = [20, 30, 50, 80];
+export const DEFAULT_GOAL = 300;
+export const GOALS = [100, 200, 300, 500];
+// الأهداف القديمة (أقل من 100) تُضرب بـ10، والحد الأعلى 500
+export const goalOf = (S) => {
+  const g = S.g || DEFAULT_GOAL;
+  return Math.min(g < 100 ? g * 10 : g, 500);
+};
+export const VIP_POINTS = 500;
+export const VIP_DAYS = 7;
 
 const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Damascus', year: 'numeric', month: '2-digit', day: '2-digit' });
 export const dayKey = (now = Date.now()) => fmt.format(now);
@@ -21,7 +28,8 @@ export function addDaily(S, points, now) {
   const td = dayKey(now);
   const tp = todayPoints(S, now) + points;
   const out = { td, tp };
-  if (tp >= (S.g || DEFAULT_GOAL) && S.d !== td) {
+  if (tp >= VIP_POINTS && !(S.vd || []).includes(td)) out.vd = [...(S.vd || []), td].slice(-60);
+  if (tp >= goalOf(S) && S.d !== td) {
     out.d = td;
     out.days = [...new Set([...(S.days || []), td])].slice(-60);
     out.st = S.d === prevDay(td) ? (S.st || 0) + 1 : 1;
@@ -43,4 +51,17 @@ export function weekDays(S, now) {
     const done = (S.days || []).includes(key) || (!!first && key >= first && key <= S.d);
     return { key, name: NAMES[new Date(t).getUTCDay()], today: key === today, done };
   });
+}
+
+// طالب متميز: 500 نقطة على الأقل في 7 أيام متتالية، تنتهي اليوم أو أمس
+export function isDistinguished(S, now) {
+  const days = new Set(S.vd || []);
+  let key = dayKey(now);
+  if (!days.has(key)) key = prevDay(key);
+  let n = 0;
+  while (days.has(key)) {
+    n++;
+    key = prevDay(key);
+  }
+  return n >= VIP_DAYS;
 }

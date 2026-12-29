@@ -52,7 +52,7 @@ export default function StatsView({ lessonId }) {
 
   const summary = d && (
     <div className="stc-boxes">
-      <Box label="محاولة" value={d.attempts} c="#1c8fd6" />
+      <Box label="محاولة" value={d.attempts} c="#1f8a5b" />
       <Box label="طالب" value={d.students} c="#1f8a5b" />
       <Box label="متوسط الدقة" value={d.avg == null ? '—' : d.avg + '%'} c="#d89b00" />
     </div>

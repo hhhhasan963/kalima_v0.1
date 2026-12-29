@@ -11,11 +11,11 @@ test('اليوم يُحسب بتوقيت دمشق', () => {
 test('السلسلة تزيد مرة واحدة عند بلوغ الهدف فقط', () => {
   const now = at('2026-12-18T10:00:00Z');
   let S = { st: 2, d: '2026-12-17' };
-  S = { ...S, ...addDaily(S, 20, now) };
+  S = { ...S, ...addDaily(S, 200, now) };
   assert.equal(S.st, 2);
-  S = { ...S, ...addDaily(S, 10, now) };
+  S = { ...S, ...addDaily(S, 100, now) };
   assert.equal(S.st, 3);
-  S = { ...S, ...addDaily(S, 50, now) };
+  S = { ...S, ...addDaily(S, 500, now) };
   assert.equal(S.st, 3);
 });
 

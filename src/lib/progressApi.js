@@ -107,6 +107,8 @@ export function mergeProgress(local, remote) {
     out.pa = a.pa;
   }
   const X = mergeXp(a, b);
+  const vd = [...new Set([...(a.vd || []), ...(b.vd || [])])].sort().slice(-60);
+  if (vd.length) out.vd = vd;
   out.xp = X.xp;
   out.xb = X.xb;
   out.xd = X.xd;

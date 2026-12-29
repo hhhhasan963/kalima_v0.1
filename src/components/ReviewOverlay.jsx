@@ -176,7 +176,7 @@ export default function ReviewOverlay({ backTick, onClose, onFinish, onEarn }) {
                 <div className="mc">
                   <div style={{ '--c': '#1f8a5b' }}><small>عرفتها</small><b>{okN}</b></div>
                   <div style={{ '--c': '#d9482b' }}><small>المتبقية</small><b>{wrong.length}</b></div>
-                  <div style={{ '--c': '#1c8fd6' }}><small>الكلمات</small><b>{n}</b></div>
+                  <div style={{ '--c': '#1f8a5b' }}><small>الكلمات</small><b>{n}</b></div>
                 </div>
                 <p className="tip">إعادة المحاولة للتدريب فقط، ولا تضيف نقاطاً ولا تغيّر جدول مراجعتك.</p>
               </>
@@ -184,7 +184,7 @@ export default function ReviewOverlay({ backTick, onClose, onFinish, onEarn }) {
               <div className="mc">
                 <div style={{ '--c': '#d89b00' }}><small>XP</small><b>+{xp}</b></div>
                 <div style={{ '--c': '#1f8a5b' }}><small>عرفتها</small><b>{okN}/{n}</b></div>
-                <div style={{ '--c': '#1c8fd6' }}><small>الكلمات</small><b>{n}</b></div>
+                <div style={{ '--c': '#1f8a5b' }}><small>الكلمات</small><b>{n}</b></div>
               </div>
             )}
           </div>

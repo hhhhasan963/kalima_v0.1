@@ -1,4 +1,4 @@
-import { DEFAULT_GOAL, todayPoints } from '../lib/streak.js';
+import { goalOf, todayPoints } from '../lib/streak.js';
 import { useLessons } from '../hooks/useLessons.jsx';
 import { useStore } from '../hooks/useStore.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
@@ -25,7 +25,7 @@ export function Stats() {
   const { S, saved } = useStore();
   return (
     <div className="st3">
-      <div><b><Ico n="fire" /> {S.st}</b><small>أيام متتالية</small><small>هدف اليوم <bdi dir="ltr">{Math.min(todayPoints(S), S.g || DEFAULT_GOAL)}/{S.g || DEFAULT_GOAL}</bdi></small></div>
+      <div><b><Ico n="fire" /> {S.st}</b><small>أيام متتالية</small><small>هدف اليوم <bdi dir="ltr">{Math.min(todayPoints(S), goalOf(S))}/{goalOf(S)}</bdi></small></div>
       <div><b><Ico n="star" /> {S.xp}</b><small>نقطة XP</small></div>
       <div><b><Ico n="book" /> {saved.length}</b><small>كلمة محفوظة</small></div>
     </div>
@@ -62,7 +62,7 @@ function Greeting() {
   const { S } = useStore();
   const h = new Date().getHours();
   const hi = h < 5 ? 'مساء النور' : h < 12 ? 'صباح الخير' : h < 17 ? 'مرحباً' : h < 21 ? 'مساء الخير' : 'مساء النور';
-  const goal = S.g || DEFAULT_GOAL;
+  const goal = goalOf(S);
   return (
     <div className="greet">
       <div className="gl">

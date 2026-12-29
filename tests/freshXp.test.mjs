@@ -71,3 +71,28 @@ test('quizXp: الإجابة الخاطئة على سؤال جديد بلا نق
 test('quizXp: إعادة محاولة الأخطاء بلا نقاط', () => {
   assert.equal(quizXp(mk(15, 15), Array(15).fill(true), true).xp, 0);
 });
+
+test('المستويات تزداد، والطالب المتميز يحتاج 7 أيام متتالية بـ500 نقطة', async () => {
+  const { levelOf } = await import('../src/lib/level.js');
+  assert.deepEqual(levelOf(0), { lv: 1, into: 0, need: 1000 });
+  assert.deepEqual(levelOf(2500), { lv: 3, into: 0, need: 2000 });
+  const { addDaily, isDistinguished } = await import('../src/lib/streak.js');
+  let S = { g: 100 };
+  const start = Date.parse('2026-01-01T10:00:00Z');
+  for (let i = 0; i < 7; i++) {
+    assert.equal(isDistinguished(S, start + (i - 1) * 864e5), false);
+    S = { ...S, ...addDaily(S, 500, start + i * 864e5) };
+  }
+  assert.equal(isDistinguished(S, start + 6 * 864e5), true);
+  assert.equal(isDistinguished(S, start + 8 * 864e5), false);
+});
+
+test('وقت الدراسة: 10 نقاط للدقيقة، ولا يُحسب في الخلفية أو مع الخمول', async () => {
+  const { tickStudy } = await import('../src/lib/studyTime.js');
+  const on = { visible: true, active: true, idle: 0, playing: false };
+  assert.deepEqual(tickStudy(59_000, on, 1000), { acc: 0, xp: 10 });
+  assert.equal(tickStudy(59_000, { ...on, visible: false }, 1000).xp, 0);
+  assert.equal(tickStudy(59_000, { ...on, active: false }, 1000).xp, 0);
+  assert.equal(tickStudy(59_000, { ...on, idle: 91_000 }, 1000).xp, 0);
+  assert.equal(tickStudy(59_000, { ...on, idle: 91_000, playing: true }, 1000).xp, 10);
+});

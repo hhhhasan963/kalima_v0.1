@@ -1,6 +1,6 @@
 import { askReminderPermission, isNativeApp } from '../lib/notify.js';
 import { useLessons } from '../hooks/useLessons.jsx';
-import { DEFAULT_GOAL, GOALS } from '../lib/streak.js';
+import { goalOf, GOALS } from '../lib/streak.js';
 import { useContext, useEffect, useState } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
@@ -89,7 +89,7 @@ export default function SettingsView() {
           <span className="st-main"><b>الصف</b><small>{gradeInfo ? gradeInfo.title : 'لم يُختر'}</small></span>
           <span className="go">تغيير ›</span>
         </button>
-        <Choice label="الهدف اليومي (نقطة)" value={S.g || DEFAULT_GOAL} options={GOALS.map((g) => [g, g])} onChange={(g) => patch({ g })} />
+        <Choice label="الهدف اليومي (نقطة)" value={goalOf(S)} options={GOALS.map((g) => [g, g])} onChange={(g) => patch({ g })} />
         {isNativeApp && !preview && (
           <>
             <Switch

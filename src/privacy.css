@@ -18,7 +18,7 @@ body[data-v=privacy] #prv{display:block}
 .prv-sec>summary::-webkit-details-marker{display:none}
 .prv-sec>summary::after{content:'';flex:none;width:8px;height:8px;border-inline-end:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s}
 .prv-sec[open]>summary::after{transform:rotate(-135deg)}
-.prv-sec>summary:focus-visible{outline:3px solid #1c8fd6;outline-offset:-3px}
+.prv-sec>summary:focus-visible{outline:3px solid #1f8a5b;outline-offset:-3px}
 .prv-body{padding:0 16px 16px}
 .prv-body h3{margin:14px 0 4px;font-size:14px;color:var(--mut)}
 .prv-body dl{margin:0;display:grid;gap:14px}

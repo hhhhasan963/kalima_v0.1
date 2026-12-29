@@ -228,7 +228,7 @@ export default function QuizOverlay({ L: L0, cfg, mix, backTick, onClose, onComp
                 <div className="mc">
                   <div style={{ '--c': '#1f8a5b' }}><small>صحيحة</small><b>{sc}</b></div>
                   <div style={{ '--c': '#d9482b' }}><small>المتبقية</small><b>{n - sc}</b></div>
-                  <div style={{ '--c': '#1c8fd6' }}><small>الدقة</small><b>{pc}%</b></div>
+                  <div style={{ '--c': '#1f8a5b' }}><small>الدقة</small><b>{pc}%</b></div>
                 </div>
                 <p className="tip">إعادة المحاولة للتدريب فقط، ولا تضيف نقاطاً ولا تغيّر نتيجتك.</p>
               </>
@@ -237,7 +237,7 @@ export default function QuizOverlay({ L: L0, cfg, mix, backTick, onClose, onComp
                 <div className="mc">
                   <div style={{ '--c': '#d89b00' }}><small>XP</small><b>+{xp}</b></div>
                   <div style={{ '--c': '#1f8a5b' }}><small>الدقة</small><b>{pc}%</b></div>
-                  <div style={{ '--c': '#1c8fd6' }}><small>الوقت</small><b>{time}</b></div>
+                  <div style={{ '--c': '#1f8a5b' }}><small>الوقت</small><b>{time}</b></div>
                 </div>
                 <p className="tip xpsum">
                   {newN === 0

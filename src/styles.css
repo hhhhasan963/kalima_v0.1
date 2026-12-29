@@ -127,7 +127,7 @@ header{margin:12px 12px 0;border-radius:20px;padding:22px 16px 26px}
 .gh{background:none;border:0;color:inherit;font-weight:700;font-size:15px;font-family:inherit;padding:8px;cursor:pointer}
 .btn.p{border-bottom:4px solid #0f332d}
 .opt{border-bottom-width:4px}
-.opt.pk{border-color:#1c8fd6;background:#1c8fd61f}
+.opt.pk{border-color:#f2c94c;background:#f2c94c33}
 .home h3{margin:10px 0 0;font-size:22px}
 .mu{color:var(--mut);margin:0;font-size:15px}
 .hi{width:78px;height:78px;margin:0 auto;border-radius:50%;background:var(--chalk);display:grid;place-items:center;font-size:36px;box-shadow:0 6px 0 #c9a21f}

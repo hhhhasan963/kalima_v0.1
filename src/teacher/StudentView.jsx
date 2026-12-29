@@ -53,7 +53,7 @@ export default function StudentView({ id }) {
           <div className="stc-boxes">
             <Box label="نقطة" value={u.xp} c="#d89b00" />
             <Box label="أيام متتالية" value={u.streak} c="#e07a1f" />
-            <Box label="محاولة" value={attempts} c="#1c8fd6" />
+            <Box label="محاولة" value={attempts} c="#1f8a5b" />
           </div>
           <p className="thm-n">آخر دخول: {ago(u.lastSeen)}</p>
           <b className="stc-h out">الدروس</b>

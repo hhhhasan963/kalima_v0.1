@@ -30,6 +30,7 @@ import SoonPrompt from './components/SoonPrompt.jsx';
 import { FxProvider, useFx } from './hooks/useFx.jsx';
 import { SpeechProvider, useSpeech } from './hooks/useSpeech.jsx';
 import { useRoute } from './hooks/useRoute.js';
+import { useStudyTime } from './hooks/useStudyTime.js';
 import { useTabSwipe } from './hooks/useTabSwipe.js';
 import { useEdgeBack } from './hooks/useEdgeBack.js';
 import { useReadPos } from './hooks/useReadPos.js';
@@ -239,6 +240,12 @@ function Shell() {
   };
 
   // السحب الأفقي بين التبويبات مع المعاينة
+  // 10 نقاط لكل دقيقة في الدرس وكلماتي والمراجعة (لا في نافذة التمرين)
+  const studying = overlay ? overlay === 'rv' : isLesson || v === 'words';
+  useStudyTime(studying, !!sp.playing, (xp) => {
+    addXP(xp);
+    patch((s) => addDaily(s, xp));
+  });
   useTabSwipe(TAB_IDS, (id) => flushSync(() => changeTab(id)));
 
   // زر الرجوع أثناء التمرين يسأل «تريد الخروج؟»، وأثناء المراجعة يغلقها

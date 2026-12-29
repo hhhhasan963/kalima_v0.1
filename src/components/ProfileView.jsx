@@ -7,14 +7,15 @@ import Hero, { HeroText } from './Hero.jsx';
 import { Ico } from './Icons.jsx';
 import Achievements from './Achievements.jsx';
 import AccountSection from './AccountSection.jsx';
+import { levelOf } from '../lib/level.js';
+import { isDistinguished } from '../lib/streak.js';
 import NameField from './NameField.jsx';
 
 export default function ProfileView() {
   const { S, saved } = useStore();
   const { guest, leaveGuest, preview } = useAuth();
   const { exitPreview } = useMode();
-  const lv = Math.floor(S.xp / 100) + 1;
-  const pg = S.xp % 100;
+  const { lv, into, need } = levelOf(S.xp);
 
   return (
     <div id="mv" className="vw">
@@ -50,8 +51,9 @@ export default function ProfileView() {
         <div className="idc-t">
           <NameField />
           <span className="lvl-badge">المستوى {lv}</span>
-          <div className="bar"><i style={{ width: pg + '%' }} /></div>
-          <small>{100 - pg} نقطة للمستوى التالي</small>
+          {isDistinguished(S) && <span className="lvl-badge vip">⭐ طالب متميز</span>}
+          <div className="bar"><i style={{ width: (into / need) * 100 + '%' }} /></div>
+          <small>{need - into} نقطة للمستوى التالي</small>
         </div>
       </div>
       <Stats />
