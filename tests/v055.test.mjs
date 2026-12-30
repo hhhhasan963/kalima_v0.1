@@ -19,3 +19,11 @@ test('سؤال أُتقن يخرج من «راجع أخطائي»', () => {
   assert.equal(count({ n: 20, w: 1, l: 0 }), 1);
   assert.equal(count({ n: 5, w: 3, l: 1 }), 1);
 });
+
+test('طلبات القاعدة تحمل x-kalima-app دون أن تفقد رؤوسها، ودوال الحافة لا', async () => {
+  const { markApp } = await import('../src/lib/guardFetch.js');
+  const h = markApp('https://x.co/rest/v1/rpc/f', { headers: { apikey: 'k' } }).headers;
+  assert.equal(h.get('x-kalima-app'), 'main');
+  assert.equal(h.get('apikey'), 'k');
+  assert.equal(markApp('https://x.co/functions/v1/send-push', { headers: {} }).headers['x-kalima-app'], undefined);
+});
