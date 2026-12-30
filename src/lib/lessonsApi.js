@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js';
+import { guestDb, supabase } from './supabase.js';
 import { readJSON, writeJSON } from './storage.js';
 import { LESSON_KINDS, compareLessons, defaultLabel, defaultShort, lessonKey, lessonKindOf } from './lessonFile.js';
 
@@ -153,15 +153,16 @@ export async function syncContent({ grade, audience, catalogCache, lessonsCache 
   // الكتالوج (الصفوف والكتب) صغير، وله رقم تعديل ترفعه مشغّلات القاعدة عند أي تغيير في الصفوف أو الكتب أو قفلها؛
   // لذلك نجلبه فقط عند تغيّر هذا الرقم (انظر الشرط أدناه).
   if (!supabase) return { ok: false };
+  const db = audience === 'guest' ? guestDb : supabase;
   try {
-    const m = await supabase.rpc('get_manifest', { p_grade: grade || null });
+    const m = await db.rpc('get_manifest', { p_grade: grade || null });
     if (m.error) throw m.error;
     const man = m.data || {};
     const out = { ok: true, downloaded: 0 };
 
     // الكتالوج يُجلب فقط عند تغيّر رقمه: مشغّلات grades و books في القاعدة ترفع الرقم عند أي إضافة أو تعديل أو حذف
     if (!catalogCache || String(catalogCache.rev) !== String(man.catalogRev)) {
-      const r = await supabase.rpc('get_catalog');
+      const r = await db.rpc('get_catalog');
       if (r.error) throw r.error;
       const cat = validateCatalog(r.data);
       if (cat) {
@@ -175,7 +176,7 @@ export async function syncContent({ grade, audience, catalogCache, lessonsCache 
       const all = audience === 'all';
       let list = man;
       if (all) {
-        const t = await supabase.rpc('teacher_preview_manifest', { p_grade: grade });
+        const t = await db.rpc('teacher_preview_manifest', { p_grade: grade });
         if (t.error) throw t.error;
         list = t.data || {};
       }
@@ -190,7 +191,7 @@ export async function syncContent({ grade, audience, catalogCache, lessonsCache 
 
       const fresh = new Map();
       if (need.length) {
-        const r = await supabase.rpc(all ? 'teacher_preview_lessons' : 'get_lessons_by_ids', { p_ids: need });
+        const r = await db.rpc(all ? 'teacher_preview_lessons' : 'get_lessons_by_ids', { p_ids: need });
         if (r.error) throw r.error;
         validateBundle({ lessons: r.data }).lessons.forEach((l) => fresh.set(l.id, l));
         out.downloaded = fresh.size;

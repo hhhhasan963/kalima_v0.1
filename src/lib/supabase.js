@@ -30,5 +30,12 @@ export const supabase =
         },
       }) : null;
 
+// عميل بلا حساب: محتوى الزائر يُطلب به حتى في «معاينة الزائر» من حساب المعلم
+export const guestDb =
+  url && key ? createClient(url, key, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'kalima-guest' },
+        global: { headers: { 'x-app-version': String(versionCode()) }, fetch: makeGuardedFetch((...a) => fetch(...a), () => window.dispatchEvent(new Event('kalima:blocked-version'))) },
+      }) : null;
+
 // المفتاح الذي يحفظ به supabase-js الجلسة في المتصفح
 export const authStorageKey = url ? 'sb-' + new URL(url).hostname.split('.')[0] + '-auth-token' : null;

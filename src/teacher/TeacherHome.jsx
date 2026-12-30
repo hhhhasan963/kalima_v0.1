@@ -59,7 +59,7 @@ export default function TeacherHome() {
         <Box label="طالب" value={sm ? sm.students : st.done ? '—' : '…'} c="#1f8a5b" />
         <Box label="نشط هذا الأسبوع" value={sm ? sm.active : st.done ? '—' : '…'} c="#1f8a5b" />
         <Box label="محاولة (7 أيام)" value={st.ov ? st.ov.attempts : st.done ? '—' : '…'} c="#d89b00" />
-        <Box label="متوسط الدقة" value={st.ov ? (st.ov.avg == null ? '—' : st.ov.avg + '%') : st.done ? '—' : '…'} c="#7a4fd6" />
+        <Box label="متوسط الدقة" value={st.ov ? (st.ov.avg == null ? '—' : st.ov.avg + '%') : st.done ? '—' : '…'} c="#1f8a5b" />
       </div>
 
       {nRep > 0 && (

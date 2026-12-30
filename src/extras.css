@@ -428,3 +428,12 @@ input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--ok)}
 #stv input[type=range]{width:100%}
 
 .bigcode{font-size:30px;letter-spacing:6px;text-align:center}
+
+/* ── إصلاحات الجوال ── */
+.nbx-last{flex-wrap:wrap}
+.nbx-last .nbx-t{flex:1;min-width:0}
+.nbx-last .nbx-act{flex:0 0 100%;display:flex;gap:8px}
+.nbx-last .nbx-act .btn{flex:1}
+.rps .nbx-chips{flex-wrap:wrap;overflow:visible}
+.fsz{display:inline-flex;gap:6px;vertical-align:middle}
+button.card .bdg{position:static;display:inline-block}

@@ -59,8 +59,8 @@ export default function ReadTab({ L, selId, onWord, onBackground }) {
         >
           {listening ? <><Ico n="stop" /> إيقاف</> : <><Ico n="vol" /> استمع للنص كاملاً</>}
         </button>{' '}
-        <button className="btn" id="fm" aria-label="تصغير الخط" onClick={() => patch({ fs: Math.max(17, fs - 2) })}>أ-</button>{' '}
-        <button className="btn" id="fp" aria-label="تكبير الخط" onClick={() => patch({ fs: Math.min(29, fs + 2) })}>أ+</button>
+        <span className="fsz"><button className="btn" id="fm" aria-label="تصغير الخط" onClick={() => patch({ fs: Math.max(17, fs - 2) })}>أ-</button>{' '}
+        <button className="btn" id="fp" aria-label="تكبير الخط" onClick={() => patch({ fs: Math.min(29, fs + 2) })}>أ+</button></span>
       </p>
       <div id="text" onClick={onBackground}>
         {paras.map((para, pi) => {
