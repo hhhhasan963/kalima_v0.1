@@ -426,3 +426,5 @@ button.st-row{cursor:pointer}
 
 input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--ok)}
 #stv input[type=range]{width:100%}
+
+.bigcode{font-size:30px;letter-spacing:6px;text-align:center}

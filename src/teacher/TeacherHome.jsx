@@ -85,7 +85,7 @@ export default function TeacherHome() {
             </button>
           ))}
           {attn.length > 5 && (
-            <button type="button" className="btn thm-all" onClick={() => go('users')}>عرض كل المستخدمين ({attn.length - 5} آخرون)</button>
+            <button type="button" className="btn thm-all" onClick={() => go('users')}>عرض الجميع ({attn.length - 5} آخرون)</button>
           )}
         </>
       )}

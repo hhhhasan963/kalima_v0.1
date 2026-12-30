@@ -184,7 +184,7 @@ export async function syncContent({ grade, audience, catalogCache, lessonsCache 
       const need = items
         .filter((x) => {
           const c = have.get(x.id);
-          return !c || c.rev !== x.rev || !!c.locked !== !!x.locked;
+          return !c || c.rev !== x.rev || !!c.locked !== !!x.locked || (x.access !== undefined && c.access !== x.access);
         })
         .map((x) => x.id);
 

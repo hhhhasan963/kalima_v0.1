@@ -37,7 +37,7 @@ export default function AssignmentsView() {
   useEffect(() => {
     if (!active) return setSure('');
     load();
-    listLessonsForAssign().then((r) => setLessons((r || []).filter((l) => l.published && l.access !== 'closed'))).catch(() => {});
+    listLessonsForAssign().then((r) => setLessons((r || []).filter((l) => l.published && l.access !== 'closed' && !l.myHidden && !l.myLocked))).catch(() => {});
     listUsers().then((r) => setUsers((r || []).filter((u) => !u.isTeacher))).catch(() => {});
   }, [active]);
 

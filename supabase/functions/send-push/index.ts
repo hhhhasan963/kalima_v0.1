@@ -35,7 +35,14 @@ async function accessToken(sa: { client_email: string; private_key: string }) {
 }
 
 type Db = ReturnType<typeof createClient>;
-type Msg = { id: string; title: string; body: string; category: string; user_ids: string[] | null };
+type Msg = { id: string; title: string; body: string; category: string; user_ids: string[] | null; teacher_id?: string | null };
+
+// طلاب المعلم (غير المرتبطين بمعلم يتبعون الافتراضي)
+async function studentsOf(db: Db, teacher: string): Promise<string[]> {
+  const { data, error } = await db.rpc('students_of', { p_teacher: teacher });
+  if (error) throw error;
+  return (data as string[]) || [];
+}
 const CATS = ['announce', 'reminder', 'lessons', 'cheer', 'urgent'];
 
 // يرسل إشعاراً إلى قائمة رموز (50 دفعة واحدة). channel = قناة أندرويد (تُنشأ في التطبيق؛ إن لم توجد يستعمل النظام القناة الافتراضية)
@@ -63,7 +70,12 @@ async function sendTokens(db: Db, tokens: string[], notification: { title: strin
 async function deliver(db: Db, m: Msg) {
   const { data: staff } = await db.from('teachers').select('user_id');
   const skip = new Set((staff || []).map((t: { user_id: string }) => t.user_id));
-  const wanted = m.user_ids ? new Set(m.user_ids) : null;
+  let wanted = m.user_ids ? new Set(m.user_ids) : null;
+  // إشعار معلم: لا يصل إلا إلى طلابه الحاليين. teacher_id الفارغ = إشعار من المدير
+  if (m.teacher_id) {
+    const mine = await studentsOf(db, m.teacher_id);
+    wanted = new Set(wanted ? mine.filter((id) => wanted!.has(id)) : mine);
+  }
   // من كتم هذا التصنيف لا يصله (العاجل لا يُكتم)
   const muted = new Set<string>();
   if (m.category !== 'urgent') {
@@ -112,18 +124,23 @@ async function reportAlert(db: Db, uid: string, id: unknown) {
     .eq('user_id', uid)
     .is('notified_at', null)
     .gt('created_at', since)
-    .select('id');
+    .select('id,teacher_id');
   if (!claimed || !claimed.length) return { ok: true, sent: 0 };
   // أسبق تنبيه ضمن النافذة يفوز (عند التساوي الأصغر معرّفاً) فلا نتجاهل الاثنين معاً
+  const owner = (claimed[0] as { teacher_id: string | null }).teacher_id;
+  if (!owner) return { ok: true, sent: 0 };
   const { count: earlier } = await db
     .from('content_reports')
     .select('id', { count: 'exact', head: true })
     .gt('notified_at', since)
+    .eq('teacher_id', owner)
     .or(`notified_at.lt.${mine},and(notified_at.eq.${mine},id.lt.${id})`);
   if (earlier) return { ok: true, throttled: true };
-  const { count: open } = await db.from('content_reports').select('id', { count: 'exact', head: true }).eq('status', 'open');
-  const { data: staff } = await db.from('teachers').select('user_id');
-  const { data: toks } = await db.from('push_tokens').select('token').in('user_id', (staff || []).map((t: { user_id: string }) => t.user_id));
+  const { count: open } = await db.from('content_reports').select('id', { count: 'exact', head: true }).eq('status', 'open').eq('teacher_id', owner);
+  // معلم الطالب والمديرون، دون تكرار
+  const { data: admins } = await db.from('admins').select('user_id');
+  const to = [...new Set([owner, ...(admins || []).map((t: { user_id: string }) => t.user_id)])];
+  const { data: toks } = await db.from('push_tokens').select('token').in('user_id', to);
   const tokens = (toks || []).map((r: { token: string }) => r.token);
   if (!tokens.length) return { ok: true, sent: 0 };
   const body = open && open > 1 ? `لديك ${open} بلاغات مفتوحة. افتح «بلاغات المحتوى».` : 'أبلغ طالب عن خطأ. افتح «بلاغات المحتوى».';
@@ -159,8 +176,14 @@ Deno.serve(async (req) => {
     const { data: teacher } = await db.from('teachers').select('user_id').eq('user_id', auth.user.id).maybeSingle();
     if (!teacher) return reply({ error: 'forbidden' }, 403);
 
+    const uid = auth.user.id;
+    const { data: adminRow } = await db.from('admins').select('user_id').eq('user_id', uid).maybeSingle();
+    const isAdmin = !!adminRow;
+
     if (input.action === 'cancel') {
-      const { data } = await db.from('push_log').update({ status: 'cancelled' }).eq('id', input.id).eq('status', 'scheduled').select('id');
+      let q = db.from('push_log').update({ status: 'cancelled' }).eq('id', input.id).eq('status', 'scheduled');
+      if (!isAdmin) q = q.eq('teacher_id', uid);
+      const { data } = await q.select('id');
       return reply({ cancelled: (data || []).length });
     }
 
@@ -171,13 +194,20 @@ Deno.serve(async (req) => {
       return reply({ error: 'bad request' }, 400);
     if (userIds !== null && !(Array.isArray(userIds) && userIds.length && userIds.length <= 5000)) return reply({ error: 'bad request' }, 400);
 
+    if (userIds && !isAdmin) {
+      const mine = new Set(await studentsOf(db, uid));
+      if (!userIds.every((id: string) => mine.has(id))) return reply({ error: 'forbidden' }, 403);
+    }
+    // المدير يستطيع مخاطبة أي حساب بعينه. «الجميع» من داخل التطبيق = طلابه
+    const teacherId = isAdmin && userIds ? null : uid;
+
     if (input.action === 'schedule') {
       const at = Date.parse(scheduledFor);
       const now = Date.now();
       if (!(at > now + 30_000) || at > now + 90 * 864e5) return reply({ error: 'bad time' }, 400);
       const { data, error } = await db
         .from('push_log')
-        .insert({ title, body, category, user_ids: userIds, status: 'scheduled', scheduled_for: new Date(at).toISOString(), created_by: auth.user.id })
+        .insert({ title, body, category, user_ids: userIds, teacher_id: teacherId, status: 'scheduled', scheduled_for: new Date(at).toISOString(), created_by: auth.user.id })
         .select('id')
         .single();
       if (error) throw error;
@@ -187,11 +217,11 @@ Deno.serve(async (req) => {
     // إرسال فوري
     const { data: row, error } = await db
       .from('push_log')
-      .insert({ title, body, category, user_ids: userIds, status: 'sending', created_by: auth.user.id })
+      .insert({ title, body, category, user_ids: userIds, teacher_id: teacherId, status: 'sending', created_by: auth.user.id })
       .select('id')
       .single();
     if (error) throw error;
-    return reply(await run(db, { id: row.id, title, body, category, user_ids: userIds }));
+    return reply(await run(db, { id: row.id, title, body, category, user_ids: userIds, teacher_id: teacherId }));
   } catch (e) {
     console.error(e);
     return reply({ error: 'server error' }, 500);

@@ -6,7 +6,8 @@ async function call(name, args) {
   if (error) throw error;
   return data;
 }
-export const listReports = (status = 'open') => call('teacher_content_reports', { p_status: status });
+const hideEmail = (r) => (String(r.who || '').includes('@') ? { ...r, who: 'طالب' } : r);
+export const listReports = (status = 'open') => call('teacher_content_reports', { p_status: status }).then((d) => (d || []).map(hideEmail));
 export const reportCount = () => call('teacher_report_count');
 export const setReportStatus = (id, status) => call('teacher_set_report_status', { p_id: id, p_status: status });
 
@@ -18,5 +19,3 @@ export function reportsError(e) {
     return 'دوال البلاغات غير موجودة في القاعدة. شغّل supabase/content-reports.sql.';
   return 'تعذّر تحميل البلاغات. تأكد من الاتصال وأنك معلّم.';
 }
-export const deleteReport = (id) => call('teacher_delete_report', { p_id: id });
-export const setReportBlock = (userId, blocked) => call('teacher_set_report_block', { p_user: userId, p_blocked: blocked });

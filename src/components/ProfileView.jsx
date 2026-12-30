@@ -1,3 +1,4 @@
+import MyTeacher from './MyTeacher.jsx';
 import { useStore } from '../hooks/useStore.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useMode } from '../hooks/useMode.jsx';
@@ -60,6 +61,7 @@ export default function ProfileView() {
       <Stats />
       <p className="sec">هذا الأسبوع</p>
       <WeekStreak />
+      <MyTeacher />
       <StudySection />
       <Achievements />
       <AccountSection />

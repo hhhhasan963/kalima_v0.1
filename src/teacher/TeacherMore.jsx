@@ -1,3 +1,4 @@
+import CodeCard from './CodeCard.jsx';
 import { useContext, useEffect, useState } from 'react';
 import { reportCount } from '../lib/reportsApi.js';
 import { useAuth } from '../hooks/useAuth.jsx';
@@ -32,6 +33,7 @@ export default function TeacherMore() {
         {user && <small dir="ltr" className="thm-n">{user.email}</small>}
       </div>
 
+      <CodeCard />
       <PreviewCard />
 
       <p className="sec">الإعدادات</p>
@@ -55,11 +57,6 @@ export default function TeacherMore() {
         <span aria-hidden="true">🚩</span>
         <b>بلاغات المحتوى</b>
         {nRep > 0 && <i className="bdg">{nRep > 9 ? '9+' : nRep}</i>}
-        <span className="go">فتح ›</span>
-      </button>
-      <button type="button" className="card nbx-set" id="tvers" onClick={() => go('versions')}>
-        <span aria-hidden="true">⬆️</span>
-        <b>إدارة الإصدارات</b>
         <span className="go">فتح ›</span>
       </button>
 

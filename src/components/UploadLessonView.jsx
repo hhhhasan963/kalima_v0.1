@@ -25,8 +25,6 @@ export default function UploadLessonView() {
   const [items, setItems] = useState([]);
   const [busy, setBusy] = useState(false);
   const [reloaded, setReloaded] = useState(false);
-  const [newAccess, setNewAccess] = useState('members');
-  const [newPub, setNewPub] = useState('show'); // ظهور الدروس الجديدة للطلاب: show | hide
   const [note, setNote] = useState('');
   const [prog, setProg] = useState({ k: 0, total: 0 });
   const [drag, setDrag] = useState(false);
@@ -156,18 +154,11 @@ export default function UploadLessonView() {
       setProg({ k, total });
       list[i] = { ...list[i], state: 'uploading', msg: '' };
       setItems([...list]);
-      const { data, error } = await supabase.rpc('teacher_import_lesson', { p: toDbPayload(list[i].obj), p_access: newAccess });
+      const { data, error } = await supabase.rpc('teacher_save_my_lesson', { p: toDbPayload(list[i].obj) });
       if (error) list[i] = { ...list[i], state: 'failed', msg: uploadError(error) };
       else {
         okCount++;
         list[i] = { ...list[i], state: 'done', msg: String(data) };
-        // ظهور الدروس الجديدة فقط (الدرس الموجود يبقى ظهوره كما هو)
-        if (list[i].existing === null) {
-          const hide = newPub === 'hide';
-          const r = await supabase.rpc('teacher_set_published', { p_id: list[i].id, p_published: !hide });
-          if (r.error) list[i] = { ...list[i], msg: 'رُفع، لكن تعذّر ضبط الظهور: ' + uploadError(r.error) };
-          else if (hide) list[i] = { ...list[i], msg: 'رُفع مخفياً عن الطلاب. أظهره لاحقاً من «إدارة الدروس».' };
-        }
       }
       setItems([...list]);
     }
@@ -210,27 +201,12 @@ export default function UploadLessonView() {
             <li><bdi dir="ltr">U6S</bdi> <span>Stories Around the World</span></li>
             <li><bdi dir="ltr">U6R</bdi> <span>مراجعة أو اختبار تقدّم</span></li>
           </ul>
-          <p>يجب أن تطابق بيانات الملف (الصف والكتاب والوحدة والنوع) اسمه. رفع درس موجود يستبدله ويبقى قفله كما هو.</p>
+          <p>يجب أن تطابق بيانات الملف (الصف والكتاب والوحدة والنوع) اسمه. ما ترفعه يراه طلابك فقط، ورفع درس موجود في الأصل ينشئ نسختك منه.</p>
           <p>
             <b>رفع عدة دروس معاً:</b> اختر أكثر من ملف دفعة واحدة، أو أضف ملفات على دفعات وتتجمّع في القائمة (حتى {MAX_FILES} درساً). ويمكن أيضاً ملف واحد يحوي
             مصفوفة دروس <code dir="ltr" style={{ display: 'inline-block', unicodeBidi: 'isolate' }}>{'[ {...}, {...} ]'}</code>. وعلى الحاسوب يمكنك سحب الملفات وإفلاتها في الصفحة.
           </p>
         </div>
-        <label className="lrow-lock" style={{ marginTop: 12 }}>
-          قفل الدروس <b>الجديدة</b> عند رفعها
-          <select value={newAccess} onChange={(e) => setNewAccess(e.target.value)} disabled={busy}>
-            <option value="members">🔒 مقفل للزوار (يفتح للمسجلين)</option>
-            <option value="open">🔓 مفتوح للجميع</option>
-            <option value="closed">⛔ مقفل للجميع (قريباً)</option>
-          </select>
-        </label>
-        <label className="lrow-lock" style={{ marginTop: 12 }}>
-          ظهور الدروس <b>الجديدة</b> للطلاب
-          <select value={newPub} onChange={(e) => setNewPub(e.target.value)} disabled={busy}>
-            <option value="show">👁 ظاهرة للطلاب</option>
-            <option value="hide">🙈 مخفية (أظهرها لاحقاً)</option>
-          </select>
-        </label>
         <p style={{ margin: '12px 0 0' }}>
           <input
             ref={input}

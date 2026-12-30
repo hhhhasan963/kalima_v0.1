@@ -134,12 +134,12 @@ export default function LessonEditor({ id }) {
       return;
     }
     setSaving(true);
-    const { error } = await supabase.rpc('teacher_import_lesson', { p: toDbPayload(formToFile(form)) });
+    const { error } = await supabase.rpc('teacher_save_my_lesson', { p: toDbPayload(formToFile(form)) });
     setSaving(false);
     if (error) return toast(error.code === '42501' ? 'ليس لديك صلاحية معلم.' : error.message || 'تعذّر الحفظ.');
     setSnap(snapOf(form));
     setShowErrors(false);
-    toast('✓ تم حفظ التعديلات');
+    toast('✓ حُفظت نسخة يراها طلابك');
     reload();
   };
 

@@ -63,7 +63,6 @@ test('لاحقاً: ساعة لنفس الإصدار الأحدث فقط', () =>
 });
 
 import { makeGuardedFetch } from '../src/lib/guardFetch.js';
-import { codeFromName, formFrom, latestOf, linksObject, nextName, validateForm } from '../src/lib/versionsView.js';
 
 test('guardFetch: رد blocked_version يُبلَّغ عنه، وغيره لا', async () => {
   let n = 0;
@@ -78,27 +77,3 @@ test('guardFetch: رد blocked_version يُبلَّغ عنه، وغيره لا',
   assert.equal(n, 1);
 });
 
-test('إدارة الإصدارات: الاسم والرقم والأحدث والاقتراح', () => {
-  assert.equal(codeFromName('V0.50'), 50);
-  assert.equal(codeFromName('V1.00'), 1000);
-  assert.equal(codeFromName('0.50'), 0);
-  const list = [
-    { code: 49, name: 'V0.49', allowed: true },
-    { code: 51, name: 'V0.51', allowed: false },
-    { code: 48, name: 'V0.48', allowed: true },
-  ];
-  assert.equal(latestOf(list).code, 49); // المحظور لا يُعدّ أحدث
-  assert.equal(nextName(list), 'V0.52');
-  assert.equal(nextName([{ code: 99 }]), 'V1.00');
-  assert.equal(nextName([]), '');
-});
-
-test('نموذج الإصدار: التحقق وتحويل الروابط', () => {
-  const ok = { name: 'V0.50', links: [{ title: '', url: 'https://x.com/a.apk' }, { title: '', url: '' }], notes: '' };
-  assert.deepEqual(validateForm(ok), []);
-  assert.deepEqual(linksObject(ok.links), { 'تنزيل مباشر': 'https://x.com/a.apk' });
-  assert.equal(validateForm({ ...ok, name: 'v50' }).length, 1);
-  assert.equal(validateForm({ ...ok, links: [{ title: 'a', url: 'http://x.com' }] }).length, 1);
-  assert.equal(formFrom({ name: 'V0.50', notes: 'n', links: { t: 'https://a.com' } }).links[0].url, 'https://a.com');
-  assert.equal(formFrom(null).links.length, 2);
-});
