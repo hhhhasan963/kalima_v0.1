@@ -242,6 +242,13 @@ function Shell() {
   // السحب الأفقي بين التبويبات مع المعاينة
   // 10 نقاط لكل دقيقة في الدرس وكلماتي والمراجعة (لا في نافذة التمرين)
   const studying = overlay ? overlay === 'rv' : isLesson || v === 'words';
+  // حجم الخط: يكبّر الواجهة كلها أو يصغّرها، والمتوسط هو الحجم الأصلي
+  useEffect(() => {
+    document.documentElement.style.zoom = { s: '0.9', l: '1.12' }[S.ui] || '';
+    return () => {
+      document.documentElement.style.zoom = '';
+    };
+  }, [S.ui]);
   useStudyTime(studying, !!sp.playing, (xp) => {
     addXP(xp);
     patch((s) => addDaily(s, xp));

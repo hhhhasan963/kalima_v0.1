@@ -2,7 +2,7 @@ import { supabase } from './supabase.js';
 import { rollStreak } from './streak.js';
 
 // إعدادات خاصة بالجهاز لا تُرسل للخادم (عرض الشريط الجانبي)
-export const DEVICE_ONLY = ['sbw', 'sbl', 'rm', 'rh'];
+export const DEVICE_ONLY = ['sbw', 'sbl', 'rm', 'rh', 'ui'];
 
 export { rollStreak };
 

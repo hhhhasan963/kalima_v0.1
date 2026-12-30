@@ -423,3 +423,6 @@ button.st-row{cursor:pointer}
 .rps{touch-action:none;overscroll-behavior:contain}
 .rps-box,.rps-ctx,.rps-box textarea{touch-action:pan-y;overscroll-behavior:contain}
 .lvl-badge.vip{background:#f2c94c;color:#17302b;margin-inline-start:6px}
+
+input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--ok)}
+#stv input[type=range]{width:100%}

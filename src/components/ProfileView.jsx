@@ -6,6 +6,7 @@ import WeekStreak from './WeekStreak.jsx';
 import Hero, { HeroText } from './Hero.jsx';
 import { Ico } from './Icons.jsx';
 import Achievements from './Achievements.jsx';
+import StudySection from './StudySection.jsx';
 import AccountSection from './AccountSection.jsx';
 import { levelOf } from '../lib/level.js';
 import { isDistinguished } from '../lib/streak.js';
@@ -59,6 +60,7 @@ export default function ProfileView() {
       <Stats />
       <p className="sec">هذا الأسبوع</p>
       <WeekStreak />
+      <StudySection />
       <Achievements />
       <AccountSection />
     </div>
