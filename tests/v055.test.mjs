@@ -27,3 +27,11 @@ test('طلبات القاعدة تحمل x-kalima-app دون أن تفقد رؤ�
   assert.equal(h.get('apikey'), 'k');
   assert.equal(markApp('https://x.co/functions/v1/send-push', { headers: {} }).headers['x-kalima-app'], undefined);
 });
+
+test('رمز QR: يُقرأ رمز كلمة فقط', async () => {
+  const { qrPayload, parseQr } = await import('../src/lib/teacherQr.js');
+  assert.equal(parseQr(qrPayload('K7MPQ2')), 'K7MPQ2');
+  assert.equal(parseQr(' kalima:k7mpq2 '), 'K7MPQ2');
+  assert.equal(parseQr('https://example.com'), null);
+  assert.equal(parseQr('KALIMA:123'), null);
+});

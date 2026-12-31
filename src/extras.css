@@ -455,3 +455,5 @@ button.card .bdg{position:static;display:inline-block}
 .sw-guide span{flex:1;padding:8px 6px;border-radius:12px;border:2px dashed;font-weight:700;font-size:15px;direction:rtl}
 .sw-guide .ok{color:var(--ok)}
 .sw-guide .no{color:var(--bad)}
+
+.qrcard{display:block;width:100%;max-width:300px;margin:0 auto;border-radius:16px}

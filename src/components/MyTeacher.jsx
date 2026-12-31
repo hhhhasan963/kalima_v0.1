@@ -4,6 +4,8 @@ import { useStore } from '../hooks/useStore.jsx';
 import { useLessons } from '../hooks/useLessons.jsx';
 import { UiContext } from './Hero.jsx';
 import { call, joinError } from '../lib/teacherApi.js';
+import { canScan, scanQr } from '../lib/scanQr.js';
+import { parseQr } from '../lib/teacherQr.js';
 
 // «معلمي» في «ملفي»: الربط برمز المعلم، مع تأكيد اسمه قبل الربط
 export default function MyTeacher() {
@@ -46,11 +48,26 @@ export default function MyTeacher() {
     await load();
     reload();
   };
-  const find = () =>
+  const lookup = async (c) => {
+    const r = await call('teacher_by_code', { p_code: c });
+    if (r.ok) setFound(r.name);
+    else setMsg(joinError(r.error));
+  };
+  const find = () => run(() => lookup(code));
+  // المسح لا يربط مباشرة: يظهر اسم المعلم للتأكيد
+  const scan = () =>
     run(async () => {
-      const r = await call('teacher_by_code', { p_code: code });
-      if (r.ok) setFound(r.name);
-      else setMsg(joinError(r.error));
+      let text;
+      try {
+        text = await scanQr();
+      } catch (e) {
+        return setMsg(e.message === 'installing' ? 'يجري تنزيل الماسح من Google. أعد المحاولة بعد دقيقة، أو اكتب الرمز.' : 'تعذّر فتح الماسح على هذا الهاتف. اكتب الرمز.');
+      }
+      if (!text) return;
+      const c = parseQr(text);
+      if (!c) return setMsg('هذا ليس رمز معلم من كلمة.');
+      setCode(c);
+      await lookup(c);
     });
   const join = () =>
     run(async () => {
@@ -76,7 +93,8 @@ export default function MyTeacher() {
         )}
         {form && !found && (
           <>
-            <input dir="ltr" maxLength={6} autoCapitalize="characters" placeholder="رمز المعلم" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().trim())} />
+            {canScan && <button type="button" className="btn p" id="scanqr" disabled={busy} onClick={scan}>📷 امسح رمز المعلم</button>}
+            <input dir="ltr" maxLength={6} autoCapitalize="characters" placeholder={canScan ? 'أو اكتب الرمز' : 'رمز المعلم'} value={code} onChange={(e) => setCode(e.target.value.toUpperCase().trim())} />
             <button type="button" className="btn p" disabled={busy || code.length < 6} onClick={find}>بحث</button>
           </>
         )}

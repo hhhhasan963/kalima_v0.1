@@ -1,7 +1,7 @@
 {
   "name": "kalima-react",
   "private": true,
-  "version": "0.0.75",
+  "version": "0.0.76",
   "type": "module",
   "scripts": {
     "dev": "node tools/build-bundled.mjs && vite",
@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@capacitor-community/text-to-speech": "^8.0.2",
+    "@capacitor-mlkit/barcode-scanning": "^8.2.2",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.2",
     "@capacitor/filesystem": "^8.1.6",
@@ -29,6 +30,7 @@
     "@capacitor/splash-screen": "^8.0.2",
     "@supabase/supabase-js": "^2.45.0",
     "capacitor-native-settings": "^8.2.0",
+    "qrcode-generator": "^2.0.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
