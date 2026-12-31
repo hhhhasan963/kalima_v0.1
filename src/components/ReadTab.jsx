@@ -1,3 +1,4 @@
+import DismissTip from './DismissTip.jsx';
 import { useState } from 'react';
 import { useLessons } from '../hooks/useLessons.jsx';
 import { useStore } from '../hooks/useStore.jsx';
@@ -50,7 +51,7 @@ export default function ReadTab({ L, selId, onWord, onBackground }) {
 
   return (
     <>
-      <p className="tip">اضغط على أي كلمة لترى معناها. الكلمات الملوّنة بالأصفر هي المحفوظة عندك.</p>
+      <DismissTip id="read">اضغط على أي كلمة لترى معناها. الكلمات الملوّنة بالأصفر هي المحفوظة عندك.</DismissTip>
       <p>
         <button
           className={'btn p' + (listening && !run.paused ? ' on' : '')}

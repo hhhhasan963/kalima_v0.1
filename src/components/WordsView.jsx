@@ -1,48 +1,29 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Hero, { HeroText } from './Hero.jsx';
 import { useLessons } from '../hooks/useLessons.jsx';
 import { useStore } from '../hooks/useStore.jsx';
 import { useFx } from '../hooks/useFx.jsx';
 import { useSpeech } from '../hooks/useSpeech.jsx';
 import { Ico } from './Icons.jsx';
+import DismissTip from './DismissTip.jsx';
 
-// الحذف بالضغط المطوّل على ✕ (0.7 ثانية) مع دائرة حمراء تمتلئ
+// حذف الكلمة بضغطتين على ✕: الأولى تطلب التأكيد (وتعود بعد 3 ثوانٍ) والثانية تحذف
 function FlipCard({ k }) {
   const { S, removeWord } = useStore();
   const { toast } = useFx();
   const sp = useSpeech();
   const { mean } = useLessons();
   const [on, setOn] = useState(false);
-  const [hold, setHold] = useState(false);
-  const timer = useRef(0);
-  const fired = useRef(false);
-  const st = useRef(0);
-
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const id = setTimeout(() => setArmed(false), 3000);
+    return () => clearTimeout(id);
+  }, [armed]);
 
   const flip = () => {
     setOn((o) => !o);
     sp.say(k);
-  };
-
-  const down = (e) => {
-    e.stopPropagation();
-    fired.current = false;
-    st.current = Date.now();
-    setHold(true);
-    timer.current = setTimeout(() => {
-      fired.current = true;
-      st.current = 0;
-      setHold(false);
-      removeWord(k);
-      toast('تم حذف الكلمة');
-    }, 700);
-  };
-  const end = () => {
-    clearTimeout(timer.current);
-    setHold(false);
-    if (!fired.current && st.current && Date.now() - st.current < 700) toast('اضغط مطوّلاً على ✕ لحذف الكلمة');
-    st.current = 0;
   };
 
   return (
@@ -57,17 +38,19 @@ function FlipCard({ k }) {
         <div className="b">{S.wm?.[k] || mean(k)}</div>
       </div>
       <button
-        className={'dl' + (hold ? ' hold' : '')}
+        type="button"
+        className={'dl' + (armed ? ' arm' : '')}
         data-k={k}
-        aria-label="حذف (اضغط مطوّلاً)"
-        onClick={(e) => e.stopPropagation()}
-        onContextMenu={(e) => e.preventDefault()}
-        onPointerDown={down}
-        onPointerUp={end}
-        onPointerLeave={end}
-        onPointerCancel={end}
+        aria-label={armed ? 'تأكيد حذف الكلمة' : 'حذف الكلمة'}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (!armed) return setArmed(true);
+          removeWord(k);
+          toast('تم حذف الكلمة');
+        }}
+        onKeyDown={(e) => e.stopPropagation()}
       >
-        <Ico n="x" />
+        {armed ? 'احذف؟' : <Ico n="x" />}
       </button>
     </div>
   );
@@ -82,12 +65,7 @@ const FILTERS = [
 export default function WordsView({ onReview, onStart }) {
   const { saved, dueList, clearWords } = useStore();
   const [filter, setFilter] = useState('all');
-  const [sure, setSure] = useState(false); // «مسح القائمة» يحتاج ضغطتين (تعود الأولى بعد 3 ثوانٍ)
-  useEffect(() => {
-    if (!sure) return;
-    const id = setTimeout(() => setSure(false), 3000);
-    return () => clearTimeout(id);
-  }, [sure]);
+  const [sure, setSure] = useState(false); // «مسح القائمة» يطلب تأكيداً مع زر إلغاء
   const d = dueList.length;
   const counts = { all: saved.length, due: d, known: saved.length - d };
   const shown = saved.filter((k) => filter === 'all' || (filter === 'due') === dueList.includes(k));
@@ -112,10 +90,10 @@ export default function WordsView({ onReview, onStart }) {
           <div className="card rvc">
             <div>
               <b>{d ? d + ' كلمة جاهزة للمراجعة' : 'راجعت كل كلماتك ✓'}</b>
-              <span className="mu">التكرار المتباعد: الكلمة التي تعرفها تتأخر، والتي تنساها ترجع قريباً.</span>
             </div>
             {d > 0 && <button className="cb" id="rvb" onClick={onReview}>ابدأ المراجعة</button>}
           </div>
+          <DismissTip id="srs">التكرار المتباعد: الكلمة التي تعرفها تتأخر، والتي تنساها ترجع قريباً.</DismissTip>
           <div className="wf-bar" role="tablist" aria-label="تصفية الكلمات">
             {FILTERS.map(([id, label]) => (
               <button key={id} role="tab" aria-selected={filter === id} className={'wf-btn' + (filter === id ? ' on' : '')} onClick={() => setFilter(id)}>
@@ -123,7 +101,7 @@ export default function WordsView({ onReview, onStart }) {
               </button>
             ))}
           </div>
-          <p className="tip">اضغط على البطاقة لتقلبها. اضغط مطوّلاً على ✕ لحذف الكلمة.</p>
+          <DismissTip id="flip">اضغط على البطاقة لتقلبها، وعلى ✕ مرتين لحذف الكلمة.</DismissTip>
           {shown.length ? (
             <div className="fc">
               {shown.map((k) => (
@@ -135,17 +113,14 @@ export default function WordsView({ onReview, onStart }) {
               <p>{filter === 'due' ? 'لا توجد كلمات للمراجعة الآن. أحسنت!' : 'لا توجد كلمات معروفة بعد. راجع كلماتك لتنتقل إلى هنا.'}</p>
             </div>
           )}
-          <button
-            className={'btn' + (sure ? ' del' : '')}
-            id="clr"
-            onClick={() => {
-              if (!sure) return setSure(true);
-              clearWords();
-              setSure(false);
-            }}
-          >
-            {sure ? 'اضغط مرة ثانية للتأكيد' : 'مسح القائمة كلها'}
-          </button>
+          {sure ? (
+            <div className="clr-row">
+              <button type="button" className="btn del" id="clr" onClick={() => { clearWords(); setSure(false); }}>تأكيد مسح كل الكلمات</button>
+              <button type="button" className="btn" id="clrx" onClick={() => setSure(false)}>إلغاء</button>
+            </div>
+          ) : (
+            <button type="button" className="btn" id="clr" onClick={() => setSure(true)}>مسح القائمة كلها</button>
+          )}
         </>
       )}
     </div>

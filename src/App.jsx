@@ -28,6 +28,9 @@ import ResetPasswordScreen from './components/ResetPasswordScreen.jsx';
 import LockPrompt from './components/LockPrompt.jsx';
 import SoonPrompt from './components/SoonPrompt.jsx';
 import { FxProvider, useFx } from './hooks/useFx.jsx';
+import { levelOf } from './lib/level.js';
+import { shouldCelebrate } from './lib/motion.js';
+import { deviceId } from './lib/storage.js';
 import { SpeechProvider, useSpeech } from './hooks/useSpeech.jsx';
 import { useRoute } from './hooks/useRoute.js';
 import { useStudyTime } from './hooks/useStudyTime.js';
@@ -83,7 +86,17 @@ function Shell() {
   const { leaveGuest, preview, user, guest } = useAuth();
   const [lockOpen, setLockOpen] = useState(false);
   const [soonOpen, setSoonOpen] = useState(false);
-  const { addXP, bigToast, toast } = useFx();
+  const { addXP, bigToast, burst, toast } = useFx();
+  // ارتقاء المستوى بنقاط كسبها هذا الجهاز: لافتة وقصاصات (لا احتفال عند دمج نقاط جهاز آخر)
+  const lvRef = useRef(null);
+  useEffect(() => {
+    const now = { lv: levelOf(S.xp).lv, mine: (S.xd || {})[deviceId()] || 0 };
+    if (shouldCelebrate(lvRef.current, now)) {
+      bigToast('مبروك! وصلتَ إلى المستوى ' + now.lv);
+      burst();
+    }
+    lvRef.current = now;
+  }, [S.xp, S.xd, bigToast, burst]);
   const sp = useSpeech();
   const guardRef = useRef({ open: false, back: () => {} });
   const toastRef = useRef(toast);
@@ -373,7 +386,7 @@ function Shell() {
   };
   const finishReview = (xp) => {
     setOverlay(null);
-    if (xp) bigToast(<><Ico n="spark" /> تمت إضافة <bdi>+{xp} XP</bdi> · مجموعك <bdi>{S.xp}</bdi></>);
+    if (xp) toast(<><Ico n="spark" /> تمت إضافة <bdi>+{xp} XP</bdi> · مجموعك <bdi>{S.xp}</bdi></>);
     go('words');
   };
 

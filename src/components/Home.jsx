@@ -15,19 +15,23 @@ import { ago } from '../lib/usersView.js';
 import { canEnterGrade } from '../lib/lessonsApi.js';
 import { gradeNumberOf, subjectLabel } from '../lib/lessonFile.js';
 import { ICON_PATHS, Ico } from './Icons.jsx';
+import Num from './Num.jsx';
 import logo from '../assets/logo.svg';
 import { isDone } from '../lib/score.js';
 
 const APP = 'كلمة';
 const BOOK_ICON = { sb: ICON_PATHS.lesson, wb: ICON_PATHS.words };
 
-export function Stats() {
+// view: الشاشة التي يظهر فيها (home أو me)، فلا تتحرّك الأرقام وهي مخفية
+export function Stats({ view = 'home' }) {
   const { S, saved } = useStore();
+  const { v } = useContext(UiContext);
+  const on = v === view;
   return (
     <div className="st3">
-      <div><b><Ico n="fire" /> {S.st}</b><small>أيام متتالية</small><small>هدف اليوم <bdi dir="ltr">{Math.min(todayPoints(S), goalOf(S))}/{goalOf(S)}</bdi></small></div>
-      <div><b><Ico n="star" /> {S.xp}</b><small>نقطة XP</small></div>
-      <div><b><Ico n="book" /> {saved.length}</b><small>كلمة محفوظة</small></div>
+      <div><b className={S.st > 0 ? 'lit' : undefined}><Ico n="fire" /> <Num value={S.st} active={on} /></b><small>أيام متتالية</small><small>هدف اليوم <bdi dir="ltr">{Math.min(todayPoints(S), goalOf(S))}/{goalOf(S)}</bdi></small></div>
+      <div><b><Ico n="star" /> <Num value={S.xp} active={on} /></b><small>نقطة XP</small></div>
+      <div><b><Ico n="book" /> <Num value={saved.length} active={on} /></b><small>كلمة محفوظة</small></div>
     </div>
   );
 }

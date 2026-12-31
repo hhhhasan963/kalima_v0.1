@@ -1,3 +1,4 @@
+import DismissTip from './DismissTip.jsx';
 import { useState } from 'react';
 import { useSpeech } from '../hooks/useSpeech.jsx';
 import { Ico } from './Icons.jsx';
@@ -26,7 +27,7 @@ export default function CompareTab({ L }) {
 
   return (
     <>
-      <p className="tip">كل جملة بالإنكليزية وتحتها ترجمتها. جرّب إخفاء إحدى اللغتين واضغط على الجملة لتكشفها.</p>
+      <DismissTip id="compare">كل جملة بالإنكليزية وتحتها ترجمتها. جرّب إخفاء إحدى اللغتين واضغط على الجملة لتكشفها.</DismissTip>
       <p>
         <button
           className={'btn p' + (sp.playing === 'listen2' ? ' on' : '')}

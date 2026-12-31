@@ -9,6 +9,7 @@ import { useQuizStats } from '../hooks/useQuizStats.js';
 import { KIND, SECTIONS, makeAttempt, makeTest, quizXp, retryTest, withDict } from '../lib/quizBank.js';
 import { FULL_MARK_MIN_Q } from '../lib/score.js';
 import { Ico } from './Icons.jsx';
+import Num from './Num.jsx';
 
 // شاشة التمرين الكاملة (سؤال ← تحقق ← متابعة). الأسئلة تأتي من بنك الدرس (lib/quizBank.js)
 // mix = اختبار «راجع أخطائي» عبر عدة دروس: { items, retry(wrong) }. كل سؤال يحمل lid (درسه) و lbl (اسمه)
@@ -239,8 +240,8 @@ export default function QuizOverlay({ L: L0, cfg, mix, backTick, onClose, onComp
             ) : (
               <>
                 <div className="mc">
-                  <div style={{ '--c': '#d89b00' }}><small>XP</small><b>+{xp}</b></div>
-                  <div style={{ '--c': '#1f8a5b' }}><small>الدقة</small><b>{pc}%</b></div>
+                  <div style={{ '--c': '#d89b00' }}><small>XP</small><b>+<Num value={xp} from={0} /></b></div>
+                  <div style={{ '--c': '#1f8a5b' }}><small>الدقة</small><b><Num value={pc} from={0} />%</b></div>
                   <div style={{ '--c': '#1f8a5b' }}><small>الوقت</small><b>{time}</b></div>
                 </div>
                 <p className="tip xpsum">

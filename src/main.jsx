@@ -9,6 +9,7 @@ import './editor.css';
 import './design.css';
 import './extras.css';
 import './privacy.css';
+import './motion.css';
 import UpdateGate from './components/UpdateGate.jsx';
 import { isNativeApp } from './lib/notify.js';
 import { initNative } from './lib/native.js';

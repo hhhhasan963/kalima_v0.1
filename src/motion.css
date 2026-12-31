@@ -1,0 +1,26 @@
+/* ===== حركات إضافية خفيفة =====
+   تحويل وشفافية فقط (لا تثقل الأجهزة الضعيفة)، وتتوقف كلها مع «تقليل الحركة» بالقاعدة العامة في styles.css.
+   ما كان موجوداً قبلها (ظهور الشاشات والبطاقات وخيارات التمرين والقصاصات) لم يُغيَّر. */
+
+/* أيقونة التبويب المختار ترتدّ عند التحديد */
+@keyframes navpop{0%{transform:scale(.8)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+#bn button[aria-selected=true]:not([data-v=lesson]) svg{animation:navpop .38s cubic-bezier(.3,1.4,.5,1)}
+
+/* شعلة الأيام المتتالية تهتزّ مرتين عند ظهور الشاشة */
+@keyframes flame{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-9deg) scale(1.15)}60%{transform:rotate(7deg) scale(1.1)}}
+.st3 b.lit svg{transform-origin:50% 90%;animation:flame 1.1s .5s 2}
+
+/* أشرطة التقدّم تمتلئ كلما فُتحت الشاشة (grow-bar معرَّفة في extras.css) */
+.vw .bar i{animation:grow-bar .8s cubic-bezier(.3,.9,.3,1) both}
+
+/* ضغط الصفوف والبطاقات التي هي أزرار */
+button.card,.pfn{transition:transform .12s}
+button.card:active,.pfn:active{transform:scale(.98)}
+
+/* أرقام شاشة النتيجة تظهر متتابعة */
+.mc>div{animation:in .4s both}
+.mc>div:nth-child(2){animation-delay:.1s}
+.mc>div:nth-child(3){animation-delay:.2s}
+
+/* محتوى البند المفتوح في صفحة الخصوصية */
+.prv-sec[open]>.prv-body{animation:in .25s both}

@@ -58,7 +58,7 @@ export default function ProfileView() {
           <small>{need - into} نقطة للمستوى التالي</small>
         </div>
       </div>
-      <Stats />
+      <Stats view="me" />
       <p className="sec">هذا الأسبوع</p>
       <WeekStreak />
       <MyTeacher />

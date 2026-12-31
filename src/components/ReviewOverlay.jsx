@@ -226,7 +226,15 @@ export default function ReviewOverlay({ backTick, onClose, onFinish, onEarn }) {
                 </div>
               </div>
             </div>
-            {flipped && <p className="sw-hint">اسحب البطاقة يميناً: لم أعرفها · يساراً: عرفتها</p>}
+            {flipped && (
+              <div className="sw-guide">
+                <b>👆 اسحب البطاقة بإصبعك</b>
+                <div>
+                  <span className="ok">← لليسار: عرفتها</span>
+                  <span className="no">لليمين: لم أعرفها →</span>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
