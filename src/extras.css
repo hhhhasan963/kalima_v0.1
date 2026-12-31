@@ -437,3 +437,8 @@ input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--ok)}
 .rps .nbx-chips{flex-wrap:wrap;overflow:visible}
 .fsz{display:inline-flex;gap:6px;vertical-align:middle}
 button.card .bdg{position:static;display:inline-block}
+
+/* ── قراءة النص أثناء التمرين ── */
+.read-box{display:flex;flex-direction:column;gap:10px;width:100%;max-width:640px;max-height:82dvh;overflow:hidden}
+.read-txt{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;text-align:left;font-size:var(--fs,19px);line-height:1.8}
+.read-txt p{margin:0 0 14px}

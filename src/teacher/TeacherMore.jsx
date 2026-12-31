@@ -48,12 +48,12 @@ export default function TeacherMore() {
         </div>
       </div>
 
-      <button type="button" className="card nbx-set" id="tasg" onClick={() => go('assignments')}>
+      <button type="button" className="card nbx-set" id="tasg" onClick={() => go('assignments', { deep: true })}>
         <span aria-hidden="true">📝</span>
         <b>الواجبات</b>
         <span className="go">فتح ›</span>
       </button>
-      <button type="button" className="card nbx-set" id="trep" onClick={() => go('reports')}>
+      <button type="button" className="card nbx-set" id="trep" onClick={() => go('reports', { deep: true })}>
         <span aria-hidden="true">🚩</span>
         <b>بلاغات المحتوى</b>
         {nRep > 0 && <i className="bdg">{nRep > 9 ? '9+' : nRep}</i>}

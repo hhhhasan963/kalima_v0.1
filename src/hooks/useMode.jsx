@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useAuth } from './useAuth.jsx';
-import { clearPreviewData } from '../lib/sandbox.js';
+import { clearPreviewData, PREVIEW_OWNER } from '../lib/sandbox.js';
 
 // وضع التطبيق للمعلم: 'teacher' (لوحة المعلم، الافتراضي بعد تسجيل الدخول) أو معاينة تطبيق الطالب: 'guest' (بدون تسجيل) · 'student' (مسجّل) · 'all' (طالب مسجّل يرى كل الدروس حتى المخفية والمقفلة).
 // يُحفظ على الجهاز فيبقى كما هو بعد إغلاق التطبيق. لغير المعلم لا أثر له.
@@ -44,6 +44,11 @@ export function ModeProvider({ children }) {
       preview, // null | 'guest' | 'student' | 'all'
       startPreview: (kind) => {
         clearPreviewData(); // كل معاينة تبدأ من الصفر
+        try {
+          // بمظهر المعلم نفسه، ويمكن تغييره داخل المعاينة
+          const theme = localStorage.getItem('kalima:theme');
+          if (theme === 'dark' || theme === 'light') localStorage.setItem('u1s:' + PREVIEW_OWNER, JSON.stringify({ theme }));
+        } catch {}
         setMode(kind);
       },
       exitPreview: () => {

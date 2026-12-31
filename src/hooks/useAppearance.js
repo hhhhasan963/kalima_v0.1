@@ -8,6 +8,7 @@ export function useAppearance(S) {
     const r = document.documentElement;
     if (S.theme === 'dark' || S.theme === 'light') r.setAttribute('data-theme', S.theme);
     else r.removeAttribute('data-theme');
+    r.setAttribute('data-boot', dark ? 'd' : 'l'); // خلفية html من index.html
     const m = document.querySelector('meta[name=theme-color]');
     if (m) m.content = dark ? '#0d2420' : '#1f4d45';
     // يقرؤه سكربت index.html عند الإقلاع القادم ليظهر #boot بالثيم الصحيح قبل تحميل JavaScript

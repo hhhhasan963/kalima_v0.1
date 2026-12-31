@@ -1,4 +1,5 @@
 import { useReportAccess } from './ReportSheet.jsx';
+import ReadPassage from './ReadPassage.jsx';
 import { openReport } from '../lib/reportSheet.js';
 import { useEffect, useMemo, useRef, useState, Fragment } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
@@ -13,7 +14,7 @@ import { Ico } from './Icons.jsx';
 // mix = اختبار «راجع أخطائي» عبر عدة دروس: { items, retry(wrong) }. كل سؤال يحمل lid (درسه) و lbl (اسمه)
 export default function QuizOverlay({ L: L0, cfg, mix, backTick, onClose, onComplete, onLesson, onNext, onHome }) {
   const { patch } = useStore();
-  const { dict } = useLessons();
+  const { dict, lessons } = useLessons();
   const L = useMemo(() => withDict(L0, dict), [L0, dict]); // القاموس العام مصدر مشتتات الكلمات المفتاحية
   const fx = useFx();
   const qs = useQuizStats(mix ? null : L.id);
@@ -36,6 +37,7 @@ export default function QuizOverlay({ L: L0, cfg, mix, backTick, onClose, onComp
   const [retry, setRetry] = useState(false);
   const [round, setRound] = useState(0);
   const canReport = useReportAccess();
+  const [reading, setReading] = useState(false);
 
   useEffect(() => {
     if (!n) onClose(); // درس بلا أسئلة تصلح للأقسام المختارة
@@ -45,7 +47,8 @@ export default function QuizOverlay({ L: L0, cfg, mix, backTick, onClose, onComp
   const firstTick = useRef(backTick);
   useEffect(() => {
     if (backTick === firstTick.current) return;
-    if (showMist) setShowMist(false); // الرجوع من صفحة الأخطاء ← الملخص
+    if (reading) setReading(false);
+    else if (showMist) setShowMist(false); // الرجوع من صفحة الأخطاء ← الملخص
     else if (phase === 'end') onLesson(); // النقاط أُضيفت عند انتهاء التمرين
     else setExit(true);
   }, [backTick]);
@@ -53,6 +56,7 @@ export default function QuizOverlay({ L: L0, cfg, mix, backTick, onClose, onComp
   if (!n) return null;
   const q = items[Math.min(i, n - 1)];
   const kind = KIND[q.kind];
+  const passage = mix ? lessons.find((l) => l.id === q.lid) : L; // نص درس هذا السؤال
   const showOa = phase === 'done' || hint.at === i;
 
   const check = () => {
@@ -264,6 +268,11 @@ export default function QuizOverlay({ L: L0, cfg, mix, backTick, onClose, onComp
             </div>
             <p className="tip">{kind[1]}</p>
             <div className="card qin"><p className="en" style={{ margin: 0 }}>{q.q}</p></div>
+            {passage?.SS?.length > 0 && (
+              <button type="button" className="qhint-btn" id="readtxt" onClick={() => setReading(true)}>
+                <Ico n="book" /> <span>اقرأ النص</span>
+              </button>
+            )}
             {phase === 'pick' && q.qa && (hint.at === i
               ? <p className="tip qtr"><b>الترجمة</b><br />{q.qa}</p>
               : (
@@ -300,6 +309,7 @@ export default function QuizOverlay({ L: L0, cfg, mix, backTick, onClose, onComp
         )}
       </div>
       {footer}
+      {reading && passage && <ReadPassage lesson={passage} onClose={() => setReading(false)} />}
     </div>
   );
 }
