@@ -21,6 +21,7 @@ import AssignmentsView from './AssignmentsView.jsx';
 import StudentView from './StudentView.jsx';
 import TeacherMore from './TeacherMore.jsx';
 import './teacher.css';
+import { usePullRefresh } from './usePullRefresh.js';
 
 const ITEMS = [
   ['home', 'الرئيسية'],
@@ -78,6 +79,13 @@ export default function TeacherApp() {
   seen.current.add(v);
   const visited = (k) => seen.current.has(k) || v === k;
 
+  // السحب للتحديث: يعيد تركيب الشاشة الحالية فتجلب بياناتها من جديد (لا في شاشات الكتابة)
+  const [tick, setTick] = useState(0);
+  const { pull, ready } = usePullRefresh(!editId && v !== 'upload' && v !== 'notify', () => {
+    seen.current = new Set([v]);
+    setTick((t) => t + 1);
+  });
+
   // حماية الخروج من المحرّر إن كان فيه تعديل غير محفوظ
   const leaveGuard = useRef(null);
   const canLeave = () => !leaveGuard.current || leaveGuard.current();
@@ -109,7 +117,8 @@ export default function TeacherApp() {
 
   return (
     <UiContext.Provider value={ui}>
-      <div id="app">
+      {pull > 10 && <div className="ptr">{ready ? 'أفلت للتحديث' : 'اسحب للتحديث ↓'}</div>}
+      <div id="app" key={tick}>
         <TeacherHome />
         {visited('teach') && <TeacherView />}
         {visited('users') && <UsersView onRemind={(p) => { setPreset(p); ui.go('notify'); }} />}

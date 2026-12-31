@@ -457,3 +457,14 @@ button.card .bdg{position:static;display:inline-block}
 .sw-guide .no{color:var(--bad)}
 
 .qrcard{display:block;width:100%;max-width:300px;margin:0 auto;border-radius:16px}
+
+/* ── السحب للتحديث (المعلم) ── */
+.ptr{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:500;padding:6px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ok);font-weight:700;font-size:14px;pointer-events:none;white-space:nowrap}
+
+/* ── ماسح رمز المعلم ── */
+.rps.scan{flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#000;color:#fff;text-align:center}
+.scan-view{position:relative;width:min(88vw,420px);aspect-ratio:1;border-radius:20px;overflow:hidden;background:#111}
+.scan-view video{width:100%;height:100%;object-fit:cover}
+.scan-view i{position:absolute;inset:14%;border:4px solid #f2c94c;border-radius:16px}
+.filebtn{position:relative;text-align:center}
+.filebtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}

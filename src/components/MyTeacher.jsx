@@ -4,7 +4,8 @@ import { useStore } from '../hooks/useStore.jsx';
 import { useLessons } from '../hooks/useLessons.jsx';
 import { UiContext } from './Hero.jsx';
 import { call, joinError } from '../lib/teacherApi.js';
-import { canScan, scanQr } from '../lib/scanQr.js';
+import { canScan, decodeFile } from '../lib/scanQr.js';
+import ScanOverlay from './ScanOverlay.jsx';
 import { parseQr } from '../lib/teacherQr.js';
 
 // «معلمي» في «ملفي»: الربط برمز المعلم، مع تأكيد اسمه قبل الربط
@@ -20,6 +21,8 @@ export default function MyTeacher() {
   const [found, setFound] = useState(null); // اسم المعلم بانتظار التأكيد
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  useEffect(() => setScanning(false), [v]);
   const active = !!user && !guest && !preview;
 
   const load = () => call('my_teacher').then(setMine).catch(() => {});
@@ -54,21 +57,26 @@ export default function MyTeacher() {
     else setMsg(joinError(r.error));
   };
   const find = () => run(() => lookup(code));
-  // المسح لا يربط مباشرة: يظهر اسم المعلم للتأكيد
-  const scan = () =>
+  // المسح لا يربط مباشرة: يظهر اسم المعلم للتأكيد. يعيد true إن كان رمز معلم
+  const scanned = (text) => {
+    const c = parseQr(text);
+    if (!c) return false;
+    setScanning(false);
+    setCode(c);
+    run(() => lookup(c));
+    return true;
+  };
+  const pick = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
     run(async () => {
-      let text;
-      try {
-        text = await scanQr();
-      } catch (e) {
-        return setMsg(e.message === 'installing' ? 'يجري تنزيل الماسح من Google. أعد المحاولة بعد دقيقة، أو اكتب الرمز.' : 'تعذّر فتح الماسح على هذا الهاتف. اكتب الرمز.');
-      }
-      if (!text) return;
-      const c = parseQr(text);
-      if (!c) return setMsg('هذا ليس رمز معلم من كلمة.');
+      const c = parseQr(await decodeFile(file).catch(() => null));
+      if (!c) return setMsg('لم أجد رمز معلم في هذه الصورة.');
       setCode(c);
       await lookup(c);
     });
+  };
   const join = () =>
     run(async () => {
       if (!S.name) patch({ name: name.trim() });
@@ -80,6 +88,7 @@ export default function MyTeacher() {
 
   return (
     <>
+      {scanning && <ScanOverlay onText={scanned} onClose={() => setScanning(false)} />}
       <p className="sec">معلمي</p>
       <div className="card dacc" id="myteacher">
         <b>{mine ? mine.name : '…'}</b>
@@ -93,8 +102,12 @@ export default function MyTeacher() {
         )}
         {form && !found && (
           <>
-            {canScan && <button type="button" className="btn p" id="scanqr" disabled={busy} onClick={scan}>📷 امسح رمز المعلم</button>}
-            <input dir="ltr" maxLength={6} autoCapitalize="characters" placeholder={canScan ? 'أو اكتب الرمز' : 'رمز المعلم'} value={code} onChange={(e) => setCode(e.target.value.toUpperCase().trim())} />
+            {canScan && <button type="button" className="btn p" id="scanqr" disabled={busy} onClick={() => { setMsg(''); setScanning(true); }}>📷 امسح رمز المعلم</button>}
+            <label className="btn filebtn">
+              🖼️ اختر صورة الرمز
+              <input type="file" accept="image/*" id="qrfile" onChange={pick} />
+            </label>
+            <input dir="ltr" maxLength={6} autoCapitalize="characters" placeholder="أو اكتب الرمز" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().trim())} />
             <button type="button" className="btn p" disabled={busy || code.length < 6} onClick={find}>بحث</button>
           </>
         )}

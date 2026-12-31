@@ -1,3 +1,4 @@
+import { runBackClose } from './lib/backClose.js';
 import { missingMeanings } from './lib/wordMeanings.js';
 import { buildMistakes } from './lib/mistakes.js';
 import { startAssignments, stopAssignments } from './lib/assignments.js';
@@ -431,6 +432,7 @@ function Shell() {
       closeReport();
       return true;
     }
+    if (runBackClose()) return true;
     const g = guardRef.current;
     if (g && g.open) {
       g.back();
