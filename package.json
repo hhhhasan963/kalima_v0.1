@@ -1,7 +1,7 @@
 {
   "name": "kalima-react",
   "private": true,
-  "version": "0.0.76",
+  "version": "0.0.78",
   "type": "module",
   "scripts": {
     "dev": "node tools/build-bundled.mjs && vite",
@@ -19,7 +19,6 @@
   },
   "dependencies": {
     "@capacitor-community/text-to-speech": "^8.0.2",
-    "@capacitor-mlkit/barcode-scanning": "^8.2.2",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.2",
     "@capacitor/filesystem": "^8.1.6",

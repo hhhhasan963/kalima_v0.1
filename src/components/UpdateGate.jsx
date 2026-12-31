@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { APP_VERSION } from '../version.js';
+import { supabase } from '../lib/supabase.js';
 import { checkUpdate, isSnoozed, setUpdateBlocked, snooze } from '../lib/update.js';
 
 const FIRST_DELAY = 2500; // بعد انتهاء شاشة البداية
@@ -44,11 +45,19 @@ export default function UpdateGate({ enabled = true }) {
     };
     window.addEventListener('kalima:blocked-version', onBlocked);
     const t = setTimeout(run, FIRST_DELAY);
+    // الإجباري يختلف بين المعلم والطالب، فنعيد الفحص عند تبدّل الحساب
+    let who;
+    const auth = supabase?.auth.onAuthStateChange((_e, session) => {
+      const id = session?.user?.id || '';
+      if (who !== undefined && id !== who) setTimeout(run, 0); // خارج معالج الجلسة حتى لا يتعلّق
+      who = id;
+    });
     const onVis = () => document.visibilityState === 'visible' && Date.now() - last.current >= MIN_GAP && run();
     document.addEventListener('visibilitychange', onVis);
     return () => {
       alive = false;
       clearTimeout(t);
+      auth?.data.subscription.unsubscribe();
       document.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('kalima:blocked-version', onBlocked);
     };
