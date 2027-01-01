@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from 'react';
 import Hero, { HeroText, UiContext } from '../components/Hero.jsx';
-import { KIND_LABEL, listReports, reportsError, setReportStatus } from '../lib/reportsApi.js';
+import { KIND_LABEL, deleteReport, listReports, reportsError, setReportStatus } from '../lib/reportsApi.js';
 import { sendPush } from '../lib/notify.js';
 import { ago } from '../lib/usersView.js';
 
@@ -86,6 +86,7 @@ export default function ReportsView() {
             <div className="nbx-btns">
               <button type="button" className="btn" onClick={() => go('edit/' + r.lessonId, { deep: true })}>فتح الدرس للتعديل</button>
               <button type="button" className="btn p" onClick={() => mark(r)}>{status === 'open' ? '✓ تمت المعالجة' : 'إعادة فتح'}</button>
+              <button type="button" className="btn" onClick={() => act('d' + r.id, () => deleteReport(r.id), 'حُذف البلاغ.')}>{label('d' + r.id, 'حذف')}</button>
               {r.userId && !r.blocked && (
                 <button type="button" className="btn" onClick={() => act('w' + r.id, () => warn(r), 'أُرسل التنبيه.')}>{label('w' + r.id, 'إرسال تنبيه')}</button>
               )}

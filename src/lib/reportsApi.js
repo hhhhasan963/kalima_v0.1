@@ -19,3 +19,4 @@ export function reportsError(e) {
     return 'دوال البلاغات غير موجودة في القاعدة. شغّل supabase/content-reports.sql.';
   return 'تعذّر تحميل البلاغات. تأكد من الاتصال وأنك معلّم.';
 }
+export const deleteReport = (id) => call('teacher_delete_report', { p_id: id });

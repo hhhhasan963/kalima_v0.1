@@ -12,7 +12,9 @@ test('versionCode: القيم الحدّية', () => {
   assert.equal(versionCode('V0.49'), 49);
   assert.equal(versionCode('V0.99'), 99);
   assert.equal(versionCode('V1.00'), 1000);
-  assert.equal(versionCode('V1.01'), 1001);
+  assert.equal(versionCode('V1.001'), 1001);
+  assert.equal(versionCode('V1.01'), 1010);
+  assert.equal(versionCode('V1.02'), 1020);
   assert.equal(versionCode('abc'), 0);
   assert.equal(versionCode('V0.100'), 0);
 });
@@ -77,3 +79,25 @@ test('guardFetch: رد blocked_version يُبلَّغ عنه، وغيره لا',
   assert.equal(n, 1);
 });
 
+
+test('الترقيم: تطوير ثم إصدار، ودرس منجز ورقم الواتساب', async () => {
+  const { nextVersion } = await import('../tools/bump-version.mjs');
+  assert.equal(nextVersion('V1.00', false), 'V1.001');
+  assert.equal(nextVersion('V1.002', true), 'V1.01');
+  assert.equal(nextVersion('V1.01', false), 'V1.011');
+  assert.equal(nextVersion('V1.012', true), 'V1.02');
+  assert.throws(() => nextVersion('V1.009', false));
+  const { lessonFinished, cleanPhone } = await import('../src/lib/profile.js');
+  assert.equal(lessonFinished(10, 15), true);
+  assert.equal(lessonFinished(9, 15), false);
+  assert.equal(lessonFinished(14, 14), false);
+  assert.equal(cleanPhone('+963 944-123 456'), '+963944123456');
+  assert.equal(cleanPhone(''), '');
+  assert.equal(cleanPhone('abc'), null);
+});
+
+test('الترقيم قبل الإطلاق: 0.x ثم V1.00', async () => {
+  const { nextVersion } = await import('../tools/bump-version.mjs');
+  assert.equal(nextVersion('V0.80', false), 'V0.81');
+  assert.equal(nextVersion('V0.85', true), 'V1.00');
+});

@@ -312,8 +312,9 @@ function Shell() {
   };
 
   // الإجابة الصحيحة (ولو على سؤال قديم) تُحسب 10 للهدف اليومي
-  const completeQuiz = (xp, correct) => {
+  const completeQuiz = (xp, correct, finished) => {
     if (xp) addXP(xp);
+    if (finished) patch((s) => ({ ld: { ...(s.ld || {}), [finished]: 1 } }));
     patch((s) => addDaily(s, correct * 10));
   };
   const leaveQuiz = (target) => {

@@ -1,7 +1,7 @@
 {
   "name": "kalima-react",
   "private": true,
-  "version": "0.0.79",
+  "version": "0.0.80",
   "type": "module",
   "scripts": {
     "dev": "node tools/build-bundled.mjs && vite",
@@ -10,6 +10,7 @@
     "validate:lessons": "node tools/import-lessons.mjs --dry-run",
     "import:lessons": "node tools/import-lessons.mjs",
     "bump": "node tools/bump-version.mjs",
+    "release": "node tools/bump-version.mjs --release",
     "privacy:html": "node tools/build-privacy-html.mjs",
     "build:bundled": "node tools/build-bundled.mjs",
     "cap:sync": "npm run build && cap sync",

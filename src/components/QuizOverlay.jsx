@@ -1,5 +1,6 @@
 import { useReportAccess } from './ReportSheet.jsx';
 import ReadPassage from './ReadPassage.jsx';
+import { lessonFinished } from '../lib/profile.js';
 import { openReport } from '../lib/reportSheet.js';
 import { useEffect, useMemo, useRef, useState, Fragment } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
@@ -101,7 +102,7 @@ export default function QuizOverlay({ L: L0, cfg, mix, backTick, onClose, onComp
   const next = () => {
     if (i + 1 >= n) {
       setPhase('end');
-      onComplete(xp, sc); // النقاط والهدف اليومي يُسجَّلان فوراً فلا يضيعان بالخروج
+      onComplete(xp, sc, !retry && !mix && lessonFinished(sc, n) ? L.id : null); // النقاط والهدف اليومي يُسجَّلان فوراً فلا يضيعان بالخروج
       const secs = (Date.now() - t0) / 1000;
       if (mix) {
         // المحاولة تُسجَّل لكل درس على حدة (record_quiz يقبل درساً واحداً)، وبعلامة «إعادة» فلا تدخل في محاولات الدرس ومتوسطه

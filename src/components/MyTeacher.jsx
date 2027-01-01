@@ -24,12 +24,19 @@ export default function MyTeacher() {
   const [scanning, setScanning] = useState(false);
   useEffect(() => setScanning(false), [v]);
   const active = !!user && !guest && !preview;
+  const [sure, setSure] = useState(false);
 
   const load = () => call('my_teacher').then(setMine).catch(() => {});
   useEffect(() => {
     if (active && v === 'me') load();
   }, [active, v]);
-  if (!active) return null;
+  // الزائر يتبع «كلمة» ولا يرتبط بمعلم
+  if (!active)
+    return (
+      <div className="st-row">
+        <span className="st-main"><small>المعلم</small><b>كلمة</b></span>
+      </div>
+    );
 
   const run = async (fn) => {
     setBusy(true);
@@ -89,17 +96,29 @@ export default function MyTeacher() {
   return (
     <>
       {scanning && <ScanOverlay onText={scanned} onClose={() => setScanning(false)} />}
-      <p className="sec">معلمي</p>
-      <div className="card dacc" id="myteacher">
-        <b>{mine ? mine.name : '…'}</b>
-        {!form && (
-          <>
-            <button type="button" className="btn" onClick={() => setForm(true)}>{mine?.chosen ? 'تغيير المعلم' : 'إدخال رمز المعلم'}</button>
-            {mine?.chosen && (
-              <button type="button" className="nm-edit" disabled={busy} onClick={() => run(async () => { await call('leave_teacher'); await changed(); })}>ترك هذا المعلم</button>
-            )}
-          </>
-        )}
+      <div className="mt-box" id="myteacher">
+        <div className="st-row">
+          <span className="st-main">
+            <small>المعلم</small>
+            <b>{!mine ? '…' : mine.chosen ? mine.name : 'كلمة'}</b>
+          </span>
+          {!form && mine && (
+            <span className="mt-a">
+              <button type="button" className="nm-edit" id="tadd" onClick={() => setForm(true)}>{mine.chosen ? 'تغيير' : 'إضافة معلم'}</button>
+              {mine.chosen && (
+                <button
+                  type="button"
+                  className="nm-edit"
+                  id="tdel"
+                  disabled={busy}
+                  onClick={() => (sure ? run(async () => { await call('leave_teacher'); setSure(false); await changed(); }) : setSure(true))}
+                >
+                  {sure ? 'تأكيد الحذف' : 'حذف'}
+                </button>
+              )}
+            </span>
+          )}
+        </div>
         {form && !found && (
           <>
             {canScan && <button type="button" className="btn p" id="scanqr" disabled={busy} onClick={() => { setMsg(''); setScanning(true); }}>📷 امسح رمز المعلم</button>}

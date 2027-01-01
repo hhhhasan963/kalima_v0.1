@@ -82,7 +82,7 @@ export function adoptGuest(account, gS, gW, stamp = Date.now().toString(36)) {
   return mergeProgress(guest, account);
 }
 
-export const PREFS = ['name', 'theme', 'fs', 'rate', 'pt', 'mute', 'slow', 'nb', 'ob', 'hap', 'g'];
+export const PREFS = ['name', 'theme', 'fs', 'rate', 'pt', 'mute', 'slow', 'nb', 'ob', 'hap', 'g', 'fn', 'ln', 'wa'];
 
 // دمج تقدّم محلي (فيه تغييرات لم تُرفع) مع تقدّم الخادم، بدون خسارة أي إنجاز:
 // النقاط: عدّاد لكل جهاز (انظر mergeXp) — النتائج: الأكبر — الكلمات: اتحاد — الإعدادات: الخادم ثم المحلي
@@ -109,6 +109,8 @@ export function mergeProgress(local, remote) {
   const X = mergeXp(a, b);
   const vd = [...new Set([...(a.vd || []), ...(b.vd || [])])].sort().slice(-60);
   if (vd.length) out.vd = vd;
+  const ld = { ...(b.ld || {}), ...(a.ld || {}) };
+  if (Object.keys(ld).length) out.ld = ld;
   out.xp = X.xp;
   out.xb = X.xb;
   out.xd = X.xd;

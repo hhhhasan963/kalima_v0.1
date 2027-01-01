@@ -23,7 +23,7 @@ export default function AccountSection() {
       <p className="sec">الحساب</p>
       <div className="card acct">
         <div>
-          <b dir="auto">{user.email}</b>
+          <b>المزامنة</b>
           <small>{SYNC_TEXT[offline ? 'offline' : sync]}</small>
         </div>
         <button

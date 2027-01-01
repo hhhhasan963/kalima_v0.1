@@ -4,7 +4,7 @@ import { sendPush } from '../lib/notify.js';
 import { listUsers } from '../lib/usersApi.js';
 import { userName, ago } from '../lib/usersView.js';
 import {
-  assignmentDetail, assignmentsError, cancelAssignment, createAssignment, listAssignments, listLessonsForAssign,
+  assignmentDetail, assignmentsError, cancelAssignment, createAssignment, deleteAssignment, listAssignments, listLessonsForAssign,
 } from '../lib/assignmentsApi.js';
 import { STATUS_LABEL, announcement, defaultDue, dueInfo, reminder, unfinishedIds, validateAssignment } from '../lib/assignmentsView.js';
 
@@ -190,6 +190,14 @@ export default function AssignmentsView() {
               <small className="nbx-h">أنجز {a.done} من {a.targeted}{a.late ? ` (منهم ${a.late} متأخراً)` : ''} · أُنشئ {ago(a.createdAt)}</small>
               <div className="nbx-btns">
                 <button type="button" className="btn" onClick={() => toggle(a)}>{open === a.id ? 'إخفاء التفاصيل' : 'التفاصيل'}</button>
+                <button
+                  type="button"
+                  className={'btn asv-del' + (sure === 'del:' + a.id ? ' del' : '')}
+                  disabled={busy}
+                  onClick={() => confirm('del:' + a.id, async () => { await deleteAssignment(a.id); setOpen(''); setMsg('حُذف الواجب.'); await load(); })}
+                >
+                  {sure === 'del:' + a.id ? 'تأكيد الحذف' : 'حذف'}
+                </button>
               </div>
               {open === a.id && (
                 <div className="asv-det">

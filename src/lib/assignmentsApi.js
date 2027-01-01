@@ -20,3 +20,4 @@ export function assignmentsError(e) {
   if (/الدرس|الموعد|الملاحظة|قائمة الطلاب|غير موجود/.test(msg)) return msg;
   return 'تعذّر تنفيذ الطلب. تأكد من الاتصال وأنك معلّم.';
 }
+export const deleteAssignment = (id) => call('teacher_delete_assignment', { p_id: id });

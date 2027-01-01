@@ -1,8 +1,12 @@
 import { APP_VERSION } from '../version.js';
 
-// V<major>.<minor> ← major*1000 + minor (V0.49 ← 49، V0.99 ← 99، V1.00 ← 1000). نفس حساب android/app/build.gradle.
-// لا تغيّر هذه الصيغة بعد إصدار علني: الخادم يقارن هذه الأعداد. الصيغة غير الصالحة ← 0
+// V1.00 للإطلاق، وV1.001 … V1.009 للتطوير، ثم V1.01 للطلاب.
+// من 1.x: ما بعد النقطة كسر من ثلاث خانات (01 = 010). إصدارات 0.x كما كانت (V0.79 ← 79).
+// نفس الحساب في android/app/build.gradle وفي القاعدة (teacher_save_app_version)
 export function versionCode(v = APP_VERSION) {
-  const m = /^V(\d+)\.(\d{1,2})$/.exec(String(v).trim());
-  return m ? +m[1] * 1000 + +m[2] : 0;
+  const m = /^V(\d+)\.(\d{1,3})$/.exec(String(v).trim());
+  if (!m) return 0;
+  const major = +m[1];
+  if (major === 0) return m[2].length > 2 ? 0 : +m[2];
+  return m[2].length < 2 ? 0 : major * 1000 + +m[2].padEnd(3, '0');
 }

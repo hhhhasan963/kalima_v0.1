@@ -9,7 +9,10 @@ if (kalimaVerFile.exists()) {
     def kalimaMatch = (kalimaVerFile.text =~ /V(\d+)\.(\d+)/)
     if (kalimaMatch.find()) {
         kalimaVersionName = kalimaMatch.group(0)
-        kalimaVersionCode = kalimaMatch.group(1).toInteger() * 1000 + kalimaMatch.group(2).toInteger()
+        // 1.x: ما بعد النقطة كسر من ثلاث خانات (01 = 010). انظر src/lib/versionCode.js
+        def major = kalimaMatch.group(1).toInteger()
+        def minor = kalimaMatch.group(2)
+        kalimaVersionCode = major == 0 ? minor.toInteger() : major * 1000 + minor.padRight(3, '0').toInteger()
     }
 }
 

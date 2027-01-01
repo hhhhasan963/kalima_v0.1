@@ -468,3 +468,21 @@ button.card .bdg{position:static;display:inline-block}
 .scan-view i{position:absolute;inset:14%;border:4px solid #f2c94c;border-radius:16px}
 .filebtn{position:relative;text-align:center}
 .filebtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+
+/* ── «ملفي» الجديدة ونوافذ التعديل ── */
+.pcard{display:flex;flex-direction:column;gap:8px}
+.pc-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.st4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.st4 .card{margin:0;text-align:center;display:flex;flex-direction:column;gap:4px}
+.st4 b{font-size:22px}
+.st4 small{color:var(--mut)}
+.mdl{display:flex;flex-direction:column;gap:10px;width:100%;max-width:440px;max-height:85dvh;overflow-y:auto}
+.mdl input{font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.goal-o{display:flex;flex-direction:column;gap:2px;text-align:start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;cursor:pointer}
+.goal-o.on{border-color:var(--ok);border-width:2px}
+.goal-o small{color:var(--mut)}
+.mt-box{display:flex;flex-direction:column;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.mt-box>.st-row{border:0;padding-bottom:0}
+.mt-box input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.mt-a{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.st-row .st-main b{overflow-wrap:anywhere}
