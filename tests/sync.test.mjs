@@ -100,3 +100,12 @@ test('جهاز قديم (يكتب xp فقط) بجانب جهاز محدَّث: �
   const B = withXp({ xp: 500 }, 550, 'B');
   assert.equal(mergeProgress(wrap(oldClient), wrap(B)).S.xp, 660);
 });
+
+test('رقم الهاتف لا يشارك اسم «wa» (أوقات حفظ الكلمات)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const card = readFileSync(new URL('../src/components/InfoCard.jsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(card, /S\.wa\b|wa:/);
+  const m = mergeProgress({ S: { wa: { son: 5 }, phone: '+963944123456', pa: 2 }, saved: ['son'] }, { S: { wa: { book: 3 } }, saved: ['book'] });
+  assert.deepEqual(m.S.wa, { son: 5, book: 3 });
+  assert.equal(m.S.phone, '+963944123456');
+});

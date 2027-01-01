@@ -38,13 +38,13 @@ function NameModal({ onClose }) {
 
 function PhoneModal({ onClose }) {
   const { S, patch } = useStore();
-  const [v, setV] = useState(S.wa || '');
+  const [v, setV] = useState(S.phone || '');
   const clean = cleanPhone(v);
   return (
     <Modal title="رقم الواتساب" onClose={onClose}>
       <input type="tel" inputMode="tel" dir="ltr" maxLength={20} placeholder="+963 9xx xxx xxx" aria-label="رقم الواتساب" value={v} onChange={(e) => setV(e.target.value)} />
       <small>اختياري. يُكتب مع رمز البلد، واتركه فارغاً لحذفه.</small>
-      <button type="button" className="btn p" id="wasave" disabled={clean === null} onClick={() => { patch({ wa: clean }); onClose(); }}>حفظ</button>
+      <button type="button" className="btn p" id="wasave" disabled={clean === null} onClick={() => { patch({ phone: clean }); onClose(); }}>حفظ</button>
     </Modal>
   );
 }
@@ -72,8 +72,8 @@ export default function InfoCard() {
         </Row>
         <Row label="البريد" value={isGuest || preview ? 'زائر' : user.email} />
         {!isGuest && (
-          <Row label="رقم الواتساب" value={S.wa ? <bdi dir="ltr">{S.wa}</bdi> : 'لم يُضف'}>
-            {btn('waedit', S.wa ? 'تعديل' : 'إضافة', () => setEdit('wa'))}
+          <Row label="رقم الواتساب" value={S.phone ? <bdi dir="ltr">{S.phone}</bdi> : 'لم يُضف'}>
+            {btn('waedit', S.phone ? 'تعديل' : 'إضافة', () => setEdit('wa'))}
           </Row>
         )}
       </div>
