@@ -1,3 +1,4 @@
+import { restoreTips } from './DismissTip.jsx';
 import { useInbox } from '../lib/inbox.js';
 import { Choice, Switch } from './Controls.jsx';
 import { useContext, useEffect, useState } from 'react';
@@ -82,6 +83,10 @@ export default function SettingsView() {
 
       <p className="sec">حول التطبيق</p>
       <div className="card st-group">
+        <button type="button" className="st-row" id="tips" onClick={() => { restoreTips(); fx.toast('ظهرت التلميحات من جديد'); }}>
+          <span className="st-main"><b>إظهار التلميحات المخفية</b></span>
+          <span className="go">إظهار ›</span>
+        </button>
         <button type="button" className="st-row" id="pfp" onClick={() => go('privacy', { deep: true })}>
           <span className="st-main"><b>سياسة الخصوصية</b></span>
           <span className="go">عرض ›</span>

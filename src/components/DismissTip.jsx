@@ -1,15 +1,21 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 // تلميح يُغلق بزر ✕ ولا يعود على هذا الجهاز
 export default function DismissTip({ id, children }) {
   const key = 'kalima:tip:' + id;
-  const [shown, setShown] = useState(() => {
+  const read = () => {
     try {
       return !localStorage.getItem(key);
     } catch {
       return true;
     }
-  });
+  };
+  const [shown, setShown] = useState(read);
+  useEffect(() => {
+    const again = () => setShown(read());
+    window.addEventListener('kalima:tips', again); // «إظهار التلميحات» من الإعدادات
+    return () => window.removeEventListener('kalima:tips', again);
+  }, []);
   if (!shown) return null;
   return (
     <div className="tip dtip">
@@ -28,4 +34,13 @@ export default function DismissTip({ id, children }) {
       </button>
     </div>
   );
+}
+
+export function restoreTips() {
+  try {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith('kalima:tip:'))
+      .forEach((k) => localStorage.removeItem(k));
+  } catch {}
+  window.dispatchEvent(new Event('kalima:tips'));
 }

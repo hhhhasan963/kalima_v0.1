@@ -35,3 +35,12 @@ test('رمز QR: يُقرأ رمز كلمة فقط', async () => {
   assert.equal(parseQr('https://example.com'), null);
   assert.equal(parseQr('KALIMA:123'), null);
 });
+
+test('حدود المعلمين: رسالة النقل إلى المعلم الأساسي بعد تغيّر الصف فقط', async () => {
+  const { movedNote } = await import('../src/lib/movedNote.js');
+  const last = { name: 'أ. سمر', grade: 'g9' };
+  assert.match(movedNote(last, { chosen: false }, 'g8'), /أ. سمر/);
+  assert.equal(movedNote(last, { chosen: false }, 'g9'), '');
+  assert.equal(movedNote(last, { chosen: true }, 'g8'), '');
+  assert.equal(movedNote(null, { chosen: false }, 'g8'), '');
+});

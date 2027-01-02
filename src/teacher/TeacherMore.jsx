@@ -1,10 +1,10 @@
 import CodeCard from './CodeCard.jsx';
+import TeacherInfo from './TeacherInfo.jsx';
 import { useContext, useEffect, useState } from 'react';
 import { reportCount } from '../lib/reportsApi.js';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useStore } from '../hooks/useStore.jsx';
 import Hero, { HeroText, UiContext } from '../components/Hero.jsx';
-import { Ico } from '../components/Icons.jsx';
 import { APP_VERSION } from '../version.js';
 import PreviewCard from './PreviewCard.jsx';
 
@@ -24,14 +24,10 @@ export default function TeacherMore() {
   return (
     <div id="tmv" className="vw">
       <Hero title="المزيد" sig="tmore">
-        <HeroText badge="وضع المعلم" title="الملف الشخصي" sub="الحساب والإعدادات" />
+        <HeroText badge="وضع المعلم" title="المزيد" sub="معلوماتك والإعدادات" />
       </Hero>
 
-      <div className="card pf">
-        <div className="av"><Ico n="user" /></div>
-        <input id="nm" maxLength={20} placeholder="اكتب اسمك" value={S.name || ''} onChange={(e) => patch({ name: e.target.value })} />
-        {user && <small dir="ltr" className="thm-n">{user.email}</small>}
-      </div>
+      <TeacherInfo />
 
       <CodeCard />
       <PreviewCard />

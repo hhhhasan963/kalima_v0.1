@@ -1,4 +1,6 @@
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { useFx } from '../hooks/useFx.jsx';
+import { movedNote } from '../lib/movedNote.js';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useStore } from '../hooks/useStore.jsx';
 import { useLessons } from '../hooks/useLessons.jsx';
@@ -14,6 +16,7 @@ export default function MyTeacher() {
   const { S, patch, flush } = useStore();
   const { reload } = useLessons();
   const { v } = useContext(UiContext);
+  const { toast } = useFx();
   const [mine, setMine] = useState(null);
   const [form, setForm] = useState(false);
   const [code, setCode] = useState('');
@@ -26,7 +29,36 @@ export default function MyTeacher() {
   const active = !!user && !guest && !preview;
   const [sure, setSure] = useState(false);
 
-  const load = () => call('my_teacher').then(setMine).catch(() => {});
+  // نتذكر آخر معلم اختاره الطالب وصفه، فإن أعاده الخادم إلى «كلمة» بعد تغيّر الصف نوضّح السبب
+  const memo = 'kalima:teacher:last:' + user?.id;
+  const [moved, setMoved] = useState('');
+  const load = () =>
+    call('my_teacher')
+      .then((t) => {
+        setMine(t);
+        let last = null;
+        try {
+          last = JSON.parse(localStorage.getItem(memo));
+        } catch {}
+        const note = movedNote(last, t, S.grade);
+        if (note) {
+          setMoved(note);
+          toast(note, 5000);
+        }
+        try {
+          if (t?.chosen) localStorage.setItem(memo, JSON.stringify({ name: t.name, grade: S.grade }));
+          else localStorage.removeItem(memo);
+        } catch {}
+      })
+      .catch(() => {});
+  const loadRef = useRef(load);
+  loadRef.current = load;
+  useEffect(() => {
+    // بعد أن يثبّت الخادم الصف الجديد
+    const again = () => loadRef.current();
+    window.addEventListener('kalima:grade-synced', again);
+    return () => window.removeEventListener('kalima:grade-synced', again);
+  }, []);
   useEffect(() => {
     if (active && v === 'me') load();
   }, [active, v]);
@@ -61,7 +93,7 @@ export default function MyTeacher() {
   const lookup = async (c) => {
     const r = await call('teacher_by_code', { p_code: c });
     if (r.ok) setFound(r.name);
-    else setMsg(joinError(r.error));
+    else setMsg(joinError(r));
   };
   const find = () => run(() => lookup(code));
   // المسح لا يربط مباشرة: يظهر اسم المعلم للتأكيد. يعيد true إن كان رمز معلم
@@ -90,7 +122,7 @@ export default function MyTeacher() {
       await flush(); // ليرى المعلم الاسم
       const r = await call('join_teacher', { p_code: code });
       if (r.ok) await changed();
-      else setMsg(joinError(r.error));
+      else setMsg(joinError(r));
     });
 
   return (
@@ -111,7 +143,7 @@ export default function MyTeacher() {
                   className="nm-edit"
                   id="tdel"
                   disabled={busy}
-                  onClick={() => (sure ? run(async () => { await call('leave_teacher'); setSure(false); await changed(); }) : setSure(true))}
+                  onClick={() => (sure ? run(async () => { await call('leave_teacher'); localStorage.removeItem(memo); setSure(false); await changed(); }) : setSure(true))}
                 >
                   {sure ? 'تأكيد الحذف' : 'حذف'}
                 </button>
@@ -138,6 +170,7 @@ export default function MyTeacher() {
           </>
         )}
         {form && <button type="button" className="btn" onClick={close}>إلغاء</button>}
+        {moved && <small role="status">{moved}</small>}
         {msg && <small role="alert" className="dacc-err">{msg}</small>}
       </div>
     </>

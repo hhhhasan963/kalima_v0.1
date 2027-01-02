@@ -1,3 +1,4 @@
+import { GradeManager } from './grades.jsx';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import Hero, { HeroText, UiContext } from '../components/Hero.jsx';
 import { listUsers, removeStudent } from '../lib/usersApi.js';
@@ -57,6 +58,7 @@ export default function UsersView({ onRemind }) {
       <Hero title={heading} sig="users">
         <HeroText badge="للمعلمين" title={heading} sub={sm ? `${sm.total} طالباً` : 'طلابك'} />
       </Hero>
+      <GradeManager />
 
       {err && <div className="card stc-err">{err}</div>}
       {!err && !list && <div className="card">جارٍ التحميل…</div>}

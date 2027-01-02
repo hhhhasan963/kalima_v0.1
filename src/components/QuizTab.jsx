@@ -1,3 +1,4 @@
+import DismissTip from './DismissTip.jsx';
 import { useMemo, useState } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
 import { useLessons } from '../hooks/useLessons.jsx';
@@ -37,6 +38,7 @@ export default function QuizTab({ L: L0, onStart }) {
 
   return (
     <div className="card home qin">
+      <DismissTip id="finish">ليُحسب الدرس «منجزاً» اختر 15 سؤالاً على الأقل، وأجب بشكل صحيح على أكثر من 60٪ منها.</DismissTip>
       <div className="hi"><Ico n="pen" /></div>
       <h3>تمرين الدرس</h3>
       <p className="mu">اختر الأقسام وعدد الأسئلة</p>

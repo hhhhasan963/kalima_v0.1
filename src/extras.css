@@ -486,3 +486,16 @@ button.card .bdg{position:static;display:inline-block}
 .mt-box input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .mt-a{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .st-row .st-main b{overflow-wrap:anywhere}
+
+/* ── أقسام قابلة للطي ── */
+.fold>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none;min-height:36px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:'▾';flex:none;color:var(--mut)}
+.fold[open]>summary::after{content:'▴'}
+.fold>summary b{flex:1;min-width:0}
+.fold>summary small{color:var(--mut)}
+.fold.les{border-top:1px solid var(--line);padding:8px 0}
+.fold.les>summary{flex-wrap:wrap}
+.fold.les>summary b{flex-basis:80%}
+.fold.les>summary small{order:3;flex-basis:100%}
+.greq{border:2px solid var(--chalk,#f2c94c)}

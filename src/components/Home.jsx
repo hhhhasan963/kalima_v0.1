@@ -209,7 +209,7 @@ function TodayTasks({ onAssignment, onReview, onMistakes }) {
 }
 
 export default function Home({ onBook, onReview, onResume, onMistakes, onAssignment }) {
-  const { S, patch } = useStore();
+  const { S } = useStore();
   const { grade, gradeInfo, books, lessons, lessonsOf } = useLessons();
   const rl = S.last && lessons.find((l) => 'lesson/' + l.id === S.last && !l.locked);
   const rbook = rl && books.find((b) => b.id === rl.book);
@@ -243,10 +243,7 @@ export default function Home({ onBook, onReview, onResume, onMistakes, onAssignm
       </button>
       <TodayTasks onAssignment={onAssignment} onReview={onReview} onMistakes={onMistakes} />
       <GuestBar />
-      <div className="sec grade-row">
-        <span>{gradeInfo ? gradeInfo.title : ''}</span>
-        <button type="button" id="chg" onClick={() => patch({ grade: null })}>تغيير الصف</button>
-      </div>
+      <p className="sec">{gradeInfo ? gradeInfo.title : ''}</p>
       {books.map((b, i) => {
         const ls = lessonsOf(b.id);
         const done = ls.filter((l) => isDone(S, l.id)).length;
@@ -257,7 +254,7 @@ export default function Home({ onBook, onReview, onResume, onMistakes, onAssignm
             </span>
             <div className="t">
               <b>{b.title}</b>
-              <span>{b.subtitle}</span>
+              <span>{b.titleAr || b.subtitle}</span>
               <div className="prog-wrap">
                 <div className="bar"><i style={{ width: (ls.length ? Math.round((done / ls.length) * 100) : 0) + '%' }} /></div>
                 <span className="prog-pct">{ls.length ? Math.round((done / ls.length) * 100) : 0}%</span>

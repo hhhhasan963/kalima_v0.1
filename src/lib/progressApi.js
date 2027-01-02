@@ -82,7 +82,7 @@ export function adoptGuest(account, gS, gW, stamp = Date.now().toString(36)) {
   return mergeProgress(guest, account);
 }
 
-export const PREFS = ['name', 'theme', 'fs', 'rate', 'pt', 'mute', 'slow', 'nb', 'ob', 'hap', 'g', 'fn', 'ln', 'phone'];
+export const PREFS = ['name', 'theme', 'fs', 'rate', 'pt', 'mute', 'slow', 'nb', 'ob', 'hap', 'g', 'fn', 'ln', 'phone', 'tg'];
 
 // دمج تقدّم محلي (فيه تغييرات لم تُرفع) مع تقدّم الخادم، بدون خسارة أي إنجاز:
 // النقاط: عدّاد لكل جهاز (انظر mergeXp) — النتائج: الأكبر — الكلمات: اتحاد — الإعدادات: الخادم ثم المحلي

@@ -1,3 +1,4 @@
+import { useStudentGrades } from './grades.jsx';
 import { useContext, useEffect, useState } from 'react';
 import { useStore } from '../hooks/useStore.jsx';
 import { useLessons } from '../hooks/useLessons.jsx';
@@ -47,6 +48,7 @@ export default function TeacherHome() {
   const top = st.ov ? st.ov.lessons.slice(0, 3) : [];
   const attn = st.users ? needsAttention(st.users) : [];
   const name = (S.name || '').trim();
+  const asks = useStudentGrades('home')[0].filter((s) => s.pending).length;
 
   return (
     <div id="thm" className="vw">
@@ -56,9 +58,9 @@ export default function TeacherHome() {
 
       {st.error && <div className="card stc-err">{st.error}</div>}
       <div className="thm-boxes">
-        <Box label="طالب" value={sm ? sm.students : st.done ? '—' : '…'} c="#1f8a5b" />
+        <Box label="عدد الطلاب" value={sm ? sm.students : st.done ? '—' : '…'} c="#1f8a5b" />
         <Box label="نشط هذا الأسبوع" value={sm ? sm.active : st.done ? '—' : '…'} c="#1f8a5b" />
-        <Box label="محاولة (7 أيام)" value={st.ov ? st.ov.attempts : st.done ? '—' : '…'} c="#d89b00" />
+        <Box label="عدد المحاولات (7 أيام)" value={st.ov ? st.ov.attempts : st.done ? '—' : '…'} c="#1f8a5b" />
         <Box label="متوسط الدقة" value={st.ov ? (st.ov.avg == null ? '—' : st.ov.avg + '%') : st.done ? '—' : '…'} c="#1f8a5b" />
       </div>
 
@@ -66,6 +68,14 @@ export default function TeacherHome() {
         <button type="button" className="card nbx-set" id="threp" onClick={() => go('reports')}>
           <span aria-hidden="true">🚩</span>
           <b>{nRep} {nRep === 1 ? 'بلاغ جديد' : 'بلاغات جديدة'} من الطلاب</b>
+          <span className="go">عرض ›</span>
+        </button>
+      )}
+
+      {asks > 0 && (
+        <button type="button" className="card nbx-set" id="thgr" onClick={() => go('users')}>
+          <span aria-hidden="true">🎓</span>
+          <b>{asks} طلب تغيير صف</b>
           <span className="go">عرض ›</span>
         </button>
       )}

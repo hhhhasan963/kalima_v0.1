@@ -1,3 +1,4 @@
+import { runBackClose } from '../lib/backClose.js';
 import { isUpdateBlocked } from '../lib/update.js';
 import { registerPush } from '../lib/notify.js';
 import { useEffect, useRef, useState } from 'react';
@@ -104,6 +105,7 @@ export default function TeacherApp() {
   };
 
   const handleBack = () => {
+    if (runBackClose()) return true; // نافذة مفتوحة تُغلق أولاً
     if (isUpdateBlocked()) return true;
     if (v === 'home') return false;
     ui.goBack();

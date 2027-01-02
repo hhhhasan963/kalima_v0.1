@@ -1,3 +1,4 @@
+import GradeSync from './components/GradeSync.jsx';
 import { runBackClose } from './lib/backClose.js';
 import { missingMeanings } from './lib/wordMeanings.js';
 import { buildMistakes } from './lib/mistakes.js';
@@ -521,6 +522,7 @@ function Shell() {
       <ReadPlayer />
       <ProgressBar />
       <ReportSheet />
+      <GradeSync />
 
       <BottomNav
         selected={isLesson ? 'lesson' : isBook || v === 'inbox' || v === 'notifset' ? 'home' : v === 'privacy' ? 'set' : v === 'ach' ? 'me' : v}
